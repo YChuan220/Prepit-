@@ -21,11 +21,15 @@ const TYPES = {
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
   '.map': 'application/json',
+  '.wasm': 'application/wasm',
+  '.task': 'application/octet-stream',
 };
 
 // Clean URLs that match the sitemap.
 const ROUTES = {
   '/': 'index.html',
+  '/onboarding': 'onboarding.html',
+  '/practice': 'practice.html',
   '/setup': 'setup.html',
   '/room': 'room.html',
   '/review': 'review.html',

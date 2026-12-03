@@ -20,12 +20,14 @@ const deckState = { status: config.deck ? 'ready' : 'empty', error: null }; // e
   const drill = params.get('drill') || intent.drill;
   if (scenario && scenarioPreset(scenario)) config = { ...config, ...scenarioPreset(scenario) };
   else if (drill && drillPreset(drill)) config = { ...config, ...drillPreset(drill) };
-  else config = { ...config, mode: 'full', challengeId: null };
+  else config = { ...config, mode: 'full', challengeId: null, keyMessages: config.challengeId === 'warmup' ? '' : config.keyMessages };
   saveConfig(config);
   if (location.search) history.replaceState(null, '', location.pathname);
 })();
 
 const update = (patch) => {
+  // Picking an audience here replaces the room chosen during onboarding.
+  if ('audience' in patch || 'customAudienceCount' in patch) patch = { ...patch, venue: null };
   config = { ...config, ...patch };
   saveConfig(config);
 };

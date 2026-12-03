@@ -1,10 +1,15 @@
 import { t, pick, getLang } from './i18n.js';
 import { analysisSteps, categoryScores, feedbackMarkers, audienceUnderstanding } from './data.js';
-import { getSession, loadRecording } from './store.js';
+import { getSession, loadRecording, getConfig, getProfile, addHistory } from './store.js';
+import { hasMetrics, scoresFrom, markersFrom, firstFixFrom } from './insights.js';
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const session = getSession();
+// Measured in the practice room when available; otherwise the prototype's sample data.
+const metrics = hasMetrics(session) ? session.metrics : null;
+const SCORES = metrics ? scoresFrom(metrics) : categoryScores;
+const MARKERS = metrics ? markersFrom(metrics) : feedbackMarkers;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let analysisStep = 0;
@@ -55,9 +60,14 @@ function runAnalysis() {
 /* ---------- report ---------- */
 function renderScores() {
   const lang = getLang();
-  $('scores').innerHTML = categoryScores
+  $('scores').innerHTML = SCORES
     .map(
-      (s, i) => `
+      (s, i) => s.score == null ? `
+      <li class="panel-flat p-4 md:p-5">
+        <p class="font-display text-4xl font-extrabold text-ink/40">—</p>
+        <p class="mt-1 min-h-[2.6em] text-label font-semibold">${esc(pick(s, 'category', lang))}</p>
+        <p class="mt-3 text-meta text-ink/70">${esc(t('review_notTracked'))}</p>
+      </li>` : `
       <li class="panel-flat p-4 md:p-5">
         <p class="font-display text-4xl font-extrabold tabular-nums">${s.score}</p>
         <p class="mt-1 min-h-[2.6em] text-label font-semibold">${esc(pick(s, 'category', lang))}</p>
@@ -71,7 +81,11 @@ function renderScores() {
 
 function renderMarkers() {
   const lang = getLang();
-  $('markers').innerHTML = feedbackMarkers
+  if (!MARKERS.length) {
+    $('markers').innerHTML = `<li class="rounded-corner border-detail border-dashed border-rule p-4 text-center text-meta text-ink/70">${esc(t('review_noMoments'))}</li>`;
+    return;
+  }
+  $('markers').innerHTML = MARKERS
     .map((m) => {
       const tone = TONES[m.tone];
       const active = m.id === selectedId;
@@ -95,7 +109,7 @@ function renderMarkers() {
 
 function renderDetail() {
   const lang = getLang();
-  const m = feedbackMarkers.find((x) => x.id === selectedId);
+  const m = MARKERS.find((x) => x.id === selectedId);
   const el = $('marker-detail');
   if (!m) {
     el.innerHTML = `
@@ -168,8 +182,172 @@ function renderPlayState() {
   refreshIcons();
 }
 
+/* ---------- first rep after onboarding ---------- */
+const isWarmup = getConfig().challengeId === 'warmup';
+const showFix = isWarmup || Boolean(metrics);
+
+/** The marker that answers the worry the user named first (simulated data for now). */
+function firstFixMarker() {
+  if (metrics) return firstFixFrom(metrics, MARKERS);
+  const worries = getProfile()?.answers?.worries?.value || [];
+  const byWorry = { notes: 'm1', nervous: 'm1', ramble: 'm3', blank: 'm3', followups: 'm3' };
+  const id = byWorry[worries.find((w) => byWorry[w])] || 'm1';
+  const m = feedbackMarkers.find((x) => x.id === id);
+  const dur = session.durationSec || 60;
+  const warm = {
+    m1: {
+      whatHappened: '你有大約 8 秒視線往下，沒有看鏡頭。',
+      whatHappenedEn: 'You looked down, away from the camera, for about 8 seconds.',
+      tryNextTime: '想事情可以停一下，但說話時把視線帶回鏡頭。',
+      tryNextTimeEn: 'Pause to think if you need to — then bring your eyes back to the camera while you speak.',
+    },
+    m3: {
+      whatHappened: '你先講了很多細節，到最後才說出重點。',
+      whatHappenedEn: 'You gave a lot of detail before you got to your main point.',
+      tryNextTime: '第一句就說結論，再用一個例子支持。',
+      tryNextTimeEn: 'Lead with your point in the first sentence, then back it with one example.',
+    },
+  }[id];
+  // Keep the moment inside the recording: the warm-up is only a minute long.
+  return { ...m, ...warm, timestamp: Math.max(3, Math.min(m.timestamp, Math.round(dur * 0.55))) };
+}
+
+function renderFirstFix() {
+  const el = $('first-fix');
+  if (!showFix) return;
+  const lang = getLang();
+  const m = firstFixMarker();
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="book px-5 pb-7 pt-11 md:px-9 md:pb-9">
+      <span class="book-tab bg-pink">${icon('crosshair', 'h-4 w-4')}<span>${esc(t('rv_fixTab'))}</span></span>
+      <p class="text-ink/80">${esc(t('rv_fixLead'))}</p>
+      <div class="mt-5 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <div>
+          <p class="flex flex-wrap items-center gap-2 text-meta font-semibold text-ink/75">
+            <span class="chip bg-amber">${esc(pick(m, 'category', lang))}</span>
+            <span class="font-display font-extrabold tabular-nums text-accent">${fmtTime(m.timestamp)}</span>
+          </p>
+          <h2 id="first-fix-title" class="heading mt-3">${esc(pick(m, 'title', lang))}</h2>
+          <p class="mt-2 leading-relaxed">${esc(pick(m, 'whatHappened', lang))}</p>
+          <p class="mt-3 rounded-corner border-detail border-outline bg-field p-3 font-semibold">${icon('arrow-right', 'mr-1 inline h-4 w-4')}${esc(pick(m, 'tryNextTime', lang))}</p>
+        </div>
+        <div class="flex flex-col gap-3 md:items-end">
+          ${videoUrl ? `<button type="button" id="btn-jump" data-at="${m.timestamp}" class="btn btn-secondary">${icon('play', 'h-5 w-5')}${esc(t('rv_jump'))}</button>` : ''}
+          <a href="room.html" class="btn btn-primary btn-lg">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>
+        </div>
+      </div>
+      <p class="mt-4 text-meta text-ink/75">${esc(t('rv_retryNote'))}</p>
+    </div>`;
+}
+
+function renderInvite() {
+  const el = $('invite');
+  if (!isWarmup) return;
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="flex flex-col gap-5 rounded-[30px] border-line border-outline bg-selection p-6 md:flex-row md:items-center md:p-8">
+      <span class="tile-icon h-14 w-14 bg-mint">${icon('users', 'h-7 w-7')}</span>
+      <div class="min-w-0 flex-1">
+        <h2 id="invite-title" class="subheading">${esc(t('rv_inviteTitle'))}</h2>
+        <p class="mt-1 leading-relaxed text-ink/85">${esc(t('rv_inviteBody'))}</p>
+      </div>
+      <button type="button" id="btn-invite" class="btn btn-secondary shrink-0">${icon('link', 'h-5 w-5')}<span id="invite-label">${esc(t('rv_inviteCopy'))}</span></button>
+    </div>`;
+}
+
+document.addEventListener('click', async (e) => {
+  const jump = e.target.closest('#btn-jump');
+  if (jump) {
+    $('replay').scrollIntoView({ block: 'center' });
+    return seekTo(Number(jump.dataset.at));
+  }
+  if (e.target.closest('#btn-invite')) {
+    const url = new URL('index.html', location.href).href;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.prompt(t('rv_inviteCopy'), url);
+    }
+    $('invite-label').textContent = t('rv_inviteCopied');
+  }
+});
+
+/* Attention over time, with the moments that moved it. */
+function renderAttention() {
+  const el = $('attention-chart');
+  if (!metrics || metrics.attention.length < 3) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  const a = metrics.attention;
+  const W = 600;
+  const H = 120;
+  const x = (i) => (i / (a.length - 1)) * W;
+  const y = (v) => H - (v / 100) * H;
+  const line = a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const dots = MARKERS.map((m) => {
+    const i = Math.min(a.length - 1, Math.max(0, m.timestamp));
+    const fill = { positive: 'var(--dp-color-accent-fresh)', warning: 'var(--dp-color-accent-warm)', critical: 'var(--dp-color-accent-secondary)' }[m.tone];
+    return `<circle cx="${x(i).toFixed(1)}" cy="${y(a[i]).toFixed(1)}" r="6" fill="${fill}" stroke="var(--dp-color-outline)" stroke-width="2"><title>${fmtTime(m.timestamp)} ${esc(pick(m, 'title', getLang()))}</title></circle>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h3 class="subheading">${esc(t('review_attentionTitle'))}</h3>
+      <p class="text-meta text-ink/75">${esc(t('review_attentionNote').replace('{left}', metrics.left).replace('{total}', metrics.total))}</p>
+    </div>
+    <svg viewBox="-8 -8 ${W + 16} ${H + 16}" class="mt-4 h-36 w-full" preserveAspectRatio="none" role="img" aria-label="${esc(t('review_attentionTitle'))}">
+      <line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" stroke="var(--dp-color-rule-muted)" stroke-dasharray="6 6" vector-effect="non-scaling-stroke" />
+      <path d="${line}" fill="none" stroke="var(--dp-color-accent)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+      ${dots}
+    </svg>
+    <div class="mt-1 flex justify-between text-meta tabular-nums text-ink/70"><span>00:00</span><span>${fmtTime(a.length - 1)}</span></div>`;
+}
+
+/* Where this review sits in the product: the end of onboarding, or one rep among many. */
+const fromOnboarding = (session.origin || (isWarmup ? 'onboarding' : '')) === 'onboarding';
+function renderActions() {
+  $('top-link').setAttribute('href', fromOnboarding ? 'onboarding.html#done' : 'practice.html');
+  $('top-label').textContent = t(fromOnboarding ? 'review_finishSetup' : 'review_toHub');
+  $('actions').innerHTML = fromOnboarding
+    ? `<a href="onboarding.html#done" class="btn btn-primary btn-lg">${icon('flag', 'h-5 w-5')}${esc(t('review_finishSetup'))}</a>
+       <a href="room.html" class="btn btn-secondary">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>`
+    : `<a href="room.html" class="btn btn-primary btn-lg">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>
+       <a href="prep-note.html" class="btn btn-secondary">${icon('book-open', 'h-5 w-5')}${esc(t('review_prepNote'))}</a>
+       <a href="practice.html" class="link-back">${esc(t('review_toHub'))}</a>`;
+}
+
+/* Keep a short summary of every measured rep for the hub (once per session). */
+(function recordHistory() {
+  if (!metrics || !session.id) return;
+  const fix = firstFixFrom(metrics, MARKERS);
+  addHistory({
+    id: session.id,
+    at: session.id,
+    origin: session.origin,
+    situation: session.situation,
+    venue: metrics.venue,
+    seconds: metrics.seconds,
+    eyePct: metrics.eyePct,
+    notesPct: metrics.notesPct,
+    attentionEnd: metrics.attentionEnd,
+    left: metrics.left,
+    endedByRoom: metrics.endedByRoom,
+    simulated: metrics.simulated,
+    fix: { type: fix.type, title: fix.title, titleEn: fix.titleEn },
+  });
+})();
+
 function renderReport() {
   $('duration-text').textContent = fmtTime(session.durationSec || 0);
+  renderActions();
+  if (metrics) $('review-note').textContent = metrics.simulated ? t('review_measuredSim') : t('review_measured');
+  renderAttention();
+  // Understanding needs speech analysis, which the room does not do yet: hide the sample data next to real numbers.
+  if (metrics) document.querySelector('[aria-labelledby="understanding-title"]').hidden = true;
+  renderFirstFix();
+  renderInvite();
   renderScores();
   renderMarkers();
   renderDetail();
@@ -211,7 +389,7 @@ $('markers').addEventListener('click', (e) => {
   renderDetail();
   refreshIcons();
   document.querySelector(`[data-marker="${selectedId}"]`)?.focus();
-  const m = feedbackMarkers.find((x) => x.id === selectedId);
+  const m = MARKERS.find((x) => x.id === selectedId);
   if (m) seekTo(m.timestamp);
 });
 

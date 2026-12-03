@@ -15,7 +15,7 @@
 
   <main id="main" class="page pb-24 pt-2">
     <div class="mx-auto max-w-[680px]">
-      <!-- Top bar: back one answer, progress, skip to the full setup -->
+      <!-- Top bar: previous question, progress, skip to the practice hub -->
       <div class="flex items-center gap-4">
         <button type="button" id="btn-undo" class="btn btn-secondary btn-sm !px-3" disabled>
           <i data-lucide="arrow-left" class="h-4 w-4" aria-hidden="true"></i>
@@ -29,14 +29,8 @@
 
       <h1 class="sr-only" data-i18n="ob_title"></h1>
 
-      <!-- Conversation with the coach -->
-      <ol id="chat" class="mt-8 space-y-5" aria-live="polite" aria-relevant="additions"></ol>
-
-      <!-- Reply area: quick replies, multi-select or a free-text answer -->
-      <div id="reply" class="mt-6"></div>
-
-      <!-- Plan, commitment and device check render here once the chat is done -->
-      <section id="stage" class="mt-12" aria-live="polite"></section>
+      <!-- One screen at a time: a question, then the plan, the device check and the finish -->
+      <section id="screen" class="mt-10"></section>
     </div>
   </main>
 

@@ -4,3 +4,4 @@ node_modules/
 public/vendor/three/
 public/vendor/mediapipe/
 public/models/
+.claude/settings.local.json

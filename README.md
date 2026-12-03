@@ -22,7 +22,7 @@ npm run dev      # Tailwind 監看 + 伺服器，開 http://localhost:5173
 | 網址 | 檔案 | 內容 |
 | --- | --- | --- |
 | `/`（或 `/index.html`） | `public/index.html` | Home：只有主視覺與「開始練習」（進入 onboarding） |
-| `/onboarding` | `public/onboarding.html` | 和排練教練 Rae 對話的 onboarding（腳本模擬，沒有接 LLM）：7 題 → 產生排練計畫 → 按住承諾 → 鏡頭與麥克風檢查 → 60 秒暖身練習 → 回顧 → 完成畫面（`onboarding.html#done`），之後首頁會直接進練習中心 |
+| `/onboarding` | `public/onboarding.html` | 一題一個畫面的 onboarding（腳本模擬，沒有接 LLM；教練 Rae 只用一句話回應上一題）：7 題，單選點了就自動下一題、可用數字鍵作答、左上角回上一題 → 產生排練計畫 → 按住承諾 → 鏡頭與麥克風檢查 → 60 秒暖身練習 → 回顧 → 完成畫面（`onboarding.html#done`），之後首頁會直接進練習中心 |
 | `/practice` | `public/practice.html` | 練習中心（完成 onboarding 後的主畫面）：下一次練習、計畫與本週進度、所有面試關卡與五種簡報場地、最近的練習紀錄 |
 | `/setup` | `public/setup.html` | 3 步驟設定：場合與觀眾 → 素材（PDF 簡報，可略過）→ 重點與時間；每一項都能自訂 |
 | `/room` | `public/room.html` | 3D 練習室（three.js）：辦公室、會議室、教室、學校講堂、會議廳五種場地，以發表者視角看觀眾。鏡頭追蹤眼神、頭部、手勢與聲音（MediaPipe，只在本機運算），觀眾會點頭、困惑、滑手機；小場合對方會結束對話，大場合有人離席。筆記與簡報在畫面下方，低頭看就算沒看觀眾。開始前有 4 秒校正 |

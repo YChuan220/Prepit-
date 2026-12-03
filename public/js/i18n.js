@@ -376,11 +376,10 @@ const dict = {
 
   // Onboarding (conversation with the coach)
   ob_title: { en: 'Get started with your rehearsal coach', zh: '和你的排練教練開始' },
-  ob_undo: { en: 'Change my last answer', zh: '修改上一個回答' },
+  ob_undo: { en: 'Previous question', zh: '上一題' },
+  ob_multiHint: { en: 'Pick any that apply.', zh: '可以複選。' },
   ob_progress: { en: 'Onboarding progress', zh: '設定進度' },
   ob_skip: { en: 'Skip to the practice hub', zh: '跳過，直接進練習中心' },
-  ob_you: { en: 'You', zh: '你' },
-  ob_send: { en: 'Send', zh: '送出' },
   ob_buildingEyebrow: { en: 'One moment', zh: '稍等一下' },
   ob_building: { en: 'Putting your rehearsal plan together', zh: '正在整理你的排練計畫' },
   ob_planTab: { en: 'Your plan', zh: '你的計畫' },

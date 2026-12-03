@@ -280,22 +280,25 @@
   }
   .dialog::backdrop { background: rgb(37 43 58 / 0.55); }
 
-  /* ---------- Onboarding conversation ---------- */
+  /* ---------- Onboarding: one question per screen ---------- */
   .bubble-coach {
     @apply max-w-[85%] rounded-corner rounded-tl-[6px] border-detail border-outline bg-panel px-4 py-3 leading-relaxed;
     box-shadow: 3px 3px 0 0 var(--dp-color-outline);
   }
-  .bubble-me {
-    @apply max-w-[80%] rounded-corner rounded-tr-[6px] border-detail border-outline bg-accent px-4 py-3 font-semibold leading-relaxed text-white;
-    box-shadow: 3px 3px 0 0 var(--dp-color-outline);
+  .option[aria-pressed='true'] {
+    @apply bg-selection;
+    box-shadow: 4px 4px 0 0 var(--dp-color-accent);
   }
-  .typing { @apply inline-flex items-center gap-1.5 py-4; }
-  .typing span {
-    @apply block h-2 w-2 rounded-full bg-ink/60;
-    animation: typing-dot 1s infinite ease-in-out;
+  .option[aria-pressed='true'] .tile-icon { @apply bg-accent text-white; }
+  .key-hint {
+    @apply hidden h-6 min-w-6 shrink-0 items-center justify-center rounded-[7px] border-detail border-outline bg-ground px-1.5
+      font-sans text-meta font-bold text-ink/60;
   }
-  .typing span:nth-child(2) { animation-delay: 0.15s; }
-  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @media (hover: hover) and (pointer: fine) {
+    .key-hint { display: inline-flex; }
+  }
+  .slide-in { animation: slide-in 280ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  .slide-back { animation: slide-back 280ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
   .pop-in { animation: pop-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 
   /* Press-and-hold: the fill grows with --p (0..1) set from script. */
@@ -334,9 +337,13 @@
   50% { box-shadow: 0 0 0 18px rgb(255 208 91 / 0.15); }
 }
 
-@keyframes typing-dot {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
-  30% { transform: translateY(-4px); opacity: 1; }
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-back {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }

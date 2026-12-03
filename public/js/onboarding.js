@@ -1,7 +1,7 @@
-// Conversational onboarding (scripted, no LLM yet).
-// Pattern borrowed from Speak: the questionnaire *is* the first conversation with a coach,
-// answers are turned into a summary card, then the user commits and does a 60-second rep.
-// Variation lives inside a fixed structure: one persona, fixed steps, rotating phrasings.
+// Onboarding: one question per screen (scripted, no LLM yet).
+// Each screen holds a short coach note (a reaction to the last answer), one question and its options.
+// Single-choice questions move on as soon as you pick; answers are turned into a plan card,
+// then the user commits and does a 60-second rep.
 import { t, getLang } from './i18n.js';
 import { CUSTOM } from './data.js';
 import { getConfig, saveConfig, getProfile, saveProfile, clearProfile, markOnboarded, getHistory } from './store.js';
@@ -13,11 +13,20 @@ import { SITUATIONS, situationById, configForSituation, FOCUS, CADENCE } from '.
 const $ = (id) => document.getElementById(id);
 const L = (pair) => (pair ? (getLang() === 'en' ? pair.en : pair.zh) : '');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TYPE_MS = reduceMotion ? 0 : 650;
+const ADVANCE_MS = reduceMotion ? 0 : 220; // long enough to see your pick before the next screen
 
 const COACH = 'Rae';
 
 /* ---------- script ---------- */
+const INTRO = {
+  en: `Hi, I'm ${COACH}, your rehearsal coach. I'll be honest with you, not just polite.`,
+  zh: `嗨，我是 ${COACH}，你的排練教練。我會跟你說實話，不只是客套。`,
+};
+const PROMISE = {
+  en: "Here's my promise: after every rep I'll show you the one thing to fix first, and the exact moment it happened.",
+  zh: '我答應你：每練完一次，我都會告訴你最該先改的一件事，還有它發生的那一刻。',
+};
+
 // Short acknowledgements, picked once per answer and stored so re-renders stay stable.
 const ACKS = [
   { en: 'Got it.', zh: '了解。' },
@@ -29,10 +38,7 @@ const ACKS = [
 const STEPS = [
   {
     id: 'moment',
-    ask: () => [
-      { en: `Hi, I'm ${COACH} — your rehearsal coach.`, zh: `嗨，我是 ${COACH}，你的排練教練。` },
-      { en: "I'll be honest with you, not just polite. What's coming up that you want to nail?", zh: '我會跟你說實話，不只是客套。接下來有什麼重要時刻，是你想好好準備的？' },
-    ],
+    q: () => ({ en: "What's coming up that you want to nail?", zh: '接下來有什麼重要時刻，是你想好好準備的？' }),
     options: () => [
       { id: 'interview', icon: 'user-check', label: { en: 'A job interview', zh: '求職面試' } },
       { id: 'presentation', icon: 'presentation', label: { en: 'A presentation', zh: '上台簡報' } },
@@ -47,16 +53,16 @@ const STEPS = [
   },
   {
     id: 'room',
-    ask: (ans) =>
+    q: (ans) =>
       ans.moment?.value === 'interview'
-        ? [{ en: 'Which round are you preparing for?', zh: '你在準備哪一關？' }]
-        : [{ en: 'Picture the room. How big is it?', zh: '想像一下那個場地，有多大？' }],
+        ? { en: 'Which round are you preparing for?', zh: '你在準備哪一關？' }
+        : { en: 'Picture the room. How big is it?', zh: '想像一下那個場地，有多大？' },
     options: (ans) =>
       SITUATIONS.filter((x) => x.kind === (ans.moment?.value === 'interview' ? 'interview' : 'presentation')).map((x) => ({ id: x.id, icon: x.icon, label: x.label })),
   },
   {
     id: 'when',
-    ask: () => [{ en: 'When is it?', zh: '什麼時候？' }],
+    q: () => ({ en: 'When is it?', zh: '什麼時候？' }),
     options: () => [
       { id: 'week', icon: 'flame', label: { en: 'This week', zh: '這週' } },
       { id: 'month', icon: 'calendar', label: { en: 'In 2–4 weeks', zh: '2 到 4 週後' } },
@@ -73,7 +79,7 @@ const STEPS = [
   },
   {
     id: 'language',
-    ask: () => [{ en: 'What language will you speak in?', zh: '你會用什麼語言？' }],
+    q: () => ({ en: 'What language will you speak in?', zh: '你會用什麼語言？' }),
     options: () => [
       { id: 'en', label: { en: 'English', zh: 'English' } },
       { id: 'zh', label: { en: '中文', zh: '中文' } },
@@ -82,11 +88,10 @@ const STEPS = [
   },
   {
     id: 'ready',
-    ask: (ans) => [
+    q: (ans) =>
       ans.moment?.value === 'interview'
         ? { en: 'How ready are your answers?', zh: '你的回答準備得如何？' }
         : { en: 'How ready is your content?', zh: '你的內容準備得如何？' },
-    ],
     options: () => [
       { id: 'ready', icon: 'circle-check', label: { en: "It's ready — I need to deliver it well", zh: '內容好了，需要練表達' } },
       { id: 'outline', icon: 'list', label: { en: 'I have an outline', zh: '有大綱了' } },
@@ -102,7 +107,7 @@ const STEPS = [
   {
     id: 'worries',
     multi: true,
-    ask: () => [{ en: 'What worries you most? Pick any that apply.', zh: '你最擔心什麼？可以複選。' }],
+    q: () => ({ en: 'What worries you most?', zh: '你最擔心什麼？' }),
     options: () => [
       { id: 'blank', icon: 'cloud-off', label: { en: 'Going blank on a question', zh: '被問到腦袋一片空白' } },
       { id: 'ramble', icon: 'route', label: { en: 'Rambling or running long', zh: '講太多、超時' } },
@@ -118,7 +123,7 @@ const STEPS = [
   },
   {
     id: 'practice',
-    ask: () => [{ en: 'Last one. Do you usually practice with anyone?', zh: '最後一題。你平常會跟別人一起練嗎？' }],
+    q: () => ({ en: 'Do you usually practice with anyone?', zh: '你平常會跟別人一起練嗎？' }),
     options: () => [
       { id: 'alone', icon: 'user', label: { en: 'On my own', zh: '自己練' } },
       { id: 'partner', icon: 'users', label: { en: 'With a friend or study group', zh: '跟朋友或讀書會一起練' } },
@@ -192,140 +197,109 @@ function configFor(ans) {
 /* ---------- state ---------- */
 const state = {
   answers: {}, // stepId -> { value, text?, ack }
-  revealed: 0, // how many transcript messages are visible
+  step: 0, // index into STEPS while phase === 'questions'
   multiDraft: [],
   textFor: null, // option id whose text field is open
-  phase: 'chat', // chat | building | plan | device
+  phase: 'questions', // questions | building | plan | device | done
   buildStep: 0,
   device: { status: 'idle', stream: null }, // idle | asking | ok | denied | skipped
   returning: false,
+  dir: 1, // 1 forward, -1 back: which way the next screen slides in
+  animate: false, // slide the next render in (only when the screen changes)
+  locked: false, // true while a single-choice pick is about to move on
 };
-let revealTimer = null;
 
-const currentIndex = () => STEPS.findIndex((s) => !state.answers[s.id]);
-const isChatDone = () => currentIndex() === -1;
+const isSkipped = (i) => Boolean(state.answers[STEPS[i]?.id]?.skipped);
+function nextIndex(i) {
+  let j = i + 1;
+  while (j < STEPS.length && isSkipped(j)) j += 1;
+  return j;
+}
+function prevIndex(i) {
+  let j = i - 1;
+  while (j >= 0 && isSkipped(j)) j -= 1;
+  return j;
+}
 
-/** The full transcript implied by the answers so far (deterministic, so language switches re-render it). */
-function transcript() {
-  const out = [];
-  const ans = state.answers;
-  for (const step of STEPS) {
-    const a = ans[step.id];
-    if (a?.skipped) continue;
-    step.ask(ans).forEach((text) => out.push({ from: 'coach', text }));
-    if (!a) break;
-    out.push({ from: 'me', label: () => answerLabel(step, a, ans) });
-    const reaction = step.react?.(a);
-    out.push({ from: 'coach', text: reaction || ACKS[a.ack] });
-  }
-  if (isChatDone()) {
-    out.push({
-      from: 'coach',
-      text: { en: "Here's my promise: after every rep I'll show you the one thing to fix first — and the exact moment it happened.", zh: '我答應你：每練完一次，我都會告訴你最該先改的一件事，還有它發生的那一刻。' },
-    });
-  }
-  return out;
+/** The coach's note on screen i: a reaction to the answer before it (or the intro on the first screen). */
+function coachNoteFor(i) {
+  if (i === 0) return INTRO;
+  const p = prevIndex(i);
+  const step = STEPS[p];
+  const a = step && state.answers[step.id];
+  if (!a) return null;
+  return step.react?.(a) || ACKS[a.ack];
 }
 
 /* ---------- rendering ---------- */
 const coachAvatar = () =>
-  `<span class="mt-1 h-11 w-11 shrink-0 overflow-hidden rounded-[14px] border-detail border-outline shadow-hard-sm" aria-hidden="true">${avatarSVG(2, 'smiling')}</span>`;
+  `<span class="h-11 w-11 shrink-0 overflow-hidden rounded-[14px] border-detail border-outline shadow-hard-sm" aria-hidden="true">${avatarSVG(2, 'smiling')}</span>`;
 
-function bubble(m, isNew, follows) {
-  const anim = isNew && !reduceMotion ? 'pop-in' : '';
-  if (m.from === 'coach') {
-    return `
-      <li class="flex items-start gap-3 ${follows ? '!mt-2' : ''} ${anim}">
-        ${follows ? '<span class="w-11 shrink-0" aria-hidden="true"></span>' : coachAvatar()}
-        <p class="bubble-coach"><span class="sr-only">${COACH}: </span>${esc(L(m.text))}</p>
-      </li>`;
-  }
+function coachRow(note) {
+  if (!note) return '';
   return `
-    <li class="flex justify-end ${anim}">
-      <p class="bubble-me"><span class="sr-only">${esc(t('ob_you'))}: </span>${esc(m.label())}</p>
-    </li>`;
-}
-
-const typing = (follows) => `
-  <li class="flex items-start gap-3 ${follows ? '!mt-2' : ''}" aria-hidden="true">
-    ${follows ? '<span class="w-11 shrink-0"></span>' : coachAvatar()}
-    <p class="bubble-coach typing"><span></span><span></span><span></span></p>
-  </li>`;
-
-let paintedCount = 0;
-function renderChat() {
-  if (state.returning) {
-    $('chat').innerHTML = '';
-    return;
-  }
-  const msgs = transcript();
-  const shown = msgs.slice(0, state.revealed);
-  const follows = (i) => i > 0 && msgs[i - 1].from === 'coach';
-  $('chat').innerHTML =
-    shown.map((m, i) => bubble(m, i >= paintedCount, m.from === 'coach' && follows(i))).join('') +
-    (state.revealed < msgs.length ? typing(follows(state.revealed)) : '');
-  paintedCount = shown.length;
+    <div class="flex items-start gap-3">
+      ${coachAvatar()}
+      <p class="bubble-coach"><span class="sr-only">${COACH}: </span>${esc(L(note))}</p>
+    </div>`;
 }
 
 function renderProgress() {
-  const done = STEPS.filter((s) => state.answers[s.id]).length;
-  const extra = { chat: 0, building: 0.5, plan: 1, device: 1.5 }[state.phase];
-  const pct = state.phase === 'done' ? 100 : Math.round(((done + extra) / (STEPS.length + 2.5)) * 100);
+  const total = STEPS.length + 2; // the questions, then the plan and the device check
+  const pos = { questions: state.step, building: STEPS.length, plan: STEPS.length, device: STEPS.length + 1, done: total }[state.phase];
+  const pct = Math.round((pos / total) * 100);
   $('progress-fill').style.width = `${pct}%`;
   $('progress').setAttribute('aria-valuenow', String(pct));
-  $('btn-undo').disabled = done === 0 || state.phase === 'device' || state.returning;
+  $('btn-undo').disabled = state.phase === 'building' || (state.phase === 'questions' && prevIndex(state.step) < 0);
   $('btn-undo').hidden = state.phase === 'done';
   $('skip-link').hidden = state.phase === 'done';
 }
 
-function optionButton(o, { pressed = false, multi = false } = {}) {
+function optionButton(o, { pressed = false, multi = false, key = 0 } = {}) {
   return `
-    <button type="button" class="option w-full text-left" data-opt="${esc(o.id)}" ${multi ? `aria-pressed="${pressed}"` : ''}
-      style="${pressed ? 'background:var(--dp-color-selection);box-shadow:4px 4px 0 0 var(--dp-color-accent)' : ''}">
-      ${o.icon ? `<span class="tile-icon h-9 w-9 ${pressed ? 'bg-accent text-white' : 'bg-selection'}">${icon(o.icon, 'h-4 w-4')}</span>` : ''}
+    <button type="button" class="option w-full text-left" data-opt="${esc(o.id)}" aria-pressed="${pressed}">
+      ${o.icon ? `<span class="tile-icon h-9 w-9 bg-selection">${icon(o.icon, 'h-4 w-4')}</span>` : ''}
       <span class="min-w-0 flex-1">${esc(L(o.label))}</span>
+      ${key && key < 10 ? `<kbd class="key-hint" aria-hidden="true">${key}</kbd>` : ''}
       ${multi ? `<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] border-detail border-outline ${pressed ? 'bg-accent text-white' : 'bg-panel'}">${pressed ? icon('check', 'h-3.5 w-3.5') : ''}</span>` : ''}
     </button>`;
 }
 
-function renderReply() {
-  const el = $('reply');
-  const idx = currentIndex();
-  const ready = state.revealed >= transcript().length;
-  if (idx === -1 || !ready || state.phase !== 'chat') {
-    el.innerHTML = '';
-    return;
-  }
-  const step = STEPS[idx];
-  const opts = step.options(state.answers);
-  if (state.textFor) {
-    const o = opts.find((x) => x.id === state.textFor);
-    el.innerHTML = `
-      <form id="text-form" class="flex flex-col gap-3 sm:flex-row" novalidate>
-        <label for="free-text" class="sr-only">${esc(L(o.label))}</label>
-        <input id="free-text" class="field flex-1" maxlength="80" autocomplete="off" placeholder="${esc(L(o.text))}" />
-        <div class="flex gap-3">
-          <button type="button" id="text-cancel" class="btn btn-secondary">${esc(t('common_back'))}</button>
-          <button type="submit" class="btn btn-primary">${esc(t('ob_send'))}${icon('send', 'h-4 w-4')}</button>
-        </div>
-      </form>`;
-    $('free-text').focus();
-    return;
-  }
+/* One question per screen: the coach's note, the question, its options. */
+function renderQuestion() {
+  const step = STEPS[state.step];
+  const ans = state.answers;
+  const a = ans[step.id];
+  const opts = step.options(ans);
+  const picked = (id) => (step.multi ? state.multiDraft.includes(id) : a?.value === id || state.textFor === id);
+  const textOpt = state.textFor ? opts.find((o) => o.id === state.textFor) : null;
   const grid = opts.length > 3 ? 'sm:grid-cols-2' : '';
-  if (step.multi) {
-    el.innerHTML = `
-      <div class="grid gap-3 ${grid}" role="group" aria-label="${esc(L(step.ask(state.answers).at(-1)))}">
-        ${opts.map((o) => optionButton(o, { pressed: state.multiDraft.includes(o.id), multi: true })).join('')}
-      </div>
-      <div class="mt-5 flex justify-end">
-        <button type="button" id="multi-done" class="btn btn-primary" ${state.multiDraft.length ? '' : 'disabled'}>
-          ${esc(t('common_next'))}${icon('arrow-right', 'h-5 w-5')}
-        </button>
-      </div>`;
-    return;
-  }
-  el.innerHTML = `<div class="grid gap-3 ${grid}">${opts.map((o) => optionButton(o)).join('')}</div>`;
+  return `
+    ${coachRow(coachNoteFor(state.step))}
+    <h2 id="q-title" class="heading mt-7" tabindex="-1">${esc(L(step.q(ans)))}</h2>
+    ${step.multi ? `<p class="mt-2 text-label text-ink/75">${esc(t('ob_multiHint'))}</p>` : ''}
+    <div class="mt-7 grid gap-3 ${grid}" role="group" aria-labelledby="q-title">
+      ${opts.map((o, n) => optionButton(o, { pressed: picked(o.id), multi: step.multi, key: n + 1 })).join('')}
+    </div>
+    ${
+      textOpt
+        ? `<form id="text-form" class="mt-5 flex flex-col gap-3 sm:flex-row" novalidate>
+            <label for="free-text" class="sr-only">${esc(L(textOpt.label))}</label>
+            <input id="free-text" class="field flex-1" maxlength="80" autocomplete="off" placeholder="${esc(L(textOpt.text))}"
+              value="${esc(a?.value === CUSTOM ? a.text : '')}" />
+            <button type="submit" class="btn btn-primary">${esc(t('common_next'))}${icon('arrow-right', 'h-5 w-5')}</button>
+          </form>`
+        : ''
+    }
+    ${
+      step.multi
+        ? `<div class="mt-8 flex justify-end">
+            <button type="button" id="multi-done" class="btn btn-primary w-full sm:w-auto" ${state.multiDraft.length ? '' : 'disabled'}>
+              ${esc(t('common_next'))}${icon('arrow-right', 'h-5 w-5')}
+            </button>
+          </div>`
+        : ''
+    }`;
 }
 
 /* --- after the chat: building -> plan -> device --- */
@@ -341,7 +315,8 @@ function buildItems() {
 
 function renderBuilding() {
   return `
-    <div class="panel p-6 md:p-8">
+    ${coachRow(coachNoteFor(STEPS.length))}
+    <div class="panel mt-7 p-6 md:p-8">
       <p class="eyebrow">${esc(t('ob_buildingEyebrow'))}</p>
       <h2 class="subheading mt-1">${esc(t('ob_building'))}</h2>
       <ol class="mt-5 space-y-2.5">
@@ -389,6 +364,7 @@ function renderPlan() {
       <span class="book-tab bg-mint">${icon('sparkles', 'h-4 w-4')}<span>${esc(t('ob_planTab'))}</span></span>
       ${state.returning ? `<p class="mb-2 text-label font-semibold text-accent">${esc(t('ob_welcomeBack'))}</p>` : ''}
       <h2 id="plan-title" class="heading" tabindex="-1">${esc(t('ob_planTitle'))}</h2>
+      <p class="mt-2 leading-relaxed text-ink/85">${esc(L(PROMISE))}</p>
       <dl class="mt-6 grid gap-3 sm:grid-cols-2">
         ${planRows()
           .map(
@@ -517,98 +493,90 @@ function renderDone() {
     </div>`;
 }
 
-function renderStage() {
-  const el = $('stage');
-  if (state.phase === 'done') el.innerHTML = renderDone();
-  else if (state.phase === 'building') el.innerHTML = renderBuilding();
-  else if (state.phase === 'plan') el.innerHTML = renderPlan();
-  else if (state.phase === 'device') el.innerHTML = renderDevice();
-  else el.innerHTML = '';
-  if (state.phase === 'device' && state.device.stream) $('preview').srcObject = state.device.stream;
-}
+const SCREENS = {
+  questions: () => renderQuestion(),
+  building: () => renderBuilding(),
+  plan: () => renderPlan(),
+  device: () => renderDevice(),
+  done: () => renderDone(),
+};
 
 function render() {
-  renderChat();
-  renderReply();
-  renderStage();
+  const anim = state.animate ? (state.dir > 0 ? 'slide-in' : 'slide-back') : '';
+  state.animate = false;
+  $('screen').innerHTML = `<div class="${anim}">${SCREENS[state.phase]()}</div>`;
+  if (state.phase === 'device' && state.device.stream) $('preview').srcObject = state.device.stream;
   renderProgress();
   refreshIcons();
 }
 
 /* ---------- flow ---------- */
-function revealNext() {
-  clearTimeout(revealTimer);
-  const total = transcript().length;
-  if (state.revealed >= total) {
-    render();
-    if (isChatDone() && state.phase === 'chat') startBuilding();
-    else focusReply();
-    return;
-  }
+function show(phase, dir = 1) {
+  state.phase = phase;
+  state.dir = dir;
+  state.animate = true;
   render();
-  revealTimer = setTimeout(() => {
-    state.revealed += 1;
-    revealNext();
-  }, TYPE_MS);
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
-function focusReply() {
-  const first = $('reply').querySelector('button, input');
-  if (first && !$('free-text')) first.focus({ preventScroll: true });
-  $('reply').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+function goToQuestion(i, dir) {
+  const step = STEPS[i];
+  state.step = i;
+  // Coming back to a typed answer: keep its text field open so it can be edited.
+  state.textFor = state.answers[step.id]?.value === CUSTOM ? CUSTOM : null;
+  state.multiDraft = step.multi ? [...(state.answers[step.id]?.value || [])] : [];
+  show('questions', dir);
+  $('q-title')?.focus({ preventScroll: true });
 }
 
 function answer(stepId, value, text) {
-  state.answers[stepId] = { value, text, ack: Math.floor(Math.random() * ACKS.length) };
+  const prev = state.answers[stepId];
+  state.answers[stepId] = { value, text, ack: prev?.ack ?? Math.floor(Math.random() * ACKS.length) };
   // A custom moment has no preset rooms to pick from, so that question is skipped.
-  if (stepId === 'moment') {
+  if (stepId === 'moment' && prev?.value !== value) {
     if (value === CUSTOM) state.answers.room = { value: 'none', skipped: true, ack: 0 };
     else delete state.answers.room;
   }
-  state.multiDraft = [];
-  state.textFor = null;
-  state.revealed += 1; // the user's own bubble shows at once
-  paintedCount = Math.min(paintedCount, state.revealed - 1);
-  revealNext();
+  const next = nextIndex(state.step);
+  if (next >= STEPS.length) startBuilding();
+  else goToQuestion(next, 1);
 }
 
-function undo() {
-  clearTimeout(revealTimer);
-  const answered = STEPS.filter((s) => state.answers[s.id] && !state.answers[s.id].skipped);
-  const last = answered.at(-1);
-  if (!last) return;
-  delete state.answers[last.id];
-  if (last.id === 'moment') delete state.answers.room;
-  state.phase = 'chat';
-  state.buildStep = 0;
-  state.revealed = transcript().length;
-  paintedCount = state.revealed;
-  render();
-  focusReply();
+function back() {
+  if (state.phase === 'questions') {
+    const p = prevIndex(state.step);
+    if (p >= 0) goToQuestion(p, -1);
+  } else if (state.phase === 'plan') {
+    state.returning = false;
+    goToQuestion(prevIndex(STEPS.length), -1);
+  } else if (state.phase === 'device') {
+    stopDevices();
+    state.device = { status: 'idle', stream: null };
+    show('plan', -1);
+    $('plan-title')?.focus({ preventScroll: true });
+  }
 }
 
 function startBuilding() {
-  state.phase = 'building';
   state.buildStep = 0;
+  show('building', 1);
   const tick = () => {
     if (state.phase !== 'building') return;
-    render();
     if (state.buildStep < 3) {
       state.buildStep += 1;
+      render();
       setTimeout(tick, reduceMotion ? 150 : 550);
     } else {
       setTimeout(showPlan, reduceMotion ? 100 : 450);
     }
   };
-  tick();
+  setTimeout(tick, reduceMotion ? 150 : 550);
 }
 
 function showPlan() {
-  state.phase = 'plan';
   saveProfile({ answers: state.answers, savedAt: Date.now() });
   saveConfig(configFor(state.answers));
-  render();
-  $('stage').scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+  show('plan', 1);
   $('plan-title')?.focus({ preventScroll: true });
 }
 
@@ -644,9 +612,8 @@ function holdEnd(by) {
 
 function commit() {
   saveConfig(configFor(state.answers));
-  state.phase = 'device';
-  render();
   holdBy = null;
+  show('device', 1);
   $('device-title')?.focus({ preventScroll: true });
 }
 
@@ -744,21 +711,17 @@ function go() {
 function restart() {
   clearProfile();
   stopDevices();
-  Object.assign(state, { answers: {}, revealed: 0, multiDraft: [], textFor: null, phase: 'chat', buildStep: 0, returning: false, device: { status: 'idle', stream: null } });
-  paintedCount = 0;
-  window.scrollTo(0, 0);
-  revealNext();
+  Object.assign(state, { answers: {}, multiDraft: [], textFor: null, buildStep: 0, returning: false, device: { status: 'idle', stream: null } });
+  goToQuestion(0, -1);
 }
 
 /* ---------- events ---------- */
-$('reply').addEventListener('click', (e) => {
-  const step = STEPS[currentIndex()];
-  if (!step) return;
-  if (e.target.closest('#multi-done')) return answer(step.id, [...state.multiDraft]);
-  if (e.target.closest('#text-cancel')) {
-    state.textFor = null;
-    render();
-    return focusReply();
+function onQuestionClick(e) {
+  if (state.locked) return;
+  const step = STEPS[state.step];
+  if (e.target.closest('#multi-done')) {
+    if (state.multiDraft.length) answer(step.id, [...state.multiDraft]);
+    return;
   }
   const b = e.target.closest('[data-opt]');
   if (!b) return;
@@ -772,24 +735,28 @@ $('reply').addEventListener('click', (e) => {
       state.multiDraft = rest.includes(id) ? rest.filter((x) => x !== id) : [...rest, id];
     }
     render();
-    $('reply').querySelector(`[data-opt="${id}"]`)?.focus();
+    $('screen').querySelector(`[data-opt="${id}"]`)?.focus();
     return;
   }
   if (opt.text) {
     state.textFor = id;
-    return render();
+    render();
+    $('free-text')?.focus();
+    return;
   }
-  answer(step.id, id);
-});
+  // Single choice: show the pick for a beat, then move on.
+  state.textFor = null;
+  $('screen').querySelectorAll('[data-opt]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  $('text-form')?.remove();
+  state.locked = true;
+  setTimeout(() => {
+    state.locked = false;
+    answer(step.id, id);
+  }, ADVANCE_MS);
+}
 
-$('reply').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const value = $('free-text').value.trim();
-  if (!value) return $('free-text').focus();
-  answer(STEPS[currentIndex()].id, CUSTOM, value);
-});
-
-$('stage').addEventListener('click', (e) => {
+$('screen').addEventListener('click', (e) => {
+  if (state.phase === 'questions') return onQuestionClick(e);
   if (e.target.closest('#btn-restart')) return restart();
   if (e.target.closest('#btn-allow')) return allowDevices();
   if (e.target.closest('#btn-noCam')) {
@@ -799,7 +766,37 @@ $('stage').addEventListener('click', (e) => {
   }
   if (e.target.closest('#btn-go')) return go();
 });
-$('stage').addEventListener('pointerdown', (e) => {
+
+$('screen').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (state.phase !== 'questions' || state.locked) return;
+  const value = $('free-text').value.trim();
+  if (!value) return $('free-text').focus();
+  answer(STEPS[state.step].id, CUSTOM, value);
+});
+
+// Number keys pick an option; Escape closes a free-text answer.
+document.addEventListener('keydown', (e) => {
+  if (state.phase !== 'questions' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest?.('input, textarea')) {
+    if (e.key === 'Escape' && state.textFor) {
+      const id = state.textFor;
+      state.textFor = null;
+      render();
+      $('screen').querySelector(`[data-opt="${id}"]`)?.focus();
+    }
+    return;
+  }
+  const n = Number(e.key);
+  if (!Number.isInteger(n) || n < 1) return;
+  const b = $('screen').querySelectorAll('[data-opt]')[n - 1];
+  if (b) {
+    e.preventDefault();
+    b.click();
+  }
+});
+
+$('screen').addEventListener('pointerdown', (e) => {
   if (e.target.closest('#hold-btn')) {
     e.preventDefault();
     holdBegin('pointer');
@@ -807,18 +804,18 @@ $('stage').addEventListener('pointerdown', (e) => {
 });
 const endPointerHold = () => holdEnd('pointer');
 ['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, endPointerHold));
-$('stage').addEventListener('pointerleave', endPointerHold, true);
-$('stage').addEventListener('keydown', (e) => {
+$('screen').addEventListener('pointerleave', endPointerHold, true);
+$('screen').addEventListener('keydown', (e) => {
   if (e.target.id === 'hold-btn' && (e.key === ' ' || e.key === 'Enter')) {
     e.preventDefault();
     if (!e.repeat) holdBegin('key');
   }
 });
-$('stage').addEventListener('keyup', (e) => {
+$('screen').addEventListener('keyup', (e) => {
   if (e.target.id === 'hold-btn' && (e.key === ' ' || e.key === 'Enter')) holdEnd('key');
 });
-$('stage').addEventListener('contextmenu', (e) => e.target.closest('#hold-btn') && e.preventDefault());
-$('btn-undo').addEventListener('click', undo);
+$('screen').addEventListener('contextmenu', (e) => e.target.closest('#hold-btn') && e.preventDefault());
+$('btn-undo').addEventListener('click', back);
 window.addEventListener('pagehide', stopDevices);
 
 /* ---------- boot ---------- */
@@ -845,16 +842,9 @@ window.addEventListener('pagehide', stopDevices);
     state.answers = saved.answers;
     state.returning = true;
     state.phase = 'plan';
-    state.revealed = 0;
     saveConfig(configFor(state.answers));
   }
 })();
 
-bootPage(() => {
-  renderChat();
-  renderReply();
-  renderStage();
-  renderProgress();
-});
-if (state.phase === 'chat') revealNext();
+bootPage(render);
 if (state.phase === 'done') $('done-title')?.focus({ preventScroll: true });

@@ -1,7 +1,8 @@
-// Onboarding: one question per screen (scripted, no LLM yet).
-// Each screen holds a short coach note (a reaction to the last answer), one question and its options.
-// Single-choice questions move on as soon as you pick; answers are turned into a plan card,
-// then the user commits and does a 60-second rep.
+// Onboarding (scripted, no LLM yet). Two variants for the onboarding-length study:
+// - long (default): one question per screen, with a short coach note reacting to the last answer.
+//   Single-choice questions move on as soon as you pick.
+// - short: the same seven questions as a plain form on two pages.
+// Both then share the same plan card, press-and-hold commitment, device check and 60-second rep.
 import { t, getLang } from './i18n.js';
 import { CUSTOM } from './data.js';
 import { getConfig, saveConfig, getProfile, saveProfile, clearProfile, markOnboarded, getHistory } from './store.js';
@@ -9,6 +10,7 @@ import { bootPage, esc, icon, refreshIcons } from './ui.js';
 import { avatarSVG } from './avatar.js';
 import { venueById } from './venues.js';
 import { SITUATIONS, situationById, configForSituation, FOCUS, CADENCE } from './presets.js';
+import { onboardingVariant, log } from './study.js';
 
 const $ = (id) => document.getElementById(id);
 const L = (pair) => (pair ? (getLang() === 'en' ? pair.en : pair.zh) : '');
@@ -16,6 +18,12 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ADVANCE_MS = reduceMotion ? 0 : 220; // long enough to see your pick before the next screen
 
 const COACH = 'Rae';
+const SHORT = onboardingVariant() === 'short';
+// Short variant: which questions share a page.
+const FORM_PAGES = [
+  ['moment', 'room', 'when', 'language'],
+  ['ready', 'worries', 'practice'],
+];
 
 /* ---------- script ---------- */
 const INTRO = {
@@ -198,9 +206,10 @@ function configFor(ans) {
 const state = {
   answers: {}, // stepId -> { value, text?, ack }
   step: 0, // index into STEPS while phase === 'questions'
+  page: 0, // index into FORM_PAGES while phase === 'form'
   multiDraft: [],
   textFor: null, // option id whose text field is open
-  phase: 'questions', // questions | building | plan | device | done
+  phase: SHORT ? 'form' : 'questions', // questions | form | building | plan | device | done
   buildStep: 0,
   device: { status: 'idle', stream: null }, // idle | asking | ok | denied | skipped
   returning: false,
@@ -245,12 +254,14 @@ function coachRow(note) {
 }
 
 function renderProgress() {
-  const total = STEPS.length + 2; // the questions, then the plan and the device check
-  const pos = { questions: state.step, building: STEPS.length, plan: STEPS.length, device: STEPS.length + 1, done: total }[state.phase];
+  const asked = SHORT ? FORM_PAGES.length : STEPS.length;
+  const total = asked + 2; // the questions, then the plan and the device check
+  const pos = { questions: state.step, form: state.page, building: asked, plan: asked, device: asked + 1, done: total }[state.phase];
   const pct = Math.round((pos / total) * 100);
   $('progress-fill').style.width = `${pct}%`;
   $('progress').setAttribute('aria-valuenow', String(pct));
-  $('btn-undo').disabled = state.phase === 'building' || (state.phase === 'questions' && prevIndex(state.step) < 0);
+  $('btn-undo').disabled =
+    state.phase === 'building' || (state.phase === 'questions' && prevIndex(state.step) < 0) || (state.phase === 'form' && state.page === 0);
   $('btn-undo').hidden = state.phase === 'done';
   $('skip-link').hidden = state.phase === 'done';
 }
@@ -302,7 +313,66 @@ function renderQuestion() {
     }`;
 }
 
-/* --- after the chat: building -> plan -> device --- */
+/* Short variant: the same questions as a plain form, a few per page. */
+function formSteps(page) {
+  const ans = state.answers;
+  return FORM_PAGES[page]
+    .map((id) => STEPS.find((st) => st.id === id))
+    .filter((st) => st.id !== 'room' || (ans.moment && !ans.room?.skipped)); // rooms follow the moment
+}
+
+function isAnswered(step) {
+  const a = state.answers[step.id];
+  if (!a) return false;
+  if (a.skipped) return true;
+  if (step.multi) return a.value.length > 0;
+  if (a.value === CUSTOM) return Boolean(a.text?.trim());
+  return true;
+}
+const pageDone = () => formSteps(state.page).every(isAnswered);
+
+function chip(step, o, pressed) {
+  return `
+    <button type="button" class="option !w-auto !px-3.5 !py-2" data-step="${step.id}" data-opt="${esc(o.id)}" aria-pressed="${pressed}">
+      ${step.multi && pressed ? icon('check', 'h-4 w-4') : ''}<span>${esc(L(o.label))}</span>
+    </button>`;
+}
+
+function renderForm() {
+  const ans = state.answers;
+  const fields = formSteps(state.page).map((step) => {
+    const a = ans[step.id];
+    const picked = (id) => (step.multi ? (a?.value || []).includes(id) : a?.value === id);
+    const textOpt = a?.value === CUSTOM ? step.options(ans).find((o) => o.id === CUSTOM) : null;
+    return `
+      <fieldset>
+        <legend class="subheading">${esc(L(step.q(ans)))}</legend>
+        ${step.multi ? `<p class="mt-1 text-meta text-ink/75">${esc(t('ob_multiHint'))}</p>` : ''}
+        <div class="mt-3 flex flex-wrap gap-2.5">
+          ${step.options(ans).map((o) => chip(step, o, picked(o.id))).join('')}
+        </div>
+        ${
+          textOpt
+            ? `<label for="text-${step.id}" class="sr-only">${esc(L(textOpt.label))}</label>
+               <input id="text-${step.id}" data-text-for="${step.id}" class="field mt-3 max-w-md" maxlength="80" autocomplete="off"
+                 placeholder="${esc(L(textOpt.text))}" value="${esc(a.text || '')}" />`
+            : ''
+        }
+      </fieldset>`;
+  });
+  return `
+    <p class="eyebrow">${esc(t('ob_formPage').replace('{n}', state.page + 1).replace('{total}', FORM_PAGES.length))}</p>
+    <h2 id="form-title" class="heading mt-1" tabindex="-1">${esc(t(state.page === 0 ? 'ob_formTitle1' : 'ob_formTitle2'))}</h2>
+    ${state.page === 0 ? `<p class="mt-2 text-ink/80">${esc(t('ob_formLead'))}</p>` : ''}
+    <div class="mt-8 space-y-8">${fields.join('')}</div>
+    <div class="mt-10 flex justify-end">
+      <button type="button" id="form-next" class="btn btn-primary w-full sm:w-auto" ${pageDone() ? '' : 'disabled'}>
+        ${esc(t('common_next'))}${icon('arrow-right', 'h-5 w-5')}
+      </button>
+    </div>`;
+}
+
+/* --- after the questions: building -> plan -> device --- */
 function buildItems() {
   const ans = state.answers;
   const v = venueOf(ans);
@@ -315,8 +385,8 @@ function buildItems() {
 
 function renderBuilding() {
   return `
-    ${coachRow(coachNoteFor(STEPS.length))}
-    <div class="panel mt-7 p-6 md:p-8">
+    ${SHORT ? '' : coachRow(coachNoteFor(STEPS.length))}
+    <div class="panel ${SHORT ? '' : 'mt-7'} p-6 md:p-8">
       <p class="eyebrow">${esc(t('ob_buildingEyebrow'))}</p>
       <h2 class="subheading mt-1">${esc(t('ob_building'))}</h2>
       <ol class="mt-5 space-y-2.5">
@@ -495,6 +565,7 @@ function renderDone() {
 
 const SCREENS = {
   questions: () => renderQuestion(),
+  form: () => renderForm(),
   building: () => renderBuilding(),
   plan: () => renderPlan(),
   device: () => renderDevice(),
@@ -511,12 +582,32 @@ function render() {
 }
 
 /* ---------- flow ---------- */
+const screenId = () =>
+  state.phase === 'questions' ? `q:${STEPS[state.step].id}` : state.phase === 'form' ? `form:${state.page + 1}` : state.phase;
+
 function show(phase, dir = 1) {
   state.phase = phase;
   state.dir = dir;
   state.animate = true;
   render();
+  log('ob_screen', { screen: screenId() });
   window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function goToPage(p, dir) {
+  state.page = p;
+  show('form', dir);
+  $('form-title')?.focus({ preventScroll: true });
+}
+
+function setMoment(value, text) {
+  const prev = state.answers.moment;
+  state.answers.moment = { value, text, ack: prev?.ack ?? Math.floor(Math.random() * ACKS.length) };
+  // A custom moment has no preset rooms to pick from, so that question is skipped.
+  if (prev?.value !== value) {
+    if (value === CUSTOM) state.answers.room = { value: 'none', skipped: true, ack: 0 };
+    else delete state.answers.room;
+  }
 }
 
 function goToQuestion(i, dir) {
@@ -530,12 +621,10 @@ function goToQuestion(i, dir) {
 }
 
 function answer(stepId, value, text) {
-  const prev = state.answers[stepId];
-  state.answers[stepId] = { value, text, ack: prev?.ack ?? Math.floor(Math.random() * ACKS.length) };
-  // A custom moment has no preset rooms to pick from, so that question is skipped.
-  if (stepId === 'moment' && prev?.value !== value) {
-    if (value === CUSTOM) state.answers.room = { value: 'none', skipped: true, ack: 0 };
-    else delete state.answers.room;
+  if (stepId === 'moment') setMoment(value, text);
+  else {
+    const prev = state.answers[stepId];
+    state.answers[stepId] = { value, text, ack: prev?.ack ?? Math.floor(Math.random() * ACKS.length) };
   }
   const next = nextIndex(state.step);
   if (next >= STEPS.length) startBuilding();
@@ -543,12 +632,15 @@ function answer(stepId, value, text) {
 }
 
 function back() {
-  if (state.phase === 'questions') {
-    const p = prevIndex(state.step);
-    if (p >= 0) goToQuestion(p, -1);
-  } else if (state.phase === 'plan') {
+  if (state.phase === 'building' || (state.phase === 'form' && state.page === 0)) return;
+  if (state.phase === 'questions' && prevIndex(state.step) < 0) return;
+  log('ob_back', { from: screenId() });
+  if (state.phase === 'questions') goToQuestion(prevIndex(state.step), -1);
+  else if (state.phase === 'form') goToPage(state.page - 1, -1);
+  else if (state.phase === 'plan') {
     state.returning = false;
-    goToQuestion(prevIndex(STEPS.length), -1);
+    if (SHORT) goToPage(FORM_PAGES.length - 1, -1);
+    else goToQuestion(prevIndex(STEPS.length), -1);
   } else if (state.phase === 'device') {
     stopDevices();
     state.device = { status: 'idle', stream: null };
@@ -626,11 +718,13 @@ async function allowDevices() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
     state.device = { status: 'ok', stream };
+    log('ob_device', { status: 'ok' });
     render();
     startMeter(stream);
     startEyeDemo(stream);
   } catch {
     state.device = { status: 'denied', stream: null };
+    log('ob_device', { status: 'denied' });
     render();
   }
   $('btn-go')?.focus();
@@ -712,7 +806,9 @@ function restart() {
   clearProfile();
   stopDevices();
   Object.assign(state, { answers: {}, multiDraft: [], textFor: null, buildStep: 0, returning: false, device: { status: 'idle', stream: null } });
-  goToQuestion(0, -1);
+  log('ob_restart');
+  if (SHORT) goToPage(0, -1);
+  else goToQuestion(0, -1);
 }
 
 /* ---------- events ---------- */
@@ -755,12 +851,51 @@ function onQuestionClick(e) {
   }, ADVANCE_MS);
 }
 
+function onFormClick(e) {
+  if (e.target.closest('#form-next')) {
+    if (!pageDone()) return;
+    if (state.page < FORM_PAGES.length - 1) goToPage(state.page + 1, 1);
+    else startBuilding();
+    return;
+  }
+  const b = e.target.closest('[data-opt]');
+  if (!b) return;
+  const step = STEPS.find((st) => st.id === b.dataset.step);
+  const id = b.dataset.opt;
+  const a = state.answers[step.id];
+  if (step.multi) {
+    const cur = a?.value || [];
+    let nextVal;
+    if (id === 'unsure') nextVal = cur.includes('unsure') ? [] : ['unsure'];
+    else {
+      const rest = cur.filter((x) => x !== 'unsure');
+      nextVal = rest.includes(id) ? rest.filter((x) => x !== id) : [...rest, id];
+    }
+    state.answers[step.id] = { value: nextVal, ack: a?.ack ?? 0 };
+  } else if (step.id === 'moment') setMoment(id, a?.value === id ? a.text : '');
+  else state.answers[step.id] = { value: id, text: a?.value === id ? a.text : '', ack: a?.ack ?? Math.floor(Math.random() * ACKS.length) };
+  render();
+  const typed = id === CUSTOM && $(`text-${step.id}`);
+  if (typed) typed.focus();
+  else $('screen').querySelector(`[data-step="${step.id}"][data-opt="${id}"]`)?.focus();
+}
+
+// Short form: typed answers update in place (no re-render, so the cursor stays put).
+$('screen').addEventListener('input', (e) => {
+  const id = e.target.dataset?.textFor;
+  if (state.phase !== 'form' || !id || !state.answers[id]) return;
+  state.answers[id].text = e.target.value;
+  $('form-next').disabled = !pageDone();
+});
+
 $('screen').addEventListener('click', (e) => {
   if (state.phase === 'questions') return onQuestionClick(e);
+  if (state.phase === 'form') return onFormClick(e);
   if (e.target.closest('#btn-restart')) return restart();
   if (e.target.closest('#btn-allow')) return allowDevices();
   if (e.target.closest('#btn-noCam')) {
     state.device.status = 'skipped';
+    log('ob_device', { status: 'skipped' });
     render();
     return $('btn-go')?.focus();
   }
@@ -827,6 +962,7 @@ window.addEventListener('pagehide', stopDevices);
     state.returning = true;
     state.phase = 'done';
     markOnboarded();
+    log('ob_done');
     return;
   }
   const valid = (ans) =>
@@ -847,4 +983,5 @@ window.addEventListener('pagehide', stopDevices);
 })();
 
 bootPage(render);
+if (state.phase !== 'done') log('ob_screen', { screen: screenId() });
 if (state.phase === 'done') $('done-title')?.focus({ preventScroll: true });

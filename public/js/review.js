@@ -1,6 +1,7 @@
 import { t, pick, getLang } from './i18n.js';
 import { analysisSteps, categoryScores, feedbackMarkers, audienceUnderstanding } from './data.js';
 import { getSession, loadRecording, getConfig, getProfile, addHistory } from './store.js';
+import { activeSession, log } from './study.js';
 import { hasMetrics, scoresFrom, markersFrom, firstFixFrom } from './insights.js';
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
 
@@ -322,6 +323,9 @@ function renderActions() {
 (function recordHistory() {
   if (!metrics || !session.id) return;
   const fix = firstFixFrom(metrics, MARKERS);
+  // Study sessions: log each rep once, even if the review page is reloaded.
+  if (!activeSession()?.events.some((e) => e.type === 'rep_result' && e.repId === session.id))
+    log('rep_result', { repId: session.id, origin: session.origin, seconds: metrics.seconds, eyePct: metrics.eyePct, notesPct: metrics.notesPct, fix: fix.type, simulated: metrics.simulated });
   addHistory({
     id: session.id,
     at: session.id,

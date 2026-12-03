@@ -7,6 +7,7 @@ import { saveConfig, getProfile, getHistory } from './store.js';
 import { SITUATIONS, situationById, configForSituation, promptFor, FOCUS, CADENCE, WEEKLY_GOAL } from './presets.js';
 import { venueById } from './venues.js';
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
+import { log } from './study.js';
 
 const $ = (id) => document.getElementById(id);
 const L = (pair) => (pair ? (getLang() === 'en' ? pair.en : pair.zh) : '');
@@ -44,7 +45,8 @@ function promptText(s, idx) {
 }
 
 /** Save the config for a situation and walk into the room. */
-function enter(s, seconds, toSetup = false) {
+function enter(s, seconds, toSetup = false, planned = false) {
+  log('hub_start', { planned, situation: s.id, seconds });
   const lang = practiceLanguage();
   saveConfig({
     ...defaultConfig,
@@ -207,7 +209,7 @@ function renderDialog() {
 /* ---------- events ---------- */
 document.addEventListener('click', (e) => {
   const next = e.target.closest('#btn-next');
-  if (next) return enter(planSituation(), Number(next.dataset.secs));
+  if (next) return enter(planSituation(), Number(next.dataset.secs), false, true);
   const tileBtn = e.target.closest('[data-situation]');
   if (tileBtn) {
     chosen = situationById(tileBtn.dataset.situation);

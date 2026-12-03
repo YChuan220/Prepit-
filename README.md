@@ -15,6 +15,7 @@ npm run dev      # Tailwind 監看 + 伺服器，開 http://localhost:5173
 
 - `npm start`：先建置 CSS 再啟動伺服器（不監看）
 - `npm run build`：只建置 `public/css/styles.css`
+- `npm test`：跑單元測試（`tests/*.test.mjs`，用 Node 內建的 `node --test`，不需要額外套件）
 - 換埠號：`PORT=3000 npm run dev`（PowerShell：`$env:PORT=3000; npm run dev`）
 
 ## 頁面（對應 sitemap）
@@ -46,10 +47,14 @@ public/js/scene3d.js   3D 場地與觀眾（表情、姿勢、點頭、滑手機
 public/js/tracker.js   眼神、頭部、手勢、聲音追蹤與校正；無法啟動時改用模擬訊號
 public/js/audience.js  觀眾專注度模型：看著誰、看稿、沉默、手勢如何影響每個人
 public/js/insights.js  把練習數據轉成回顧頁的分數、時間軸與「先改這一件」
+public/js/llm-input.js 決定 LLM 能讀哪些練習資料的白名單（純函式，還沒接上 LLM；見 docs/LLM_PIPELINE.md）
+public/js/package.json 讓 node --test 把 public/js 當 ES module 載入；瀏覽器不會讀
 public/js/deck.js      PDF.js 讀取與繪製簡報頁面
 public/js/labels.js    設定（含自訂值）轉成顯示文字
 public/js/ui.js        header、語言切換、圖示
 public/js/*.js         各頁邏輯
+tests/                 單元測試（npm test）
+docs/                  HANDOFF（背景）、DECISIONS（決策與進度）、LLM_PIPELINE（LLM 回饋設計）
 ```
 
 ## 眼神追蹤需要的檔案

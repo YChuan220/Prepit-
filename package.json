@@ -10,7 +10,8 @@
     "build": "npm run assets && npm run models && npm run build:css",
     "dev": "npm run assets && npm run models && concurrently -k -n css,web -c magenta,cyan \"tailwindcss -i ./src/input.css -o ./public/css/styles.css --watch\" \"node server.js\"",
     "start": "npm run build && node server.js",
-    "models": "node scripts/fetch-models.js"
+    "models": "node scripts/fetch-models.js",
+    "test": "node --test \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
     "@fontsource-variable/host-grotesk": "^5.3.0",

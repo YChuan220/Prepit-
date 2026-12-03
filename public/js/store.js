@@ -39,6 +39,41 @@ export function saveSession(session) {
   writeJSON(sessionStorage, SESSION_KEY, session);
 }
 
+/* Onboarding answers. localStorage, so a returning visitor lands on their plan. */
+const PROFILE_KEY = 'prep:profile';
+export function getProfile() {
+  return readJSON(localStorage, PROFILE_KEY, null);
+}
+export function saveProfile(profile) {
+  writeJSON(localStorage, PROFILE_KEY, profile);
+}
+export function clearProfile() {
+  try {
+    localStorage.removeItem(PROFILE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/* Finished onboarding: the home page then opens the practice hub. */
+export function isOnboarded() {
+  return Boolean(getProfile()?.onboarded);
+}
+export function markOnboarded() {
+  const p = getProfile() || {};
+  saveProfile({ ...p, onboarded: true, onboardedAt: p.onboardedAt || Date.now() });
+}
+
+/* Past sessions (summary only, no video), newest first. */
+const HISTORY_KEY = 'prep:history';
+export function getHistory() {
+  return readJSON(localStorage, HISTORY_KEY, []);
+}
+export function addHistory(entry) {
+  const list = getHistory().filter((e) => e.id !== entry.id);
+  writeJSON(localStorage, HISTORY_KEY, [entry, ...list].slice(0, 30));
+}
+
 /* Entry intent from Home (?scenario= / ?drill=). Also kept in sessionStorage
    because some hosts drop query strings when the page navigates. */
 const INTENT_KEY = 'prep:intent';

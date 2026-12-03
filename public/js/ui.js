@@ -1,4 +1,5 @@
 // Shared UI helpers: header, language toggle, icons, formatting.
+import { testMode } from './testmode.js'; // first: may reset data before the page reads it
 import { getLang, setLang, t } from './i18n.js';
 
 export const esc = (s) =>
@@ -65,12 +66,25 @@ function renderHeader() {
  * Boot a page: header, static copy, icons, and a re-render hook on language change.
  * @param {() => void} render page-specific render for dynamic parts
  */
+function renderTestBadge() {
+  if (!testMode) return;
+  let el = document.getElementById('test-badge');
+  if (!el) {
+    el = document.createElement('p');
+    el.id = 'test-badge';
+    el.className = 'fixed bottom-3 left-3 z-[70] flex items-center gap-2 rounded-full border-detail border-outline bg-amber px-3 py-1.5 text-[12px] font-bold shadow-hard-sm';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `${icon('flask-conical', 'h-3.5 w-3.5')}<span>${esc(t('test_badge'))}</span><a href="?test=0" class="underline">${esc(t('test_off'))}</a>`;
+}
+
 export function bootPage(render = () => {}) {
   document.documentElement.lang = getLang() === 'zh' ? 'zh-Hant' : 'en';
   const paint = () => {
     renderHeader();
     applyStaticCopy();
     render();
+    renderTestBadge();
     refreshIcons();
   };
   window.addEventListener('prep:langchange', () => {

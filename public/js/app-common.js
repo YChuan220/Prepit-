@@ -1,7 +1,7 @@
 // Shared by the product pages (Today, Practice, Progress): goal labels and walking into the room.
 import { t, getLang } from './i18n.js';
 import { defaultConfig, CUSTOM } from './data.js';
-import { saveConfig, getHistory } from './store.js';
+import { saveConfig, getHistory, setReturnStep } from './store.js';
 import { situationById, configForSituation, promptFor } from './presets.js';
 import { daysUntil } from './goals.js';
 import { log } from './study.js';
@@ -55,11 +55,13 @@ export function startRep({ situation, seconds, goal = null, origin, planned = fa
     goalId: goal?.id || null,
     practiceLanguage: lang,
     customLanguage: lang === CUSTOM ? goal?.customLanguage || '' : '',
-    mode: 'skill',
+    mode: toSetup ? 'full' : 'skill',
     challengeId: null,
     timeLimit: seconds,
     timeCustom: false,
     keyMessages: promptText(situation, goal),
   });
+  // "Add slides first": the room is already chosen, so setup opens on the materials step.
+  if (toSetup) setReturnStep(2);
   location.href = toSetup ? 'setup.html' : 'room.html';
 }

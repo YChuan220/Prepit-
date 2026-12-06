@@ -241,6 +241,7 @@ function renderFirstFix() {
         </div>
         <div class="flex flex-col gap-3 md:items-end">
           ${videoUrl ? `<button type="button" id="btn-jump" data-at="${m.timestamp}" class="btn btn-secondary">${icon('play', 'h-5 w-5')}${esc(t('rv_jump'))}</button>` : ''}
+          ${fromOnboarding ? `<a href="onboarding.html#plan" class="btn btn-primary btn-lg">${icon('calendar-check', 'h-5 w-5')}${esc(t('review_buildPlan'))}</a>` : ''}
           ${entry ? '' : `<a href="room.html" class="btn ${fromOnboarding ? 'btn-secondary' : 'btn-primary btn-lg'}">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>`}
         </div>
       </div>

@@ -2,7 +2,7 @@
 // each of which opens its review. Recordings are kept for the last few reps only.
 import { t, getLang } from './i18n.js';
 import { getGoals, upsertGoal, getPrimaryGoalId, setPrimaryGoalId, getHistory, KEEP_RECORDINGS } from './store.js';
-import { sortGoals, primaryGoal, repsThisWeek, repsFor, makeGoal, suggestedWeekly } from './goals.js';
+import { sortGoals, primaryGoal, repsThisWeek, repsFor, makeGoal, suggestedWeekly, daysUntil } from './goals.js';
 import { SITUATIONS, situationById } from './presets.js';
 import { venueById } from './venues.js';
 import { L, goalTitle, countdownText, fmtDate } from './app-common.js';
@@ -88,10 +88,21 @@ function renderReps() {
 /* ---------- new goal ---------- */
 function openGoalDialog() {
   const main = primaryGoal(getGoals(), getPrimaryGoalId());
-  draft = { kind: 'interview', situation: null, date: '', weekly: null, language: main?.language || (getLang() === 'zh' ? 'zh' : 'en'), makeMain: true };
+  // makeMain: null = automatic (yes when there is no main goal or the new date comes first), true/false once the user ticks it.
+  draft = { kind: 'interview', situation: null, date: '', weekly: null, language: main?.language || (getLang() === 'zh' ? 'zh' : 'en'), makeMain: null };
   renderGoalForm();
   $('goal-dialog').showModal();
   $('goal-form').querySelector('[data-kind]')?.focus();
+}
+
+/** Should the new goal become the main one? The user's tick wins; otherwise only if it comes before the current main goal. */
+function autoMain() {
+  if (draft.makeMain != null) return draft.makeMain;
+  const main = primaryGoal(getGoals(), getPrimaryGoalId());
+  if (!main) return true;
+  const mine = daysUntil(draft.date || null);
+  const theirs = daysUntil(main.date);
+  return mine != null && mine >= 0 && (theirs == null || theirs < 0 || mine < theirs);
 }
 
 function renderGoalForm() {
@@ -133,7 +144,7 @@ function renderGoalForm() {
       <div class="flex flex-wrap gap-2">${chip('data-lang', 'en', 'English', d.language === 'en')}${chip('data-lang', 'zh', '中文', d.language === 'zh')}</div>
     </fieldset>
     <label class="mt-5 flex items-center gap-2 text-label font-semibold">
-      <input type="checkbox" id="goal-main" class="h-5 w-5 accent-[var(--dp-color-accent)]" ${d.makeMain ? 'checked' : ''} />${esc(t('goal_makeMain'))}
+      <input type="checkbox" id="goal-main" class="h-5 w-5 accent-[var(--dp-color-accent)]" ${autoMain() ? 'checked' : ''} />${esc(t('goal_makeMain'))}
     </label>
     <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
       <button type="button" id="goal-cancel" class="link-back">${esc(t('hub_cancel'))}</button>
@@ -170,7 +181,7 @@ $('goal-form').addEventListener('submit', (e) => {
   if (!draft.situation) return;
   const g = makeGoal({ situation: draft.situation, language: draft.language, date: draft.date || null, weeklyTarget: draft.weekly ?? undefined });
   upsertGoal(g);
-  if (draft.makeMain || getGoals().length === 1) setPrimaryGoalId(g.id);
+  if (autoMain() || getGoals().length === 1) setPrimaryGoalId(g.id);
   $('goal-dialog').close();
   render();
 });
@@ -213,4 +224,7 @@ bootPage(() => {
   render();
   if ($('goal-dialog').open) renderGoalForm();
 });
-if (location.hash === '#new-goal') openGoalDialog();
+if (location.hash === '#new-goal') {
+  window.history.replaceState(null, '', location.pathname); // a reload should not reopen the dialog
+  openGoalDialog();
+}

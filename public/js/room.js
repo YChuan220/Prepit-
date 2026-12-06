@@ -753,7 +753,9 @@ buildStage();
 setupSlides();
 
 // Permission already granted (e.g. during onboarding): turn the camera on right away.
+// Chose "no camera" during onboarding: do not ask again.
 (async () => {
+  if (config.noCamera) return startTracking();
   try {
     const [cam, mic] = await Promise.all(['camera', 'microphone'].map((name) => navigator.permissions?.query({ name })));
     if (cam?.state === 'granted' && mic?.state === 'granted') await enableCamera();

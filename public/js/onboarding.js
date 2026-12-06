@@ -172,6 +172,7 @@ function configFor(ans) {
     timeLimit: 60,
     timeCustom: false,
     deck: null,
+    noCamera: state.device.status === 'skipped',
     // The prompt on the room's screen follows the language they will speak in.
     keyMessages: lang.value === 'zh' ? w.zh : lang.value === 'en' ? w.en : L(w),
   };
@@ -262,6 +263,8 @@ function renderProgress() {
   $('progress-fill').style.width = `${pct}%`;
   $('progress').setAttribute('aria-valuenow', String(pct));
   $('btn-undo').disabled = state.phase === 'building' || (state.phase === 'questions' && prevIndex(state.step) < 0);
+  // After the warm-up, skipping would throw away the plan being built.
+  $('skip-link').hidden = state.phase === 'building' || state.phase === 'plan' || (state.phase === 'questions' && state.step >= PART1);
 }
 
 function optionButton(o, { pressed = false, key = 0 } = {}) {

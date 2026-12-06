@@ -371,7 +371,7 @@ const dict = {
   // Review: routing
   review_finishSetup: { en: 'Finish setup', zh: '完成設定' },
   review_toHub: { en: 'Back to practice hub', zh: '回到練習中心' },
-  room_backHub: { en: 'Back to practice hub', zh: '回到練習中心' },
+  room_backHub: { en: 'Back to Practice', zh: '回到練習' },
   room_backPlan: { en: 'Back to my plan', zh: '回到我的計畫' },
 
   // Onboarding (conversation with the coach)
@@ -415,6 +415,8 @@ const dict = {
   today_lastRep: { en: 'Last rep', zh: '上一次練習' },
   today_allReps: { en: 'See all ({n})', zh: '查看全部（{n}）' },
   today_seeMoment: { en: 'See that moment', zh: '看那一刻' },
+  today_seeReview: { en: 'Open the review', zh: '看回顧' },
+  practice_notLinked: { en: 'Not counted toward a goal (different type from your main goal).', zh: '不算進任何目標（和主要目標的類型不同）。' },
   practice_lead: { en: 'Every interview round and every room size. Reps count toward your main goal.', zh: '每一種面試關卡、每一種場地大小。練習會算進你的主要目標。' },
   practice_customLead: { en: 'Upload a PDF deck, add your notes, set the audience and time.', zh: '上傳 PDF 簡報、加上筆記，自訂觀眾和時間。' },
   practice_yourGoal: { en: 'Your main goal', zh: '你的主要目標' },
@@ -457,7 +459,7 @@ const dict = {
   ob_warmupLabel: { en: 'Your first rep · 60 seconds', zh: '第一次練習 · 60 秒' },
   ob_warmupNote: { en: 'Just you and one question. No slides, no setup.', zh: '只有你和一個問題，不用簡報，也不用設定。' },
   ob_hold: { en: 'Hold to commit', zh: '按住，說好要練' },
-  ob_holdHelp: { en: 'Press and hold the button (or Space) for a second to start.', zh: '按住按鈕（或空白鍵）一秒就開始。' },
+  ob_holdHelp: { en: 'Press and hold the button (or Space) for a second to save your plan.', zh: '按住按鈕（或空白鍵）一秒，儲存你的計畫。' },
   ob_restart: { en: 'Change my answers', zh: '重新回答' },
   ob_finetune: { en: 'Fine-tune the room instead', zh: '改用完整設定' },
   ob_devTitle: { en: 'Quick check: camera and mic', zh: '快速檢查：鏡頭和麥克風' },

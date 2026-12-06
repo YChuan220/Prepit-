@@ -5,12 +5,14 @@ import { getGoals, getPrimaryGoalId } from './store.js';
 import { primaryGoal } from './goals.js';
 import { SITUATIONS, situationById } from './presets.js';
 import { venueById } from './venues.js';
-import { L, goalTitle, promptText, startRep } from './app-common.js';
+import { L, goalTitle, goalSituation, promptText, startRep } from './app-common.js';
 import { bootPage, esc, icon, refreshIcons } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const goal = primaryGoal(getGoals(), getPrimaryGoalId());
 let chosen = null;
+/** A rep counts toward the main goal only when it is the same type (custom goals take any rep). */
+const linkedGoal = (s) => (goal && (goal.customLabel || goalSituation(goal).kind === s.kind) ? goal : null);
 let length = 180;
 
 function tile(s) {
@@ -55,7 +57,7 @@ function renderDialog() {
       <div class="grid grid-cols-3 gap-3">${[60, 180, 300].map(opt).join('')}</div>
     </fieldset>
     <p class="mt-5 rounded-corner border-detail border-dashed border-outline bg-selection p-3 text-meta">“${esc(promptText(chosen, goal))}”</p>
-    ${goal ? `<p class="mt-3 text-meta text-ink/75">${icon('target', 'mr-1 inline h-3.5 w-3.5')}${esc(t('practice_countsFor').replace('{goal}', goalTitle(goal)))}</p>` : ''}
+    ${goal ? `<p class="mt-3 text-meta text-ink/75">${icon('target', 'mr-1 inline h-3.5 w-3.5')}${esc(linkedGoal(chosen) ? t('practice_countsFor').replace('{goal}', goalTitle(goal)) : t('practice_notLinked'))}</p>` : ''}
     <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
       <button type="button" id="btn-cancel" class="link-back">${esc(t('hub_cancel'))}</button>
       <button type="button" id="btn-setup" class="btn btn-secondary">${icon('file-up', 'h-5 w-5')}${esc(t('hub_addSlides'))}</button>
@@ -75,7 +77,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('#btn-cancel')) return $('start-dialog').close();
-  const start = (toSetup) => startRep({ situation: chosen, seconds: length, goal, origin: 'hub', planned: goal?.situation === chosen.id, toSetup });
+  const start = (toSetup) => startRep({ situation: chosen, seconds: length, goal: linkedGoal(chosen), origin: 'hub', planned: goal?.situation === chosen.id, toSetup });
   if (e.target.closest('#btn-go')) return start(false);
   if (e.target.closest('#btn-setup')) return start(true);
 });

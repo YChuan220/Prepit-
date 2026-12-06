@@ -62,7 +62,7 @@ function renderNext() {
       <p class="eyebrow">${esc(t('today_goal'))}</p>
       <div class="mt-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="next-title" class="app-h1">${esc(goalTitle(g))}</h2>
-        <p class="sm:text-right"><span class="stat text-accent">${esc(countdownText(g))}</span>
+        <p class="sm:text-right"><span class="${g.date ? 'stat text-accent' : 'font-display text-xl font-bold text-ink/60'}">${esc(countdownText(g))}</span>
           ${g.date ? `<span class="mt-1 block text-meta font-semibold text-ink/70">${esc(fmtDate(g.date))}</span>` : ''}</p>
       </div>
 
@@ -120,7 +120,7 @@ function renderLast() {
         <span class="chip">${icon('eye', 'h-3.5 w-3.5')}${last.eyePct}% ${esc(t('hub_eye'))}</span>
         <span class="chip">${icon('notebook-text', 'h-3.5 w-3.5')}${last.notesPct}% ${esc(t('hub_notes'))}</span>
       </div>
-      <a href="review.html?id=${last.id}" class="btn btn-secondary mt-5">${icon('play', 'h-4 w-4')}${esc(t('today_seeMoment'))}</a>
+      <a href="review.html?id=${last.id}" class="btn btn-secondary mt-5">${icon('play', 'h-4 w-4')}${esc(t(last.hasRecording ? 'today_seeMoment' : 'today_seeReview'))}</a>
     </div>`;
 }
 

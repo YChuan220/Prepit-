@@ -38,7 +38,7 @@ export function summarizeSession(s) {
   const questionScreens = screens.filter((e) => e.screen.startsWith('q:') || e.screen.startsWith('form:'));
   const warmup = first(ev, (e) => e.type === 'rep_result' && e.origin === 'onboarding');
   const hubStart = first(ev, (e) => e.type === 'hub_start' && (done ? e.t >= done.t : true));
-  const task2 = hubStart ? first(ev, (e) => e.type === 'rep_result' && e.origin === 'hub' && e.t >= hubStart.t) : null;
+  const task2 = hubStart ? first(ev, (e) => e.type === 'rep_result' && (e.origin === 'hub' || e.origin === 'today') && e.t >= hubStart.t) : null;
   const task2Start = task2 ? lastBefore(ev, task2.t, (e) => e.type === 'hub_start') : null;
   const deviceStatus = lastBefore(ev, Infinity, (e) => e.type === 'ob_device');
 

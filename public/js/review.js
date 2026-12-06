@@ -1,12 +1,18 @@
 import { t, pick, getLang } from './i18n.js';
 import { analysisSteps, categoryScores, feedbackMarkers, audienceUnderstanding } from './data.js';
-import { getSession, loadRecording, getConfig, getProfile, addHistory } from './store.js';
+import { getSession, loadRecording, getConfig, getProfile, addHistory, historyEntry } from './store.js';
+import { comparePrediction } from './goals.js';
 import { activeSession, log } from './study.js';
 import { hasMetrics, scoresFrom, markersFrom, firstFixFrom } from './insights.js';
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
-const session = getSession();
+// `?id=` reopens a past rep from Progress; otherwise this is the rep that just finished.
+const reopenId = new URLSearchParams(location.search).get('id');
+const entry = reopenId ? historyEntry(reopenId) : null;
+const session = entry
+  ? { id: entry.id, origin: entry.origin, situation: entry.situation, goalId: entry.goalId, durationSec: entry.seconds, hasRecording: Boolean(entry.hasRecording), metrics: entry.metrics }
+  : getSession();
 // Measured in the practice room when available; otherwise the prototype's sample data.
 const metrics = hasMetrics(session) ? session.metrics : null;
 const SCORES = metrics ? scoresFrom(metrics) : categoryScores;
@@ -184,15 +190,15 @@ function renderPlayState() {
 }
 
 /* ---------- first rep after onboarding ---------- */
-const isWarmup = getConfig().challengeId === 'warmup';
+const isWarmup = entry ? entry.origin === 'onboarding' : getConfig().challengeId === 'warmup';
 const showFix = isWarmup || Boolean(metrics);
+const prediction = getProfile()?.answers?.predict?.value || null;
 
 /** The marker that answers the worry the user named first (simulated data for now). */
 function firstFixMarker() {
   if (metrics) return firstFixFrom(metrics, MARKERS);
-  const worries = getProfile()?.answers?.worries?.value || [];
-  const byWorry = { notes: 'm1', nervous: 'm1', ramble: 'm3', blank: 'm3', followups: 'm3' };
-  const id = byWorry[worries.find((w) => byWorry[w])] || 'm1';
+  const byGuess = { notes: 'm1', nervous: 'm1', ramble: 'm3', blank: 'm3' };
+  const id = byGuess[prediction] || 'm1';
   const m = feedbackMarkers.find((x) => x.id === id);
   const dur = session.durationSec || 60;
   const warm = {
@@ -235,11 +241,33 @@ function renderFirstFix() {
         </div>
         <div class="flex flex-col gap-3 md:items-end">
           ${videoUrl ? `<button type="button" id="btn-jump" data-at="${m.timestamp}" class="btn btn-secondary">${icon('play', 'h-5 w-5')}${esc(t('rv_jump'))}</button>` : ''}
-          <a href="room.html" class="btn btn-primary btn-lg">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>
+          ${entry ? '' : `<a href="room.html" class="btn ${fromOnboarding ? 'btn-secondary' : 'btn-primary btn-lg'}">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>`}
         </div>
       </div>
-      <p class="mt-4 text-meta text-ink/75">${esc(t('rv_retryNote'))}</p>
+      ${guessLine(m)}
+      ${entry ? '' : `<p class="mt-4 text-meta text-ink/75">${esc(t('rv_retryNote'))}</p>`}
     </div>`;
+}
+
+/** On the warm-up: the user's guess from onboarding, set against what was measured. */
+function guessLine(m) {
+  if (!isWarmup || !prediction) return '';
+  const verdict = comparePrediction(prediction, m.type);
+  const labels = {
+    notes: { en: 'Looking at my notes', zh: '一直看稿' },
+    ramble: { en: 'Rambling', zh: '講太多、重點太晚' },
+    blank: { en: 'Going blank', zh: '腦袋空白、停頓太久' },
+    nervous: { en: 'Sounding nervous', zh: '聽起來很緊張' },
+  };
+  const guess = labels[prediction] ? (getLang() === 'en' ? labels[prediction].en : labels[prediction].zh) : '';
+  const text = {
+    match: t('ob_guessMatch'),
+    miss: t('ob_guessMiss').replace('{guess}', guess),
+    unmeasured: t('ob_guessUnmeasured').replace('{guess}', guess),
+    open: t('ob_guessOpen'),
+  }[verdict];
+  const fill = { match: 'bg-mint', miss: 'bg-amber', unmeasured: 'bg-ground', open: 'bg-selection' }[verdict];
+  return `<p class="mt-5 flex items-start gap-2 rounded-corner border-detail border-outline ${fill} p-3 text-label">${icon('lightbulb', 'mt-0.5 h-4 w-4 shrink-0')}<span>${esc(text)}</span></p>`;
 }
 
 function renderInvite() {
@@ -307,21 +335,30 @@ function renderAttention() {
 }
 
 /* Where this review sits in the product: the end of onboarding, or one rep among many. */
-const fromOnboarding = (session.origin || (isWarmup ? 'onboarding' : '')) === 'onboarding';
+const fromOnboarding = !entry && (session.origin || (isWarmup ? 'onboarding' : '')) === 'onboarding';
 function renderActions() {
-  $('top-link').setAttribute('href', fromOnboarding ? 'onboarding.html#done' : 'practice.html');
-  $('top-label').textContent = t(fromOnboarding ? 'review_finishSetup' : 'review_toHub');
-  $('actions').innerHTML = fromOnboarding
-    ? `<a href="onboarding.html#done" class="btn btn-primary btn-lg">${icon('flag', 'h-5 w-5')}${esc(t('review_finishSetup'))}</a>
-       <a href="room.html" class="btn btn-secondary">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>`
-    : `<a href="room.html" class="btn btn-primary btn-lg">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>
-       <a href="prep-note.html" class="btn btn-secondary">${icon('book-open', 'h-5 w-5')}${esc(t('review_prepNote'))}</a>
-       <a href="practice.html" class="link-back">${esc(t('review_toHub'))}</a>`;
+  const top = fromOnboarding ? ['onboarding.html#plan', 'review_buildPlan'] : entry ? ['progress.html', 'review_toProgress'] : ['today.html', 'review_toToday'];
+  $('top-link').setAttribute('href', top[0]);
+  $('top-label').textContent = t(top[1]);
+  if (fromOnboarding) {
+    $('actions').innerHTML = `
+      <a href="onboarding.html#plan" class="btn btn-primary btn-lg">${icon('calendar-check', 'h-5 w-5')}${esc(t('review_buildPlan'))}</a>
+      <a href="room.html" class="btn btn-secondary">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>`;
+  } else if (entry) {
+    $('actions').innerHTML = `
+      <a href="progress.html" class="btn btn-primary">${esc(t('review_toProgress'))}</a>
+      <a href="today.html" class="link-back">${esc(t('review_toToday'))}</a>`;
+  } else {
+    $('actions').innerHTML = `
+      <a href="room.html" class="btn btn-primary btn-lg">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>
+      <a href="prep-note.html" class="btn btn-secondary">${icon('book-open', 'h-5 w-5')}${esc(t('review_prepNote'))}</a>
+      <a href="today.html" class="link-back">${esc(t('review_toToday'))}</a>`;
+  }
 }
 
 /* Keep a short summary of every measured rep for the hub (once per session). */
 (function recordHistory() {
-  if (!metrics || !session.id) return;
+  if (entry || !metrics || !session.id) return;
   const fix = firstFixFrom(metrics, MARKERS);
   // Study sessions: log each rep once, even if the review page is reloaded.
   if (!activeSession()?.events.some((e) => e.type === 'rep_result' && e.repId === session.id))
@@ -331,6 +368,9 @@ function renderActions() {
     at: session.id,
     origin: session.origin,
     situation: session.situation,
+    goalId: session.goalId || null,
+    hasRecording: Boolean(session.hasRecording),
+    metrics,
     venue: metrics.venue,
     seconds: metrics.seconds,
     eyePct: metrics.eyePct,
@@ -351,7 +391,6 @@ function renderReport() {
   // Understanding needs speech analysis, which the room does not do yet: hide the sample data next to real numbers.
   if (metrics) document.querySelector('[aria-labelledby="understanding-title"]').hidden = true;
   renderFirstFix();
-  renderInvite();
   renderScores();
   renderMarkers();
   renderDetail();
@@ -362,7 +401,7 @@ function renderReport() {
 /* ---------- video ---------- */
 async function setupVideo() {
   if (!session.hasRecording) return;
-  const blob = await loadRecording();
+  const blob = await loadRecording(session.id);
   if (!blob) return;
   videoUrl = URL.createObjectURL(blob);
   const v = $('replay');

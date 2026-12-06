@@ -58,26 +58,3 @@ export function log(type, data = {}) {
   s.events.push({ t: Date.now() - s.startedAt, type, ...data });
   write(ACTIVE_KEY, s);
 }
-
-/**
- * Which onboarding the participant sees: the study session decides; outside a session
- * `?v=short` / `?v=long` lets the team preview either one. Long is the default.
- */
-export function onboardingVariant() {
-  const s = activeSession();
-  if (s) return s.variant;
-  const v = new URLSearchParams(location.search).get('v');
-  if (v === 'short' || v === 'long') {
-    try {
-      sessionStorage.setItem('prepstudy:preview', v);
-    } catch {
-      /* ignore */
-    }
-    return v;
-  }
-  try {
-    return sessionStorage.getItem('prepstudy:preview') || 'long';
-  } catch {
-    return 'long';
-  }
-}

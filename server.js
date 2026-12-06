@@ -29,7 +29,9 @@ const TYPES = {
 const ROUTES = {
   '/': 'index.html',
   '/onboarding': 'onboarding.html',
+  '/today': 'today.html',
   '/practice': 'practice.html',
+  '/progress': 'progress.html',
   '/setup': 'setup.html',
   '/room': 'room.html',
   '/review': 'review.html',

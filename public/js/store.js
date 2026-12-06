@@ -171,6 +171,16 @@ export async function loadRecording(id) {
   }
 }
 
+/** Delete every recording and the uploaded deck from this browser (test mode, study sessions). */
+export async function clearMedia() {
+  try {
+    await tx('readwrite', (st) => st.clear());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /* Uploaded slide deck (PDF Blob). Stays in this browser only. */
 export async function saveDeck(blob) {
   try {

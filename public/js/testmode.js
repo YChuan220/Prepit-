@@ -1,5 +1,7 @@
-// Test mode: every page reload wipes this browser's Prep! data and restarts onboarding.
+// Test mode: every page reload wipes this browser's Prep! data (including recordings) and restarts onboarding.
 // On by default on localhost. Turn it off with ?test=0 (or on elsewhere with ?test=1); the choice is remembered.
+import { clearMedia } from './store.js';
+
 const KEY = 'prep:testMode';
 
 const params = new URLSearchParams(location.search);
@@ -35,6 +37,9 @@ if (testMode && reloaded) {
   };
   wipe(localStorage);
   wipe(sessionStorage);
+  // Recordings and the deck live in IndexedDB: delete them too, so the next person never sees the last one's face.
+  // Top-level await: pages that import this module wait until the wipe is done (capped, in case IndexedDB hangs).
+  await Promise.race([clearMedia(), new Promise((r) => setTimeout(r, 1500))]);
   const onOnboarding = /\/onboarding(\.html)?$/.test(location.pathname);
   if (!onOnboarding || location.hash) location.replace('onboarding.html');
 }

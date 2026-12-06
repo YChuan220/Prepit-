@@ -1,5 +1,7 @@
 # Prep! Onboarding v1（2026-11-26）
 
+> ⚠️ **已被取代**：現行版本是 [`onboarding-v2.md`](onboarding-v2.md)（2026-12-07，先練再定計畫）。這份留作歷史紀錄。
+
 > 參考 Speak 的「問卷就是第一次對話」做法，配合目前的 TA 重新設計。程式在 `Prepit-` repo：`public/onboarding.html`、`public/js/onboarding.js`。
 
 ## 已確認的決定

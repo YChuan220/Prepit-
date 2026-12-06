@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview sessions · Prep!</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header id="site-header" class="relative z-40"></header>
+
+  <main id="main" class="page pb-24 pt-2">
+    <div class="mx-auto max-w-[1180px]">
+      <p class="eyebrow" data-i18n="study_eyebrow"></p>
+      <h1 class="app-h1 mt-1" data-i18n="study_title"></h1>
+      <p class="mt-2 max-w-3xl text-ink/80" data-i18n="study_lead"></p>
+
+      <!-- Start a session, or the one that is running -->
+      <section id="current" class="mt-8" aria-labelledby="current-title"></section>
+
+      <section class="mt-12" aria-labelledby="sessions-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="sessions-title" class="subheading" data-i18n="study_sessions"></h2>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-csv" class="btn btn-secondary btn-sm"><i data-lucide="file-spreadsheet" class="h-4 w-4" aria-hidden="true"></i><span data-i18n="study_exportCsv"></span></button>
+            <button type="button" id="btn-json" class="btn btn-secondary btn-sm"><i data-lucide="braces" class="h-4 w-4" aria-hidden="true"></i><span data-i18n="study_exportJson"></span></button>
+            <button type="button" id="btn-clear" class="btn btn-secondary btn-sm"><i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i><span data-i18n="study_clear"></span></button>
+          </div>
+        </div>
+        <div id="sessions" class="mt-4 overflow-x-auto rounded-corner border-detail border-outline bg-panel"></div>
+        <p class="mt-3 text-meta text-ink/70" data-i18n="study_columnsNote"></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script type="module" src="js/study-page.js"></script>
+</body>
+</html>

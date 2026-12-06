@@ -2074,6 +2074,10 @@ h1, h2, h3, h4 {
   min-width: 0px;
 }
 
+.min-w-\[760px\] {
+  min-width: 760px;
+}
+
 .max-w-2xl {
   max-width: 42rem;
 }
@@ -2084,6 +2088,10 @@ h1, h2, h3, h4 {
 
 .max-w-\[1040px\] {
   max-width: 1040px;
+}
+
+.max-w-\[1180px\] {
+  max-width: 1180px;
 }
 
 .max-w-\[1480px\] {
@@ -2346,6 +2354,10 @@ h1, h2, h3, h4 {
   overflow: hidden;
 }
 
+.overflow-x-auto {
+  overflow-x: auto;
+}
+
 .overflow-y-auto {
   overflow-y: auto;
 }
@@ -2418,6 +2430,14 @@ h1, h2, h3, h4 {
 
 .border-line {
   border-width: var(--dp-border-outline-width);
+}
+
+.border-b {
+  border-bottom-width: 1px;
+}
+
+.border-b-2 {
+  border-bottom-width: 2px;
 }
 
 .border-r-2 {
@@ -2998,6 +3018,10 @@ h1, h2, h3, h4 {
   transition-duration: 500ms;
 }
 
+.\[-\:T\] {
+  -: T;
+}
+
 /* ---------- Fonts (self-hosted, bound to the design-system aliases) ---------- */
 
 @font-face {
@@ -3172,6 +3196,10 @@ h1, h2, h3, h4 {
   margin-top: 0px;
 }
 
+.last\:border-0:last-child {
+  border-width: 0px;
+}
+
 .hover\:bg-selection:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(var(--dp-rgb-selection) / var(--tw-bg-opacity, 1));
@@ -3238,6 +3266,10 @@ h1, h2, h3, h4 {
 
   .sm\:grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sm\:grid-cols-\[200px_minmax\(0\2c 1fr\)\] {
+    grid-template-columns: 200px minmax(0,1fr);
   }
 
   .sm\:flex-row {

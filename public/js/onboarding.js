@@ -503,6 +503,7 @@ function goToQuestion(i, dir) {
 }
 
 function answer(stepId, value, text) {
+  log('ob_answer', { step: stepId, value: value === CUSTOM ? 'custom' : value }); // typed text stays out of the study log
   const prev = state.answers[stepId];
   state.answers[stepId] = { value, text, ack: prev?.ack ?? Math.floor(Math.random() * ACKS.length) };
   // A custom moment has no preset rooms to pick from, so that question is skipped.

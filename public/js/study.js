@@ -2,6 +2,8 @@
 // Keys use the `prepstudy:` prefix, so test mode (which clears `prep:*`) never wipes study data.
 // Nothing is sent anywhere; the researcher exports CSV/JSON from /study.
 
+import { clearMedia } from './store.js';
+
 const ACTIVE_KEY = 'prepstudy:active';
 const DONE_KEY = 'prepstudy:sessions';
 
@@ -25,8 +27,8 @@ const write = (key, value) => {
 export const activeSession = () => read(ACTIVE_KEY, null);
 export const finishedSessions = () => read(DONE_KEY, []);
 
-/** Start a session for one participant and clear this browser's Prep! data so they begin fresh. */
-export function startSession({ pid, segment, variant }) {
+/** Start a session for one participant and clear this browser's Prep! data (recordings too) so they begin fresh. */
+export async function startSession({ pid, group }) {
   endSession();
   Object.keys(localStorage)
     .filter((k) => k.startsWith('prep:') && k !== 'prep:lang' && k !== 'prep:testMode')
@@ -34,7 +36,8 @@ export function startSession({ pid, segment, variant }) {
   Object.keys(sessionStorage)
     .filter((k) => k.startsWith('prep:'))
     .forEach((k) => sessionStorage.removeItem(k));
-  write(ACTIVE_KEY, { pid, segment, variant, startedAt: Date.now(), events: [] });
+  await clearMedia();
+  write(ACTIVE_KEY, { pid, group, startedAt: Date.now(), events: [] });
 }
 
 /** Move the active session into the finished list. */

@@ -8,5 +8,5 @@ bootPage(() => {
   const cta = document.querySelector('a[href="onboarding.html"]');
   if (!cta) return;
   cta.setAttribute('href', 'today.html');
-  cta.querySelector('[data-i18n]').textContent = t('ob_doneCta');
+  cta.querySelector('[data-i18n]').textContent = t('home_toToday');
 });

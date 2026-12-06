@@ -4,6 +4,8 @@ import { getConfig, saveConfig, takeIntent, takeReturnStep, saveDeck, loadDeck }
 import { bootPage, esc, icon, minutesLabel, refreshIcons } from './ui.js';
 
 let config = getConfig();
+// Came from the product (Today or Practice): back on step 1 returns there, not to the marketing home page.
+const fromProduct = ['hub', 'today'].includes(config.origin);
 let step = 1;
 const deckState = { status: config.deck ? 'ready' : 'empty', error: null }; // empty | reading | ready | error
 
@@ -310,7 +312,7 @@ function renderPanel() {
     <h2 id="step-title" class="heading mb-8" tabindex="-1">${esc(t(s.key))}${s.optional ? ` <span class="chip ml-2 align-middle !text-meta">${esc(t('setup_optional'))}</span>` : ''}</h2>
     ${step === 1 ? stepOne(lang) : step === 2 ? stepTwo() : stepThree(lang)}`;
 
-  document.getElementById('btn-back').querySelector('span').textContent = step === 1 ? t('nav_home') : t('common_back');
+  document.getElementById('btn-back').querySelector('span').textContent = step === 1 && !fromProduct ? t('nav_home') : t('common_back');
   document.getElementById('btn-skip').hidden = step !== 2;
   document.getElementById('btn-next').hidden = step === 3;
   document.getElementById('btn-enter').hidden = step !== 3;
@@ -524,7 +526,7 @@ document.getElementById('drill-banner').addEventListener('click', (e) => {
 });
 
 document.getElementById('btn-back').addEventListener('click', () => {
-  if (step === 1) location.href = 'index.html';
+  if (step === 1) location.href = fromProduct ? 'practice.html' : 'index.html';
   else goTo(step - 1);
 });
 document.getElementById('btn-next').addEventListener('click', () => goTo(step + 1));

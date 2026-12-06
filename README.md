@@ -27,6 +27,7 @@ npm run dev      # Tailwind 監看 + 伺服器，開 http://localhost:5173
 | `/today` | `public/today.html` | 產品首頁：主要目標的倒數、下一次練習（重點來自上一次的「先改這一件」）、本週進度、上一次練習與「看那一刻」 |
 | `/practice` | `public/practice.html` | 所有面試關卡與五種簡報場地，選長度或先加簡報；練習算進主要目標 |
 | `/progress` | `public/progress.html` | 目標（新增、設為主要、封存）與所有練習紀錄；點一筆會用 `review.html?id=` 重開回顧（最近 5 次有影片） |
+| `/study` | `public/study.html` | 研究團隊用：訪談場次的開始／結束、每人一列的彙整、匯出 CSV 與 JSON（資料只在這台電腦） |
 | `/setup` | `public/setup.html` | 3 步驟設定：場合與觀眾 → 素材（PDF 簡報，可略過）→ 重點與時間；每一項都能自訂 |
 | `/room` | `public/room.html` | 3D 練習室（three.js）：辦公室、會議室、教室、學校講堂、會議廳五種場地，以發表者視角看觀眾。鏡頭追蹤眼神、頭部、手勢與聲音（MediaPipe，只在本機運算），觀眾會點頭、困惑、滑手機；小場合對方會結束對話，大場合有人離席。筆記與簡報在畫面下方，低頭看就算沒看觀眾。開始前有 4 秒校正 |
 | `/review` | `public/review.html` | 分析中 → 報告（同一頁）：回放、分數、時間軸回饋、觀眾理解度；從 onboarding 暖身過來時，最上面多一張「先改這一件」與「現在再試一次」，下方有邀請練習夥伴 |
@@ -49,6 +50,9 @@ public/js/app-common.js  產品頁共用：目標名稱、倒數文字、走進�
 public/js/today.js     今天
 public/js/practice.js  練習（所有情境）
 public/js/progress.js  進度（目標與紀錄）
+public/js/study.js     訪談場次的紀錄（prepstudy:*，只在這台電腦）
+public/js/study-core.js  訪談資料彙整的純函式（tests/study-core.test.mjs）
+public/js/study-page.js  /study 頁
 public/js/scene3d.js   3D 場地與觀眾（表情、姿勢、點頭、滑手機、離席）
 public/js/tracker.js   眼神、頭部、手勢、聲音追蹤與校正；無法啟動時改用模擬訊號
 public/js/audience.js  觀眾專注度模型：看著誰、看稿、沉默、手勢如何影響每個人

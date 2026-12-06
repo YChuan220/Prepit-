@@ -5,6 +5,7 @@
 1. `docs/HANDOFF.md`：產品背景、研究結論、功能規格、工作守則
 2. `docs/DECISIONS.md`：已定的決策、目前版本狀態、待確認、下一步（有新決策或進度就更新這份）
 3. `README.md`：執行方式與檔案結構
+4. `docs/README.md`：研究與規格索引（做介面前，依需要查 `docs/specs/` 與 `docs/research/`）
 
 兩者與程式碼衝突時以程式碼為準，並回報差異。
 

@@ -3018,10 +3018,6 @@ h1, h2, h3, h4 {
   transition-duration: 500ms;
 }
 
-.\[-\:T\] {
-  -: T;
-}
-
 /* ---------- Fonts (self-hosted, bound to the design-system aliases) ---------- */
 
 @font-face {

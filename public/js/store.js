@@ -64,7 +64,7 @@ export function markOnboarded() {
   saveProfile({ ...p, onboarded: true, onboardedAt: p.onboardedAt || Date.now() });
 }
 
-/* Past sessions (summary only, no video), newest first. */
+/* Past sessions, newest first: the summary, the measured metrics (so the review can reopen) and the goal it counts for. */
 const HISTORY_KEY = 'prep:history';
 export function getHistory() {
   return readJSON(localStorage, HISTORY_KEY, []);
@@ -72,6 +72,29 @@ export function getHistory() {
 export function addHistory(entry) {
   const list = getHistory().filter((e) => e.id !== entry.id);
   writeJSON(localStorage, HISTORY_KEY, [entry, ...list].slice(0, 30));
+}
+export function updateHistory(fn) {
+  writeJSON(localStorage, HISTORY_KEY, getHistory().map(fn));
+}
+export const historyEntry = (id) => getHistory().find((e) => String(e.id) === String(id)) || null;
+
+/* Goals: what the user is preparing for. The primary one is what Today shows. */
+const GOALS_KEY = 'prep:goals';
+const PRIMARY_KEY = 'prep:primaryGoal';
+export function getGoals() {
+  return readJSON(localStorage, GOALS_KEY, []);
+}
+export function saveGoals(goals) {
+  writeJSON(localStorage, GOALS_KEY, goals);
+}
+export function upsertGoal(goal) {
+  saveGoals([...getGoals().filter((g) => g.id !== goal.id), goal]);
+}
+export function getPrimaryGoalId() {
+  return readJSON(localStorage, PRIMARY_KEY, null);
+}
+export function setPrimaryGoalId(id) {
+  writeJSON(localStorage, PRIMARY_KEY, id);
 }
 
 /* Entry intent from Home (?scenario= / ?drill=). Also kept in sessionStorage
@@ -120,19 +143,29 @@ async function tx(mode, fn) {
   });
 }
 
-export async function saveRecording(blob) {
+/* Recordings are kept for the last few reps only, keyed by session id. */
+export const KEEP_RECORDINGS = 5;
+const recKey = (id) => `rec:${id}`;
+
+export async function saveRecording(blob, id) {
   try {
-    if (blob) await tx('readwrite', (s) => s.put(blob, 'last'));
-    else await tx('readwrite', (s) => s.delete('last'));
+    if (!blob) return false;
+    await tx('readwrite', (s) => s.put(blob, recKey(id)));
+    const keys = (await tx('readonly', (s) => s.getAllKeys())) || [];
+    const old = keys
+      .filter((k) => typeof k === 'string' && k.startsWith('rec:'))
+      .sort((a, b) => Number(b.slice(4)) - Number(a.slice(4)))
+      .slice(KEEP_RECORDINGS);
+    if (old.length || keys.includes('last')) await tx('readwrite', (s) => [...old, 'last'].forEach((k) => s.delete(k)));
     return true;
   } catch {
     return false;
   }
 }
 
-export async function loadRecording() {
+export async function loadRecording(id) {
   try {
-    return (await tx('readonly', (s) => s.get('last'))) || null;
+    return (await tx('readonly', (s) => s.get(recKey(id)))) || null;
   } catch {
     return null;
   }

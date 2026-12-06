@@ -273,7 +273,7 @@ function endedByRoom() {
 /* ---------- rendering ---------- */
 function renderChips() {
   const lang = getLang();
-  $('back-label').textContent = t(config.origin === 'hub' ? 'room_backHub' : config.origin === 'onboarding' ? 'room_backPlan' : 'room_backSetup');
+  $('back-label').textContent = t(config.origin === 'today' ? 'room_backToday' : config.origin === 'hub' ? 'room_backHub' : config.origin === 'onboarding' ? 'room_backOnboarding' : 'room_backSetup');
   const chips = [
     ['users', audienceLabel(config, lang) || '—'],
     ['globe', languageLabel(config)],
@@ -570,11 +570,14 @@ async function finish(blob) {
   state.tracker?.stop();
   state.stream?.getTracks().forEach((tr) => tr.stop());
   state.stage?.dispose();
-  const stored = await saveRecording(blob);
+  const id = Date.now();
+  const stored = await saveRecording(blob, id);
   saveSession({
-    id: Date.now(),
+    id,
     origin: config.origin || 'setup',
     situation: config.situation || null,
+    goalId: config.goalId || null,
+    prompt: config.keyMessages || '',
     durationSec: state.elapsed,
     hasRecording: Boolean(blob) && stored,
     metrics: summary(),
@@ -659,7 +662,8 @@ function leaveToSetup() {
   }
   state.tracker?.stop();
   state.stream?.getTracks().forEach((tr) => tr.stop());
-  if (config.origin === 'hub') location.href = 'practice.html';
+  if (config.origin === 'today') location.href = 'today.html';
+  else if (config.origin === 'hub') location.href = 'practice.html';
   else if (config.origin === 'onboarding') location.href = 'onboarding.html';
   else {
     setReturnStep(3);

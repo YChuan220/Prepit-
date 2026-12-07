@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Today · Prep!</title>
+  <meta name="description" content="Your countdown, your next rep and this week's progress." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav id="app-nav" data-active="today" data-i18n-attr="aria-label:nav_main"></nav>
+
+  <main id="main" class="app-main">
+    <h1 class="sr-only" data-i18n="nav_today"></h1>
+    <!-- Goals the user is preparing for: switch the main one, or add another -->
+    <div id="goal-bar"></div>
+
+    <div id="today" class="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <section id="next-rep" aria-labelledby="next-title"></section>
+      <div class="grid content-start gap-5">
+        <section id="week" aria-labelledby="week-title"></section>
+        <section id="last-rep" aria-labelledby="last-title"></section>
+      </div>
+    </div>
+  </main>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script type="module" src="js/today.js"></script>
+</body>
+</html>

@@ -1,2 +1,7 @@
 node_modules/
 .DS_Store
+# Copied or downloaded at install/build time (npm run assets / npm run models)
+public/vendor/three/
+public/vendor/mediapipe/
+public/models/
+.claude/settings.local.json

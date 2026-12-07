@@ -1,0 +1,4 @@
+{
+  "//": "Browser modules. Lets node --test import them as ES modules; the browser ignores this file.",
+  "type": "module"
+}

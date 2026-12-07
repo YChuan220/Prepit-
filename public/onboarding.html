@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get started · Prep!</title>
+  <meta name="description" content="Tell your rehearsal coach what is coming up and get a practice plan in under two minutes." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header id="site-header" class="relative z-40"></header>
+
+  <main id="main" class="page pb-24 pt-2">
+    <div class="mx-auto max-w-[680px]">
+      <!-- Top bar: previous question, progress, skip to the practice hub -->
+      <div class="flex items-center gap-4">
+        <button type="button" id="btn-undo" class="btn btn-secondary btn-sm !px-3" disabled>
+          <i data-lucide="arrow-left" class="h-4 w-4" aria-hidden="true"></i>
+          <span class="sr-only" data-i18n="ob_undo"></span>
+        </button>
+        <div class="meter flex-1" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress" data-i18n-attr="aria-label:ob_progress">
+          <span id="progress-fill" class="bg-accent transition-[width] duration-300" style="width:0%"></span>
+        </div>
+        <a href="today.html" id="skip-link" class="link-back shrink-0 whitespace-nowrap" data-i18n="ob_skip"></a>
+      </div>
+
+      <h1 class="sr-only" data-i18n="ob_title"></h1>
+
+      <!-- One screen at a time: a question, then the plan, the device check and the finish -->
+      <section id="screen" class="mt-10"></section>
+    </div>
+  </main>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script type="module" src="js/onboarding.js"></script>
+</body>
+</html>

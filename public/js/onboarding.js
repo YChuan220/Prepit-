@@ -125,7 +125,7 @@ function optionButton(o, picked, n) {
     <button type="button" class="option w-full text-left !py-4" data-opt="${esc(o.id)}" aria-pressed="${picked}">
       <span class="tile-icon h-10 w-10 ${picked ? 'bg-accent text-white' : 'bg-selection'}">${icon(o.icon, 'h-5 w-5')}</span>
       <span class="min-w-0 flex-1 text-[17px]">${esc(o.label)}</span>
-      ${o.chip ? `<span class="rounded-full border-2 border-outline ${o.chipTint} px-2 py-0.5 text-[11px] font-bold">${esc(o.chip)}</span>` : ''}
+      ${o.chip ? `<span class="tag ${o.chipTint} px-2 py-0.5 text-[11px] font-bold">${esc(o.chip)}</span>` : ''}
       <kbd class="key-hint" aria-hidden="true">${n}</kbd>
     </button>`;
 }
@@ -162,7 +162,7 @@ function renderReady() {
       <p class="mx-auto mt-2 max-w-md leading-relaxed text-ink/80">${esc(t('ob1_readyBody'))}</p>
       <ol class="mx-auto mt-6 grid max-w-sm gap-2 text-left sm:max-w-none sm:grid-cols-3">
         ${['ob1_readyB1', 'ob1_readyB2', 'ob1_readyB3']
-          .map((k, i) => `<li class="flex items-center gap-3 rounded-corner border-detail border-outline bg-panel px-3 py-2 sm:flex-col sm:gap-1.5 sm:text-center"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-outline bg-amber text-[13px] font-extrabold">${i + 1}</span><span class="text-label font-semibold">${esc(t(k))}</span></li>`)
+          .map((k, i) => `<li class="flex items-center gap-3 rounded-corner bg-ink/[0.045] px-3 py-2.5 sm:flex-col sm:gap-1.5 sm:text-center"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber text-[13px] font-extrabold">${i + 1}</span><span class="text-label font-semibold">${esc(t(k))}</span></li>`)
           .join('')}
       </ol>
       <button type="button" id="btn-enter" class="btn btn-primary btn-lg mt-7 min-w-[240px]">${icon('door-open', 'h-5 w-5')}${esc(t('ob1_enter'))}</button>

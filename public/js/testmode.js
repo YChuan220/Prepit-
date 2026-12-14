@@ -48,11 +48,6 @@ async function wipeAll() {
 export async function resetToStart() {
   // Pages that guard leaving (the interview room) let this one through.
   window.__prepResetting = true;
-  try {
-    window.speechSynthesis?.cancel();
-  } catch {
-    /* ignore */
-  }
   await wipeAll();
   location.replace('onboarding.html');
 }

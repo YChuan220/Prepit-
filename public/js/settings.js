@@ -20,9 +20,9 @@ function row(title, help, control, ic, id = '') {
     </li>`;
 }
 
-const PERM_TINT = { granted: 'bg-mint', denied: 'bg-pink', prompt: 'bg-ground' };
+const PERM_TINT = { granted: 'bg-mint', denied: 'bg-pink', prompt: 'bg-ink/[0.07]' };
 const permChip = (kind) =>
-  `<span class="inline-flex items-center gap-1.5 rounded-full border-2 border-outline ${PERM_TINT[perm[kind]] || 'bg-ground'} px-2.5 py-0.5 text-[12px] font-bold">${icon(kind === 'camera' ? 'video' : 'mic', 'h-3.5 w-3.5')}${esc(t(`st_perm_${perm[kind] || 'prompt'}`))}</span>`;
+  `<span class="tag inline-flex items-center gap-1.5 ${PERM_TINT[perm[kind]] || 'bg-ink/[0.07]'} px-2.5 py-0.5 text-[12px] font-bold">${icon(kind === 'camera' ? 'video' : 'mic', 'h-3.5 w-3.5')}${esc(t(`st_perm_${perm[kind] || 'prompt'}`))}</span>`;
 
 function render() {
   const lang = getLang();
@@ -46,7 +46,7 @@ function render() {
           'video',
           'cam-row',
         )}
-        ${row(t('pf_dark'), t('pf_darkHelp'), `<span class="rounded-full border-2 border-outline bg-ground px-2.5 py-0.5 text-[12px] font-bold">${esc(t('pf_soon'))}</span>`, 'moon')}
+        ${row(t('pf_dark'), t('pf_darkHelp'), `<span class="tag px-2.5 py-0.5 text-[12px] font-bold">${esc(t('pf_soon'))}</span>`, 'moon')}
         ${row(t('pf_delete'), t('pf_deleteHelp'), `<button type="button" id="btn-delete" class="btn btn-pink btn-sm">${icon('trash-2', 'h-4 w-4')}${esc(t('pf_deleteGo'))}</button>`, 'trash-2')}
       </ul>
     </section>

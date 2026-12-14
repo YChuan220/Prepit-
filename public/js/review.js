@@ -1,7 +1,7 @@
 // Interview result: overall score, then content (illustrative), gestures and eye contact in that order,
 // the stage goal, the replay with question chapters, and each question's breakdown.
 import { t, getLang } from './i18n.js';
-import { getSession, loadRecording, getConfig, saveConfig, addHistory, historyEntry, getHistory, getPlan } from './store.js';
+import { getSession, loadRecording, getConfig, saveConfig, addHistory, historyEntry, getHistory, getPlan, markOnboarded } from './store.js';
 import { defaultConfig } from './data.js';
 import { activeSession, log } from './study.js';
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
@@ -63,7 +63,7 @@ function ring(value) {
     </svg>`;
 }
 
-const tag = (key) => `<span class="rounded-full border-2 border-outline bg-pink/40 px-2 py-0.5 text-[11px] font-bold normal-case tracking-normal">${esc(t(key))}</span>`;
+const tag = (key) => `<span class="tag bg-pink/40 px-2 py-0.5 text-[11px] font-bold normal-case tracking-normal">${esc(t(key))}</span>`;
 const bar = (pct, fill) => `<div class="h-2.5 overflow-hidden rounded-full border-2 border-outline bg-field"><div class="h-full ${fill}" style="width:${Math.max(0, Math.min(100, pct))}%"></div></div>`;
 
 const SKILLS = [
@@ -85,11 +85,11 @@ function renderScores() {
       <ul class="space-y-4">
         ${SKILLS.map(
           (s) => `
-          <li class="rounded-corner border-detail border-outline bg-panel p-4">
+          <li class="rounded-corner bg-ink/[0.04] p-4">
             <div class="flex flex-wrap items-center gap-2">
               <span class="tile-icon h-9 w-9 ${s.tint}">${icon(s.icon, 'h-4 w-4')}</span>
               <span class="font-semibold">${esc(t(`rs_${s.key}`))}</span>
-              <span class="rounded-full border-2 border-outline bg-ground px-2 py-0.5 text-[11px] font-bold tabular-nums">${Math.round(WEIGHTS[s.key] * 100)}%</span>
+              <span class="tag px-2 py-0.5 text-[11px] font-bold tabular-nums">${Math.round(WEIGHTS[s.key] * 100)}%</span>
               ${s.key === 'content' ? tag('rs_illustrative') : ''}
               <span class="ml-auto font-display text-2xl font-extrabold tabular-nums">${scores[s.key]}</span>
             </div>
@@ -140,7 +140,7 @@ function renderReplay() {
       ${
         answers.length
           ? `<div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="${esc(t('rs_chapters'))}">
-              ${answers.map((a, i) => `<button type="button" class="chip tabular-nums" data-seek="${a.answer.start || 0}">${esc(t('iv_qOf').replace('{n}', i + 1).replace('{total}', answers.length))} · ${fmtTime(a.answer.start || 0)}</button>`).join('')}
+              ${answers.map((a, i) => `<button type="button" class="chip-btn tabular-nums" data-seek="${a.answer.start || 0}">${esc(t('iv_qOf').replace('{n}', i + 1).replace('{total}', answers.length))} · ${fmtTime(a.answer.start || 0)}</button>`).join('')}
             </div>`
           : ''
       }
@@ -156,8 +156,8 @@ function renderQuestions() {
     const text = L(q.text);
     const head = `
       <div class="flex flex-wrap items-center gap-1.5 text-[12px] font-bold">
-        <span class="rounded-full border-2 border-outline bg-panel px-2 py-0.5 tabular-nums">Q${i + 1}</span>
-        <span class="rounded-full border-2 border-outline ${TYPE_TINT[q.type] || 'bg-selection'} px-2 py-0.5">${esc(t(`iv_type_${q.type}`))}</span>
+        <span class="tag px-2 py-0.5 tabular-nums">Q${i + 1}</span>
+        <span class="tag ${TYPE_TINT[q.type] || 'bg-selection'} px-2 py-0.5">${esc(t(`iv_type_${q.type}`))}</span>
         ${q.category && q.type !== 'unexpected' ? `<span class="truncate font-semibold text-ink/65">${esc(L(q.category))}</span>` : ''}
       </div>
       <p class="mt-2 font-semibold leading-snug">${esc(getLang() === 'zh' ? `「${text}」` : `“${text}”`)}</p>`;
@@ -172,7 +172,7 @@ function renderQuestions() {
         <div class="mt-4 grid gap-4 md:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
           <div class="space-y-3 text-[13px]">
             <p class="flex flex-wrap items-center gap-1.5 font-semibold">${icon('timer', 'h-4 w-4')}<span class="tabular-nums">${esc(t('rs_answerTime').replace('{s}', ans.seconds).replace('{limit}', ans.limit || 60))}</span>
-              ${flags.map((f) => `<span class="rounded-full border-2 border-outline bg-amber px-1.5 text-[11px] font-bold">${esc(f)}</span>`).join('')}</p>
+              ${flags.map((f) => `<span class="tag bg-amber px-1.5 text-[11px] font-bold">${esc(f)}</span>`).join('')}</p>
             <div><p class="mb-1 flex justify-between font-semibold"><span>${esc(t('rs_gesture'))}</span><span class="tabular-nums">${ans.gesturePct ?? '—'}%</span></p>${bar(ans.gesturePct ?? 0, 'bg-amber')}</div>
             <div><p class="mb-1 flex justify-between font-semibold"><span>${esc(t('rs_eye'))}</span><span class="tabular-nums">${ans.eyePct ?? '—'}%</span></p>${bar(ans.eyePct ?? 0, 'bg-mint')}</div>
           </div>
@@ -201,7 +201,7 @@ function renderHowContent() {
         <h2 id="how-title" class="subheading">${esc(t('rs_howTitle'))}</h2>${tag('rs_illustrative')}
       </div>
       <ol class="mt-4 grid gap-3 md:grid-cols-3">
-        ${steps.map((k, i) => `<li class="rounded-corner border-detail border-outline bg-panel p-4"><span class="font-display text-2xl font-extrabold text-accent">${i + 1}</span><p class="mt-1 text-[14px] leading-snug">${esc(t(k))}</p></li>`).join('')}
+        ${steps.map((k, i) => `<li class="rounded-corner bg-ink/[0.04] p-4"><span class="font-display text-2xl font-extrabold text-accent">${i + 1}</span><p class="mt-1 text-[14px] leading-snug">${esc(t(k))}</p></li>`).join('')}
       </ol>
       <p class="mt-3 text-[12px] text-ink/70">${esc(t('rs_howNote'))}</p>
     </section>`;
@@ -241,7 +241,63 @@ function renderActions() {
     </div>`;
 }
 
+/* ---------- the first practice, right after onboarding: congratulations, then the core result only ---------- */
+const firstRun = !entry && session?.origin === 'onboarding' && Boolean(metrics);
+let firstStage = 'congrats'; // congrats | result
+
+function renderCongrats() {
+  const secs = (metrics.questions || []).reduce((n, a) => n + (a.seconds || 0), 0);
+  const shapes = [
+    ['bg-amber', 'left-[6%] top-[18%] h-5 w-5 rotate-12 rounded-[5px]'],
+    ['bg-pink', 'right-[8%] top-[10%] h-6 w-6 rounded-full'],
+    ['bg-mint', 'max-sm:hidden left-[14%] bottom-[12%] h-4 w-4 rounded-full'],
+    ['bg-accent', 'max-sm:hidden right-[14%] bottom-[20%] h-4 w-7 -rotate-12 rounded-full'],
+    ['bg-selection', 'left-[42%] top-[4%] h-3 w-3 rounded-full'],
+  ];
+  return `
+    <section class="relative mx-auto mt-6 max-w-xl px-2 py-10 text-center md:mt-12" aria-labelledby="rs-title">
+      ${shapes.map(([c, pos]) => `<span class="pointer-events-none absolute border-detail border-outline ${c} ${pos}" aria-hidden="true"></span>`).join('')}
+      <span class="tile-icon mx-auto flex h-20 w-20 rounded-[24px] bg-amber shadow-hard">${icon('party-popper', 'h-10 w-10')}</span>
+      <p class="mt-6"><span class="tag bg-mint">${esc(t('rs_firstEyebrow'))}</span></p>
+      <h1 id="rs-title" class="display-lg mt-3" tabindex="-1">${esc(t('rs_congratsTitle'))}</h1>
+      <p class="mx-auto mt-4 max-w-md text-lg leading-relaxed text-ink/80">${esc(t('rs_congratsBody').replace('{s}', secs))}</p>
+      <div class="modal-actions !mt-9">
+        <button type="button" class="btn btn-primary btn-lg" data-first="result">${esc(t('rs_congratsCta'))}${icon('arrow-right', 'h-5 w-5')}</button>
+      </div>
+    </section>`;
+}
+
+function renderFirstResult() {
+  const focus = weakest(scores);
+  return `
+    <section class="mx-auto max-w-[880px]" aria-labelledby="rs-title">
+      <p class="mt-4"><span class="tag bg-mint">${esc(t('rs_firstEyebrow'))}</span></p>
+      <h1 id="rs-title" class="app-h1 mt-3" tabindex="-1">${esc(t('rs_firstTitle'))}</h1>
+      <p class="mt-2 max-w-2xl text-ink/75">${esc(t('rs_firstLead'))}</p>
+      ${metrics.simulated ? `<p class="note mt-5 flex items-start gap-2.5"><span class="hint-icon">${icon('info', 'h-4 w-4')}</span><span>${esc(t('rs_simulated'))}</span></p>` : ''}
+      ${renderScores()}
+      <div class="app-card mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <span class="tile-icon h-12 w-12 bg-amber">${icon(focus === 'gesture' ? 'hand' : 'eye', 'h-6 w-6')}</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="subheading">${esc(t('rs_firstFix').replace('{skill}', t(`rs_${focus}`)))}</h2>
+          <p class="mt-1 text-[15px] leading-relaxed text-ink/80">${esc(t(`rs_tip_${focus}`))}</p>
+        </div>
+      </div>
+      <div class="mt-10 flex flex-col items-center gap-3 text-center">
+        <p class="text-meta text-ink/70">${esc(t('rs_prepItLead'))}</p>
+        <button type="button" class="btn btn-primary btn-lg min-w-[220px]" data-first="prepit">${esc(t('rs_prepIt'))}${icon('arrow-right', 'h-5 w-5')}</button>
+      </div>
+    </section>`;
+}
+
+function renderFirst() {
+  $('view').innerHTML = firstStage === 'congrats' ? renderCongrats() : renderFirstResult();
+  refreshIcons();
+  $('rs-title')?.focus({ preventScroll: true });
+}
+
 function render() {
+  if (firstRun) return renderFirst();
   if (!metrics) {
     $('view').innerHTML = `
       <div class="app-card mx-auto mt-10 max-w-lg text-center">
@@ -254,7 +310,7 @@ function render() {
   }
   const m = metrics;
   const when = new Date(session.id || Date.now()).toLocaleString(getLang() === 'zh' ? 'zh-TW' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const chip = (txt) => `<span class="rounded-full border-2 border-outline bg-panel px-2.5 py-0.5 text-[12px] font-bold">${esc(txt)}</span>`;
+  const chip = (txt) => `<span class="tag px-2.5 py-0.5 text-[12px] font-bold">${esc(txt)}</span>`;
   $('view').innerHTML = `
     <a href="${entry ? 'plan.html' : 'practice.html'}" class="link-back">${icon('arrow-left', 'h-4 w-4')}${esc(t(entry ? 'review_toProgress' : 'review_toToday'))}</a>
     <h1 class="app-h1 mt-3" tabindex="-1" id="rs-title">${esc(t('rs_title'))}</h1>
@@ -287,6 +343,20 @@ async function setupVideo() {
 }
 
 $('view').addEventListener('click', (e) => {
+  const first = e.target.closest('[data-first]');
+  if (first?.dataset.first === 'result') {
+    firstStage = 'result';
+    scrollTo({ top: 0 });
+    renderFirst();
+    return;
+  }
+  if (first?.dataset.first === 'prepit') {
+    // Into the app: a short tour of the three pages, then the plan form.
+    markOnboarded();
+    log('first_result_done', { repId: session.id });
+    location.href = 'practice.html?intro=1';
+    return;
+  }
   const seek = e.target.closest('[data-seek]');
   if (seek) {
     const v = $('replay');

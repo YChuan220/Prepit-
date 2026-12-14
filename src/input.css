@@ -137,7 +137,7 @@
   }
   .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 0 var(--dp-color-outline); }
   .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 var(--dp-color-outline); }
-  .btn:focus-visible { outline-offset: 8px; }
+  .btn:focus-visible { outline-offset: 3px; }
   .btn:disabled, .btn[aria-disabled='true'] {
     @apply cursor-not-allowed opacity-50;
     transform: none; box-shadow: 4px 4px 0 0 var(--dp-color-outline);
@@ -151,9 +151,12 @@
   .btn-sm { @apply px-4 py-2 text-label; box-shadow: 3px 3px 0 0 var(--dp-color-outline); }
   .btn-sm:hover { box-shadow: 4px 4px 0 0 var(--dp-color-outline); }
 
+  /* Text links always look like links (underlined); hover darkens and thickens the line. */
   .link-back {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-label font-semibold text-ink/75 underline-offset-4 hover:text-ink hover:underline;
+    @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-1 text-label font-semibold text-ink/80 underline decoration-ink/35 decoration-2 underline-offset-4
+      hover:text-ink hover:decoration-ink;
   }
+  .link-back svg { flex-shrink: 0; }
 
   /* The shared white book with violet offset backing. */
   .book {
@@ -190,17 +193,43 @@
     box-shadow: 4px 4px 0 0 var(--dp-color-accent);
   }
   .option:has(input:focus-visible) { outline: 3px solid var(--dp-color-accent); outline-offset: 6px; }
-  .option .check-mark { @apply ml-auto hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border-detail border-outline bg-accent text-white; }
-  .option:has(input:checked) .check-mark { display: inline-flex; }
+  /* Multi-select: an empty circle until ticked, so it reads as a checkbox before it is used. */
+  .option .check-mark { @apply ml-auto inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-detail border-ink/35 bg-panel text-transparent; }
+  .option:has(input:checked) .check-mark { @apply border-outline bg-accent text-white; }
 
   .field {
     @apply block w-full rounded-corner border-detail border-outline bg-panel px-4 py-3 text-compact text-ink placeholder:text-ink/50;
   }
   .field:focus-visible { outline-offset: 2px; }
 
+  /* Static labels: a tinted fill and no outline, so they never look like buttons. */
   .chip {
-    @apply inline-flex items-center gap-2 rounded-full border-detail border-outline bg-panel px-3.5 py-1.5 text-meta font-semibold text-ink;
+    @apply inline-flex items-center gap-1.5 rounded-full bg-ink/[0.07] px-3 py-1 text-meta font-semibold text-ink;
   }
+  .tag {
+    @apply inline-flex items-center gap-1 rounded-full bg-ink/[0.07] px-2 py-0.5 text-[12px] font-bold leading-normal text-ink;
+  }
+  /* A small interactive pill: outlined and lifted like the other buttons. */
+  .chip-btn {
+    @apply inline-flex min-h-[36px] items-center gap-1.5 rounded-full border-detail border-outline bg-panel px-3.5 text-meta font-semibold text-ink;
+    box-shadow: 2px 2px 0 0 var(--dp-color-outline);
+    transition: transform var(--dp-motion-interaction) ease, box-shadow var(--dp-motion-interaction) ease;
+  }
+  .chip-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--dp-color-outline); background: var(--dp-color-selection); }
+  .chip-btn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 0 var(--dp-color-outline); }
+
+  /* Notes and hints inside cards: a soft fill, no outline. */
+  .note { @apply rounded-corner bg-selection/70 px-4 py-3 text-meta leading-relaxed text-ink; }
+  .hint-list { @apply grid gap-x-6 gap-y-3 text-left text-meta leading-relaxed text-ink/85; }
+  .hint { @apply flex items-start gap-2.5; }
+  /* The icon sits in a box one line tall, so it centres on the first line when the text wraps. */
+  .hint-icon { @apply inline-flex h-[1.625em] shrink-0 items-center text-accent; }
+
+  /* Pop-up cards (room overlays, dialogs): roomy padding, a clear title. */
+  .modal-title { @apply font-display text-2xl font-extrabold leading-tight md:text-[1.75rem]; letter-spacing: -0.025em; }
+  .modal-meta { @apply flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-meta font-semibold text-ink/70; }
+  .modal-meta > * + *::before { content: '·'; margin-right: 0.5rem; color: rgb(var(--dp-rgb-ink, 37 43 58) / 0.35); }
+  .modal-actions { @apply mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3; }
 
   /* Comparison ticket: choice | details | action, separated by perforations. */
   .ticket {
@@ -279,6 +308,8 @@
     box-shadow: 8px 8px 0 0 var(--dp-color-outline);
   }
   .dialog::backdrop { background: rgb(37 43 58 / 0.55); }
+  /* Dialog buttons: right-aligned, primary last, 16px apart so they never touch. */
+  .dialog-actions { @apply mt-8 flex flex-wrap items-center justify-end gap-4; }
 
   /* ---------- App shell (Today / Practice / Progress) ---------- */
   .app-main {
@@ -382,11 +413,14 @@
 .iv-room { position: fixed; inset: 0; overflow: hidden; background: #1f2636; }
 .iv-pill {
   display: inline-flex; align-items: center; gap: 0.45rem;
-  border: 2px solid var(--dp-color-outline); border-radius: 9999px;
+  border: 2px solid transparent; border-radius: 9999px;
   background: rgb(255 255 255 / 0.94); padding: 0.3rem 0.75rem 0.3rem 0.45rem;
   font-size: 13px; font-weight: 700; line-height: 1.2;
-  box-shadow: 3px 3px 0 0 var(--dp-color-outline);
+  box-shadow: 0 1px 4px rgb(20 24 36 / 0.28);
 }
+/* Status pills only inform; the one that is a button keeps the outline and the hard shadow. */
+.iv-pill-btn { border-color: var(--dp-color-outline); box-shadow: 3px 3px 0 0 var(--dp-color-outline); cursor: pointer; }
+.iv-pill-btn:hover { background: var(--dp-color-selection); }
 .iv-icon-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; border-radius: 9999px;
@@ -462,7 +496,7 @@
 .spot-root[data-center='1'] .spot-hole { outline-color: transparent; }
 .spot-card {
   position: fixed; border: 3px solid var(--dp-color-outline); border-radius: 18px;
-  background: var(--dp-color-panel, #fff); padding: 1rem 1.1rem;
+  background: var(--dp-color-panel, #fff); padding: 1.15rem 1.25rem 1rem;
   box-shadow: 5px 5px 0 0 var(--dp-color-outline);
   transition: left 220ms ease, top 220ms ease;
 }
@@ -470,6 +504,8 @@
   content: ''; position: absolute; left: calc(var(--arrow-x, 50%) - 9px); width: 18px; height: 18px;
   background: inherit; border: 3px solid var(--dp-color-outline); transform: rotate(45deg);
 }
+.spot-card:focus { outline: none; }
+.spot-arrow { width: 44px; height: 44px; padding: 0 !important; }
 .spot-card[data-side='below']::before { top: -11px; border-right: 0; border-bottom: 0; }
 .spot-card[data-side='above']::before { bottom: -11px; border-left: 0; border-top: 0; }
 

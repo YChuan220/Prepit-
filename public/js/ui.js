@@ -86,13 +86,13 @@ function renderAppNav() {
     <div class="app-sidebar">
       ${logo('h-10 w-10')}
       <ul class="mt-8 space-y-1.5">
-        ${APP_TABS.map((tab) => `<li><a href="${tab.href}" class="app-link" ${cur(tab)}>${icon(tab.icon, 'h-5 w-5')}<span>${esc(t(tab.key))}</span></a></li>`).join('')}
+        ${APP_TABS.map((tab) => `<li><a href="${tab.href}" class="app-link" data-tab="${tab.id}" ${cur(tab)}>${icon(tab.icon, 'h-5 w-5')}<span>${esc(t(tab.key))}</span></a></li>`).join('')}
       </ul>
       <div class="mt-auto">${langBtn}</div>
     </div>
     <div class="app-topbar">${logo('h-9 w-9')}${langBtn}</div>
     <ul class="app-tabbar">
-      ${APP_TABS.map((tab) => `<li class="flex-1"><a href="${tab.href}" class="app-tab" ${cur(tab)}>${icon(tab.icon, 'h-5 w-5')}<span>${esc(t(tab.key))}</span></a></li>`).join('')}
+      ${APP_TABS.map((tab) => `<li class="flex-1"><a href="${tab.href}" class="app-tab" data-tab="${tab.id}" ${cur(tab)}>${icon(tab.icon, 'h-5 w-5')}<span>${esc(t(tab.key))}</span></a></li>`).join('')}
     </ul>`;
   el.querySelectorAll('[data-lang-toggle]').forEach((b) => b.addEventListener('click', () => setLang(getLang() === 'en' ? 'zh' : 'en')));
 }

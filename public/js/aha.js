@@ -11,8 +11,8 @@ const fmt = (at) => new Date(at).toLocaleDateString(getLang() === 'zh' ? 'zh-TW'
 const urls = {};
 
 function deltaChip(d) {
-  const tint = d > 0 ? 'bg-mint' : d < 0 ? 'bg-pink' : 'bg-ground';
-  return `<span class="rounded-full border-2 border-outline ${tint} px-2 py-0.5 text-[12px] font-bold tabular-nums">${d > 0 ? '+' : ''}${d}</span>`;
+  const tint = d > 0 ? 'bg-mint' : d < 0 ? 'bg-pink' : 'bg-ink/[0.07]';
+  return `<span class="tag ${tint} px-2 py-0.5 text-[12px] font-bold tabular-nums">${d > 0 ? '+' : ''}${d}</span>`;
 }
 
 function video(slot, entry, label) {
@@ -57,7 +57,7 @@ function render() {
   ];
   $('view').innerHTML = `
     ${back}
-    ${eve ? `<p class="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-outline bg-amber px-3 py-1 text-[13px] font-bold">${icon('calendar-heart', 'h-4 w-4')}${esc(t(left === 0 ? 'ah_today' : 'ah_tomorrow'))}</p>` : ''}
+    ${eve ? `<p class="tag mt-4 inline-flex items-center gap-2 bg-amber px-3 py-1 text-[13px] font-bold">${icon('calendar-heart', 'h-4 w-4')}${esc(t(left === 0 ? 'ah_today' : 'ah_tomorrow'))}</p>` : ''}
     <h1 class="app-h1 mt-3">${esc(t('ah_title'))}</h1>
     <p class="mt-2 text-ink/75">${esc(t('ah_lead').replace('{first}', fmt(c.first.at)).replace('{latest}', fmt(c.latest.at)).replace('{n}', c.sessions))}</p>
 
@@ -93,7 +93,7 @@ function render() {
           ${rows
             .map(
               ([k, label, ill]) => `<tr class="border-t-2 border-dashed border-rule">
-                <th scope="row" class="py-3 font-semibold">${esc(t(label))}${ill ? ` <span class="ml-1 rounded-full border-2 border-outline bg-pink/40 px-1.5 text-[11px] font-bold">${esc(t('rs_illustrative'))}</span>` : ''}</th>
+                <th scope="row" class="py-3 font-semibold">${esc(t(label))}${ill ? ` <span class="tag ml-1 bg-pink/40 px-1.5 text-[11px] font-bold">${esc(t('rs_illustrative'))}</span>` : ''}</th>
                 <td class="py-3 text-right tabular-nums text-ink/70">${c.before[k]}</td>
                 <td class="py-3 text-right font-bold tabular-nums">${c.after[k]}</td>
                 <td class="py-3 text-right">${deltaChip(c.delta[k])}</td>

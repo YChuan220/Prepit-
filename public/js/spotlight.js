@@ -88,11 +88,15 @@ export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
       <p class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/60 tabular-nums">${i + 1} / ${steps.length}</p>
       <h2 class="mt-1 font-display text-lg font-extrabold leading-snug" id="spot-title">${esc(s.title)}</h2>
       <p class="mt-1.5 text-meta leading-relaxed text-ink/85">${esc(s.body)}</p>
-      <div class="mt-4 flex items-center justify-between gap-3">
-        <button type="button" data-spot="skip" class="link-back text-meta">${esc(t('tour_skip'))}</button>
-        <div class="flex items-center gap-2">
-          ${i > 0 ? `<button type="button" data-spot="back" class="btn btn-secondary btn-sm !px-3" aria-label="${esc(t('tour_back'))}">${icon('arrow-left', 'h-4 w-4')}</button>` : ''}
-          <button type="button" data-spot="next" class="btn btn-primary btn-sm">${esc(last ? doneLabel || t('tour_done') : t('tour_next'))}${last ? '' : icon('arrow-right', 'h-4 w-4')}</button>
+      <div class="mt-5 flex items-center justify-between gap-4">
+        ${last ? '<span></span>' : `<button type="button" data-spot="skip" class="link-back !min-h-[40px] text-meta">${esc(t('tour_skip'))}</button>`}
+        <div class="flex items-center gap-2.5">
+          ${i > 0 ? `<button type="button" data-spot="back" class="spot-arrow btn btn-secondary btn-sm" aria-label="${esc(t('tour_back'))}" title="${esc(t('tour_back'))}">${icon('arrow-left', 'h-5 w-5')}</button>` : ''}
+          ${
+            last
+              ? `<button type="button" data-spot="next" class="btn btn-primary btn-sm">${icon('check', 'h-4 w-4')}${esc(doneLabel || t('tour_done'))}</button>`
+              : `<button type="button" data-spot="next" class="spot-arrow btn btn-primary btn-sm" aria-label="${esc(t('tour_next'))}" title="${esc(t('tour_next'))}">${icon('arrow-right', 'h-5 w-5')}</button>`
+          }
         </div>
       </div>`;
     root.setAttribute('aria-labelledby', 'spot-title');
@@ -101,7 +105,7 @@ export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
     el?.scrollIntoView?.({ block: 'center', behavior: 'instant' });
     requestAnimationFrame(place);
     place();
-    card.querySelector('[data-spot="next"]').focus({ preventScroll: true });
+    card.focus({ preventScroll: true });
   }
 
   function end() {
@@ -123,6 +127,9 @@ export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
     if (e.key === 'Escape') {
       e.preventDefault();
       end();
+    } else if (e.key === 'Enter' && document.activeElement === card) {
+      e.preventDefault();
+      go(1);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
       go(1);
@@ -132,6 +139,7 @@ export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
     } else if (e.key === 'Tab') {
       // Keep focus inside the card.
       const f = [...card.querySelectorAll('button')];
+      if (!f.length) return;
       const idx = f.indexOf(document.activeElement);
       e.preventDefault();
       f[(idx + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();

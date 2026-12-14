@@ -84,3 +84,11 @@ test('the aha comparison needs two measured interviews and compares first with l
   assert.equal(c.sessions, 3);
   assert.deepEqual(scoreTrend([latest, mid, first]).map((x) => x.at), [1, 2, 3]);
 });
+
+test('startup pitch questions get pitch, evidence or numbers points', () => {
+  assert.equal(answerKind(q('S01', 'fixed', 'Startup Overview')), 'pitch');
+  assert.equal(answerKind(q('S25', 'field', 'Market, Competition and Acquisition')), 'evidence');
+  assert.equal(answerKind(q('S33', 'fixed', 'Revenue Model')), 'numbers');
+  assert.equal(answerKind(q('S40', 'field', 'Business Model, Finance and Funding')), 'numbers');
+  assert.equal(answerKind(q('X03', 'unexpected', 'Everyday Choices')), 'unexpected');
+});

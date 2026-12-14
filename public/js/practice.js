@@ -64,10 +64,10 @@ function renderHead(plan) {
       ${plan && (plan.role || plan.company) ? `<p class="mt-1 text-ink/70">${esc([plan.role, plan.company].filter(Boolean).join(' · '))}</p>` : ''}
     </div>
     <div id="countdown" class="flex flex-wrap items-center gap-2">
-      <span class="inline-flex items-center gap-2 rounded-full border-detail border-outline bg-amber px-3.5 py-1.5 text-label font-extrabold shadow-hard-sm">
+      <span class="inline-flex items-center gap-2 rounded-full bg-amber px-3.5 py-1.5 text-label font-extrabold">
         ${icon('calendar-clock', 'h-4 w-4')}<span>${count}</span>
       </span>
-      <span class="inline-flex items-center gap-1.5 rounded-full border-detail border-outline ${s ? 'bg-pink' : 'bg-panel'} px-3 py-1.5 text-label font-bold shadow-hard-sm" title="${esc(t('pr_streak').replace('{n}', s))}">
+      <span class="inline-flex items-center gap-1.5 rounded-full ${s ? 'bg-pink' : 'bg-ink/[0.07]'} px-3 py-1.5 text-label font-bold" title="${esc(t('pr_streak').replace('{n}', s))}">
         ${icon('flame', 'h-4 w-4')}<span class="tabular-nums">${esc(t('pr_streak').replace('{n}', s))}</span>
       </span>
     </div>`;
@@ -98,7 +98,7 @@ function renderTasks(plan) {
       action = task.done ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-task="drill" data-focus="${task.focus}">${esc(t('pr_go'))}</button>`;
     }
     return `
-      <li class="flex items-center gap-3 rounded-corner border-detail border-outline ${task.done ? 'bg-field' : 'bg-panel'} p-3">
+      <li class="flex items-center gap-3 rounded-corner ${task.done ? 'bg-field' : 'bg-ink/[0.04]'} p-3">
         <span class="tile-icon h-9 w-9 ${task.done ? 'bg-mint' : 'bg-selection'}">${icon(task.done ? 'check' : ic, 'h-4 w-4')}</span>
         <span class="min-w-0 flex-1">
           <span class="block font-semibold ${task.done ? 'text-ink/60 line-through decoration-2' : ''}">${esc(title)}</span>
@@ -128,9 +128,9 @@ function renderTasks(plan) {
   $('tasks').innerHTML = `
     <div class="flex items-center justify-between gap-2">
       <h2 id="tasks-title" class="subheading">${esc(t('pr_tasks'))}</h2>
-      <span class="rounded-full border-2 border-outline ${doneN === tasks.length ? 'bg-mint' : 'bg-ground'} px-2 py-0.5 text-[12px] font-bold tabular-nums">${doneN}/${tasks.length}</span>
+      <span class="tag ${doneN === tasks.length ? 'bg-mint' : 'bg-ink/[0.07]'} px-2 py-0.5 text-[12px] font-bold tabular-nums">${doneN}/${tasks.length}</span>
     </div>
-    ${allDone ? `<div class="mt-4 flex items-center gap-3 rounded-corner border-detail border-outline bg-mint p-3"><span class="tile-icon h-9 w-9 bg-panel">${icon('party-popper', 'h-4 w-4')}</span><span class="min-w-0"><span class="block font-semibold">${esc(t('pr_allDone'))}</span><span class="block text-[12px] text-ink/75">${esc(t('pr_allDoneMore'))}</span></span></div>` : ''}
+    ${allDone ? `<div class="mt-4 flex items-center gap-3 rounded-corner bg-mint p-3"><span class="tile-icon h-9 w-9 bg-panel">${icon('party-popper', 'h-4 w-4')}</span><span class="min-w-0"><span class="block font-semibold">${esc(t('pr_allDone'))}</span><span class="block text-[12px] text-ink/75">${esc(t('pr_allDoneMore'))}</span></span></div>` : ''}
     <ul class="mt-4 space-y-2.5">${tasks.map(row).join('')}</ul>
     ${strip}`;
 }
@@ -153,7 +153,7 @@ function renderPath(plan) {
         <span class="tile-icon mx-auto h-12 w-12 bg-amber">${icon('map', 'h-6 w-6')}</span>
         <h2 class="subheading mt-3">${esc(t('pr_noPlanTitle'))}</h2>
         <p class="mx-auto mt-1 max-w-sm text-ink/75">${esc(t('pr_noPlanBody'))}</p>
-        <a href="plan.html?edit=1" class="btn btn-primary mt-5">${icon('route', 'h-5 w-5')}${esc(t('pr_noPlanCta'))}</a>
+        <a href="plan.html?setup=1" class="btn btn-primary mt-5">${icon('route', 'h-5 w-5')}${esc(t('pr_noPlanCta'))}</a>
       </div>`;
     return;
   }
@@ -165,7 +165,7 @@ function renderPath(plan) {
   const goalLine = (stage) => {
     const items = goalStatus(stage, {}).items.map((i) => t(`rs_goal_${i.key}`).replace('{n}', i.target));
     const met = hist.some((h) => h.stage === stage && h.metrics?.questions && goalStatus(stage, scoreSession(h.metrics)).met);
-    return `<p class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-full border-2 border-outline bg-panel px-2.5 py-0.5 text-[12px] font-bold">${icon(met ? 'circle-check' : 'target', 'h-3.5 w-3.5')}${esc(t('pr_goal'))}${getLang() === 'zh' ? '：' : ': '}${esc(items.join(getLang() === 'zh' ? '、' : ', '))}${met ? `<span class="ml-1 rounded-full bg-ink px-1.5 text-ground">${esc(t('pr_goalMet'))}</span>` : ''}</p>`;
+    return `<p class="tag mt-1.5 inline-flex flex-wrap items-center gap-1.5 px-2.5 py-0.5 text-[12px] font-bold">${icon(met ? 'circle-check' : 'target', 'h-3.5 w-3.5')}${esc(t('pr_goal'))}${getLang() === 'zh' ? '：' : ': '}${esc(items.join(getLang() === 'zh' ? '、' : ', '))}${met ? `<span class="ml-1 rounded-full bg-ink px-1.5 text-ground">${esc(t('pr_goalMet'))}</span>` : ''}</p>`;
   };
   const shown = new Set();
   $('path').innerHTML = `
@@ -197,7 +197,7 @@ function renderPath(plan) {
       })
       .join('')}
     <div class="mt-10 flex flex-col items-center gap-2 text-center">
-      <span class="flex h-[76px] w-[76px] items-center justify-center rounded-full border-line border-outline bg-amber shadow-hard">${icon('briefcase', 'h-8 w-8')}</span>
+      <span class="flex h-[76px] w-[76px] items-center justify-center rounded-full border-line border-outline bg-amber">${icon('briefcase', 'h-8 w-8')}</span>
       <p class="font-display text-lg font-extrabold">${esc(t('pr_interviewDay'))}</p>
       <p class="text-meta font-semibold text-ink/70">${esc(plan.date ? fmtDate(plan.date, { month: 'long', day: 'numeric', weekday: 'short' }) : t('pr_noDate'))}</p>
     </div>`;
@@ -215,12 +215,12 @@ function openNodeDialog(index) {
       <span class="tile-icon h-12 w-12 ${n.status === 'current' ? 'bg-accent text-white' : n.status === 'done' ? 'bg-amber' : 'bg-ground'}">${icon(nodeIcon(n), 'h-6 w-6')}</span>
       <div class="min-w-0">
         <p class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/65">${esc(fmtDate(n.date, { month: 'short', day: 'numeric', weekday: 'short' }))}</p>
-        <h2 id="node-title" class="font-display text-2xl font-extrabold">${esc(t(`pr_kind_${n.kind}`))} ${n.index + 1}</h2>
+        <h2 id="node-title" class="modal-title leading-tight">${esc(t(`pr_kind_${n.kind}`))} ${n.index + 1}</h2>
         <p class="mt-1 font-semibold text-ink/85">${esc(meta)}</p>
         ${note ? `<p class="mt-2 text-meta text-ink/75">${esc(note)}</p>` : ''}
       </div>
     </div>
-    <div class="mt-7 flex flex-wrap justify-end gap-3">
+    <div class="dialog-actions">
       <button type="button" class="btn btn-secondary" data-dlg="close">${esc(t('pr_close'))}</button>
       ${n.status !== 'locked' ? `<button type="button" class="btn btn-primary" data-dlg="start">${icon('play', 'h-5 w-5')}${esc(t(n.status === 'done' ? 'pr_nodeAgain' : 'pr_nodeStart'))}</button>` : ''}
     </div>`;
@@ -304,7 +304,6 @@ bootPage(render);
 /* First visit after the plan is saved: show the page around. */
 if (params.get('welcome') === '1') {
   history.replaceState(null, '', location.pathname);
-  const navTarget = matchMedia('(min-width: 1024px)').matches ? '.app-sidebar ul' : '.app-tabbar';
   setTimeout(
     () =>
       runTour([
@@ -312,8 +311,26 @@ if (params.get('welcome') === '1') {
         { target: '#tasks', title: t('pr_tour2Title'), body: t('pr_tour2Body') },
         { target: '#countdown', title: t('pr_tour3Title'), body: t('pr_tour3Body') },
         { target: '#free', title: t('pr_tour4Title'), body: t('pr_tour4Body') },
-        { target: navTarget, title: t('pr_tour5Title'), body: t('pr_tour5Body') },
       ], { onDone: () => scrollTo({ top: 0 }) }),
+    250,
+  );
+}
+
+/* Right after the first result ("Prep it!"): the three pages, then the plan form. */
+if (params.get('intro') === '1') {
+  history.replaceState(null, '', location.pathname);
+  const bar = matchMedia('(min-width: 1024px)').matches ? '.app-sidebar' : '.app-tabbar';
+  setTimeout(
+    () =>
+      runTour(
+        [
+          { target: `${bar} [data-tab="practice"]`, title: t('pr_introPracticeTitle'), body: t('pr_introPracticeBody') },
+          { target: `${bar} [data-tab="plan"]`, title: t('pr_introPlanTitle'), body: t('pr_introPlanBody') },
+          { target: `${bar} [data-tab="profile"]`, title: t('pr_introProfileTitle'), body: t('pr_introProfileBody') },
+          { target: null, title: t('pr_introPlanNowTitle'), body: t('pr_introPlanNowBody') },
+        ],
+        { doneLabel: t('pr_introPlanNowGo'), onDone: () => (location.href = 'plan.html?setup=1') },
+      ),
     250,
   );
 }

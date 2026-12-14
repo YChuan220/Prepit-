@@ -23,7 +23,6 @@
         <button type="button" id="btn-leave" class="iv-icon-btn" data-i18n-attr="aria-label:iv_leave;title:iv_leave">
           <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
         </button>
-        <button type="button" id="btn-voice" class="iv-icon-btn" aria-pressed="true"></button>
         <p id="eye-pill" class="iv-pill" aria-live="polite"></p>
         <p id="hand-pill" class="iv-pill !pr-2" aria-live="polite"></p>
       </div>
@@ -64,7 +63,7 @@
           <canvas id="slide-canvas" class="block" role="img"></canvas>
         </div>
       </div>
-      <button type="button" id="btn-deck-show" class="iv-pill ml-auto" hidden>
+      <button type="button" id="btn-deck-show" class="iv-pill iv-pill-btn ml-auto" hidden>
         <i data-lucide="presentation" class="h-4 w-4" aria-hidden="true"></i><span data-i18n="iv_deckShow"></span>
       </button>
     </aside>
@@ -91,12 +90,12 @@
     <div class="flex items-start gap-4">
       <span class="tile-icon h-12 w-12 bg-amber"><i data-lucide="triangle-alert" class="h-6 w-6" aria-hidden="true"></i></span>
       <div class="min-w-0">
-        <h2 id="leave-title" class="font-display text-2xl font-extrabold" data-i18n="room_leaveTitle"></h2>
+        <h2 id="leave-title" class="modal-title leading-tight" data-i18n="room_leaveTitle"></h2>
         <p id="leave-body" class="mt-2 leading-relaxed text-ink/85" data-i18n="room_leaveBody"></p>
         <p id="leave-paused" class="mt-2 hidden text-meta font-semibold text-ink/75" data-i18n="room_autoPaused"></p>
       </div>
     </div>
-    <div class="mt-7 flex flex-wrap justify-end gap-3">
+    <div class="dialog-actions">
       <button type="button" id="btn-leave-go" class="btn btn-pink"><span data-i18n="room_leaveGo"></span></button>
       <button type="button" id="btn-leave-stay" class="btn btn-primary" autofocus><span data-i18n="room_leaveStay"></span></button>
     </div>

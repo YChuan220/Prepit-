@@ -1,5 +1,5 @@
 // Interview room: a full-screen 3D interview seen from the candidate's chair.
-// The interviewer asks (voice + caption), the candidate taps the mouth button to answer within the
+// The interviewer asks (caption on screen, no speech), the candidate taps the mouth button to answer within the
 // question's time, and the interviewer's face reacts to eye contact, hands and pauses as they go.
 // No scores on screen; eye contact and gestures are measured over answer time for the review.
 import { t, getLang } from './i18n.js';
@@ -63,13 +63,6 @@ const state = {
   impatience: 0,
   silentFor: 0,
   lastMoveAt: -99,
-  voice: (() => {
-    try {
-      return localStorage.getItem('prep:voice') !== 'off';
-    } catch {
-      return true;
-    }
-  })(),
   deck: null,
   slide: 1,
   slides: 0,
@@ -184,69 +177,18 @@ async function runCalibration() {
   renderOverlay();
 }
 
-/* ---------- interviewer voice (on-device speech synthesis, captions always on) ---------- */
-let voices = [];
-function loadVoices() {
-  try {
-    voices = window.speechSynthesis?.getVoices() || [];
-  } catch {
-    voices = [];
-  }
-}
-loadVoices();
-window.speechSynthesis?.addEventListener?.('voiceschanged', loadVoices);
-
-function pickVoice(lang) {
-  const want = lang === 'zh' ? [/zh[-_]TW/i, /zh[-_]HK/i, /zh/i] : [/en[-_]US/i, /en[-_]GB/i, /en/i];
-  for (const re of want) {
-    const v = voices.find((x) => re.test(x.lang) && x.localService) || voices.find((x) => re.test(x.lang));
-    if (v) return v;
-  }
-  return null;
-}
-
-/** Other candidates get other voices in the same language when the device has them. */
-function candidateVoice(cand) {
-  const re = SPEAK_LANG === 'zh' ? /zh/i : /en/i;
-  const pool = voices.filter((x) => re.test(x.lang));
-  const main = pickVoice(SPEAK_LANG);
-  const rest = pool.filter((x) => x !== main);
-  const k = CANDIDATES.indexOf(cand);
-  return rest.length ? rest[k % rest.length] : main;
-}
-
-/** Speak a line; resolves when done (or after an estimate when speech is off or unavailable). */
+/* ---------- lines on screen (no speech: a synthetic voice breaks the feeling of a real room) ---------- */
+/** Show a line as the speaker's caption; resolves after a comfortable reading time. */
 function say(text, { who = 0, cand = null } = {}) {
   const slow = cand?.rate ? 1 / cand.rate : 1;
-  const estimate = Math.min(16000, Math.max(1600, text.length * (SPEAK_LANG === 'zh' ? 230 : 70) * slow));
+  const perChar = SPEAK_LANG === 'zh' ? 150 : 55;
+  const read = Math.min(9000, Math.max(1500, text.length * perChar * slow));
   state.stage?.setMode(who, 'speak');
   return new Promise((resolve) => {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      clearTimeout(fallback);
+    setTimeout(() => {
       state.stage?.setMode(who, 'listen');
       resolve();
-    };
-    // If speech never reports the end (no voices, background tab), the caption still moves on.
-    const fallback = setTimeout(finish, state.voice && window.speechSynthesis ? estimate * 1.8 + 1500 : estimate);
-    if (!state.voice || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = SPEAK_LANG === 'zh' ? 'zh-TW' : 'en-US';
-      const v = cand ? candidateVoice(cand) : pickVoice(SPEAK_LANG);
-      if (v) u.voice = v;
-      const P = PERSONALITY[state.stage?.people?.[who]?.personality || PERSONA];
-      u.rate = cand ? cand.rate : P === PERSONALITY.strict ? 1.08 : 0.98;
-      u.pitch = cand ? cand.pitch : P === PERSONALITY.strict ? 0.9 : 1.05;
-      u.onend = finish;
-      u.onerror = finish;
-      window.speechSynthesis.speak(u);
-    } catch {
-      /* captions carry on */
-    }
+    }, read);
   });
 }
 
@@ -588,8 +530,8 @@ function renderQuestion() {
   const text = state.step === 'closing' ? L({ en: "Thank you. That's all for today.", zh: '謝謝你，今天就到這裡。' }) : q ? questionText(q, SPEAK_LANG) : '';
   card.innerHTML = `
     <div class="flex flex-wrap items-center gap-1.5 text-[12px] font-bold">
-      ${q ? `<span class="rounded-full border-2 border-outline bg-panel px-2 py-0.5 tabular-nums">${esc(t('iv_qOf').replace('{n}', state.qi + 1).replace('{total}', state.plan.length))}</span>` : ''}
-      ${q ? `<span class="rounded-full border-2 border-outline ${typeTint} px-2 py-0.5">${esc(t(`iv_type_${q.type}`))}</span>` : ''}
+      ${q ? `<span class="tag px-2 py-0.5 tabular-nums">${esc(t('iv_qOf').replace('{n}', state.qi + 1).replace('{total}', state.plan.length))}</span>` : ''}
+      ${q ? `<span class="tag ${typeTint} px-2 py-0.5">${esc(t(`iv_type_${q.type}`))}</span>` : ''}
       ${category && q.type !== 'unexpected' ? `<span class="truncate font-semibold text-ink/65">${esc(category)}</span>` : ''}
     </div>
     <p class="mt-2 font-display text-[clamp(15px,1.7vw,21px)] font-bold leading-snug ${speaker && state.speakerLine ? 'iv-covered' : ''}">${state.step === 'asking' || text ? (SPEAK_LANG === "zh" ? `「${esc(text)}」` : `“${esc(text)}”`) : ''}</p>
@@ -654,26 +596,16 @@ function renderAnswer() {
   refreshIcons();
 }
 
-function renderVoice() {
-  const b = $('btn-voice');
-  b.innerHTML = icon(state.voice ? 'volume-2' : 'volume-x', 'h-5 w-5');
-  b.setAttribute('aria-pressed', String(state.voice));
-  b.setAttribute('aria-label', t(state.voice ? 'iv_voiceOn' : 'iv_voiceOff'));
-  b.title = t(state.voice ? 'iv_voiceOn' : 'iv_voiceOff');
-  refreshIcons();
-}
-
 function renderHud() {
   renderSignals();
   renderClock();
   renderQuestion();
   renderAnswer();
-  renderVoice();
 }
 
 function renderOverlay() {
   const el = $('overlay');
-  const card = (inner, wide = false) => `<div class="iv-card m-auto w-full ${wide ? 'max-w-xl' : 'max-w-md'} rounded-[22px] border-line border-outline bg-panel p-5 text-center shadow-hard md:p-6">${inner}</div>`;
+  const card = (inner, wide = false) => `<div class="iv-card m-auto w-full ${wide ? 'max-w-xl' : 'max-w-md'} rounded-[24px] border-line border-outline bg-panel px-6 py-7 text-center shadow-hard md:px-9 md:py-8" tabindex="-1">${inner}</div>`;
   el.hidden = state.phase === 'live' || state.touring;
   const aiming = state.phase === 'calibrate' && state.calibStep > 0;
   el.classList.toggle('!bg-transparent', aiming);
@@ -681,38 +613,38 @@ function renderOverlay() {
   el.classList.toggle('!block', aiming);
   if (state.phase === 'camera') {
     el.innerHTML = card(`
-      <span class="tile-icon mx-auto h-12 w-12 bg-pink">${icon('video', 'h-6 w-6')}</span>
-      <h2 class="subheading mt-3">${esc(t('room_camTitle'))}</h2>
-      <p class="mt-1 text-meta leading-relaxed text-ink/80">${esc(t('room_camBody'))}</p>
-      <div class="mt-5 flex flex-wrap justify-center gap-3">
+      <span class="tile-icon mx-auto h-14 w-14 bg-pink">${icon('video', 'h-7 w-7')}</span>
+      <h2 class="modal-title mt-4">${esc(t('room_camTitle'))}</h2>
+      <p class="mx-auto mt-2 max-w-sm leading-relaxed text-ink/80">${esc(t('room_camBody'))}</p>
+      <div class="modal-actions">
         <button type="button" id="btn-enable-cam" class="btn btn-primary">${icon('camera', 'h-5 w-5')}${esc(t('room_enableCamera'))}</button>
         <button type="button" id="btn-no-cam" class="link-back">${esc(t('room_noCamStart'))}</button>
       </div>`);
   } else if (state.phase === 'loading') {
     el.innerHTML = card(`
-      <span class="tile-icon mx-auto h-12 w-12 bg-selection">${icon('loader', 'h-6 w-6 animate-spin')}</span>
-      <h2 class="subheading mt-3">${esc(t('room_trackLoading'))}</h2>
-      <p class="mt-1 text-meta text-ink/75">${esc(t('room_loadingNote'))}</p>`);
+      <span class="tile-icon mx-auto h-14 w-14 bg-selection">${icon('loader', 'h-7 w-7 animate-spin')}</span>
+      <h2 class="modal-title mt-4">${esc(t('room_trackLoading'))}</h2>
+      <p class="mx-auto mt-2 max-w-sm leading-relaxed text-ink/75">${esc(t('room_loadingNote'))}</p>`);
   } else if (state.phase === 'calibrate') {
     const step = CALIB_STEPS[state.calibStep - 1];
     if (step === 'notes') {
       el.innerHTML = `<div class="absolute inset-x-0 bottom-6 flex flex-col items-center gap-2 text-center">
-          <p class="rounded-full border-detail border-outline bg-panel px-4 py-2 text-label font-bold shadow-hard-sm">${esc(t('iv_calibNotes'))}</p>
+          <p class="rounded-full bg-slate/90 px-4 py-2 text-label font-bold text-white">${esc(t('iv_calibNotes'))}</p>
           <span class="tile-icon h-10 w-10 animate-bounce bg-amber">${icon('arrow-down', 'h-5 w-5')}</span>
         </div>`;
     } else if (step) {
       const left = { center: '50%', left: '9%', right: '91%' }[step];
       el.innerHTML = `
         <span class="calib-dot absolute top-[42%] -translate-x-1/2 -translate-y-1/2" style="left:${left}"></span>
-        <p class="absolute inset-x-0 bottom-6 mx-auto w-fit rounded-full border-detail border-outline bg-panel px-4 py-2 text-center text-label font-bold shadow-hard-sm">
-          ${esc(t('room_calibDot'))} <span class="tabular-nums text-ink/60">${state.calibStep}/4</span>
+        <p class="absolute inset-x-0 bottom-6 mx-auto w-fit rounded-full bg-slate/90 px-4 py-2 text-center text-label font-bold text-white">
+          ${esc(t('room_calibDot'))} <span class="ml-1 tabular-nums text-white/70">${state.calibStep}/4</span>
         </p>`;
     } else {
       el.innerHTML = card(`
-        <span class="tile-icon mx-auto h-12 w-12 ${state.calibWarn ? 'bg-amber' : 'bg-mint'}">${icon(state.calibWarn ? 'triangle-alert' : 'crosshair', 'h-6 w-6')}</span>
-        <h2 class="subheading mt-3">${esc(t(state.calibWarn ? 'room_calibWarnTitle' : 'room_calibTitle'))}</h2>
-        <p class="mt-1 text-meta leading-relaxed text-ink/80">${esc(t(state.calibWarn ? 'room_calibWarnBody' : 'room_calibBody'))}</p>
-        <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <span class="tile-icon mx-auto h-14 w-14 ${state.calibWarn ? 'bg-amber' : 'bg-mint'}">${icon(state.calibWarn ? 'triangle-alert' : 'crosshair', 'h-7 w-7')}</span>
+        <h2 class="modal-title mt-4">${esc(t(state.calibWarn ? 'room_calibWarnTitle' : 'room_calibTitle'))}</h2>
+        <p class="mx-auto mt-2 max-w-sm leading-relaxed text-ink/80">${esc(t(state.calibWarn ? 'room_calibWarnBody' : 'room_calibBody'))}</p>
+        <div class="modal-actions">
           <button type="button" id="btn-calibrate" class="btn btn-primary">${icon('crosshair', 'h-5 w-5')}${esc(t(state.calibWarn ? 'room_calibAgain' : 'room_calibStart'))}</button>
           <button type="button" id="btn-calib-skip" class="link-back">${esc(t(state.calibWarn ? 'room_calibUseAnyway' : 'room_calibSkip'))}</button>
         </div>`);
@@ -721,29 +653,30 @@ function renderOverlay() {
     const sim = state.tracker?.status !== 'ready';
     const minutes = Math.max(1, Math.round(DURATION / 60));
     el.innerHTML = card(`
-      <span class="iv-short-hide tile-icon mx-auto h-12 w-12 bg-amber">${icon(FORMAT === 'oneOnOne' ? 'user-round' : FORMAT === 'group' ? 'users-round' : 'users', 'h-6 w-6')}</span>
-      <h2 class="subheading mt-3">${esc(t(`iv_format_${FORMAT}`))}</h2>
-      <p class="mt-1 flex flex-wrap justify-center gap-1.5 text-[12px] font-bold">
-        <span class="chip">${esc(t(`iv_field_${FIELD}`))}</span>
-        <span class="chip">${esc(t(`iv_pers_${PERSONA}`))}</span>
-        <span class="chip">${esc(t(state.plan.length === 1 ? 'iv_readyMetaOne' : 'iv_readyMeta').replace('{minutes}', minutes).replace('{n}', state.plan.length || '…'))}</span>
+      <span class="iv-short-hide tile-icon mx-auto h-14 w-14 bg-amber">${icon(FORMAT === 'oneOnOne' ? 'user-round' : FORMAT === 'group' ? 'users-round' : 'users', 'h-7 w-7')}</span>
+      <h2 class="modal-title mt-4">${esc(t(`iv_format_${FORMAT}`))}</h2>
+      <p class="modal-meta mt-2">
+        <span>${esc(t(`iv_field_${FIELD}`))}</span>
+        <span>${esc(t(`iv_pers_${PERSONA}`))}</span>
+        <span class="tabular-nums">${esc(t(state.plan.length === 1 ? 'iv_readyMetaOne' : 'iv_readyMeta').replace('{minutes}', minutes).replace('{n}', state.plan.length || '…'))}</span>
       </p>
-      <ul class="mt-4 grid gap-x-5 gap-y-1.5 text-left sm:grid-cols-2 text-meta leading-relaxed text-ink/85">
-        <li class="flex gap-2">${icon('mic', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip1'))}</span></li>
-        <li class="flex gap-2">${icon('eye', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip2'))}</span></li>
-        <li class="flex gap-2">${icon('hand', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip3'))}</span></li>
-        <li class="flex gap-2">${icon('eye-off', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyNoScore'))}</span></li>
-        ${GROUP ? `<li class="flex gap-2 sm:col-span-2">${icon('users-round', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyGroup').replace('{names}', CANDIDATES.map((c) => L(c.name)).join(getLang() === 'zh' ? '、' : ', ')))}</span></li>` : ''}
+      <ul class="hint-list mt-6 border-t-2 border-dashed border-rule pt-5 sm:grid-cols-2">
+        <li class="hint"><span class="hint-icon">${icon('mic', 'h-4 w-4')}</span><span>${esc(t('iv_readyTip1'))}</span></li>
+        <li class="hint"><span class="hint-icon">${icon('eye', 'h-4 w-4')}</span><span>${esc(t('iv_readyTip2'))}</span></li>
+        <li class="hint"><span class="hint-icon">${icon('hand', 'h-4 w-4')}</span><span>${esc(t('iv_readyTip3'))}</span></li>
+        <li class="hint"><span class="hint-icon">${icon('eye-off', 'h-4 w-4')}</span><span>${esc(t('iv_readyNoScore'))}</span></li>
+        ${GROUP ? `<li class="hint sm:col-span-2"><span class="hint-icon">${icon('users-round', 'h-4 w-4')}</span><span>${esc(t('iv_readyGroup').replace('{names}', CANDIDATES.map((c) => L(c.name)).join(getLang() === 'zh' ? '、' : ', ')))}</span></li>` : ''}
       </ul>
-      ${sim ? `<p class="mt-3 rounded-corner border-detail border-outline bg-selection p-2.5 text-meta">${esc(t('room_simNotice'))}</p>` : ''}
-      <button type="button" id="btn-start" class="btn btn-primary btn-lg mt-5" ${state.plan.length ? '' : 'disabled'}>${icon('play', 'h-5 w-5')}${esc(t(state.plan.length ? 'iv_start' : 'iv_loadingBank'))}</button>`, true);
+      ${sim ? `<p class="note mt-4 text-left">${esc(t('room_simNotice'))}</p>` : ''}
+      <div class="modal-actions"><button type="button" id="btn-start" class="btn btn-primary btn-lg" ${state.plan.length ? '' : 'disabled'}>${icon('play', 'h-5 w-5')}${esc(t(state.plan.length ? 'iv_start' : 'iv_loadingBank'))}</button></div>`, true);
   } else if (state.phase === 'ended') {
     el.innerHTML = card(`
-      <span class="tile-icon mx-auto h-12 w-12 bg-mint">${icon('loader', 'h-6 w-6 animate-spin')}</span>
-      <h2 class="subheading mt-3">${esc(t('iv_status_closing'))}</h2>`);
+      <span class="tile-icon mx-auto h-14 w-14 bg-mint">${icon('loader', 'h-7 w-7 animate-spin')}</span>
+      <h2 class="modal-title mt-4">${esc(t('iv_status_closing'))}</h2>`);
   }
   refreshIcons();
-  el.querySelector('button')?.focus({ preventScroll: true });
+  // Focus the card, not its first button: keyboard users tab to the action, and no ring flashes on load.
+  el.querySelector('.iv-card')?.focus({ preventScroll: true });
 }
 
 /* ---------- session control ---------- */
@@ -788,8 +721,6 @@ async function begin() {
 function handlePause(paused = !state.paused) {
   state.paused = paused;
   state.stage?.pause(state.paused);
-  if (state.paused) window.speechSynthesis?.pause?.();
-  else window.speechSynthesis?.resume?.();
   if (state.recorder) {
     if (state.paused && state.recorder.state === 'recording') state.recorder.pause();
     if (!state.paused && state.recorder.state === 'paused') state.recorder.resume();
@@ -877,7 +808,6 @@ function handleEnd() {
   renderOverlay();
   clearInterval(tickTimer);
   clearInterval(secTimer);
-  window.speechSynthesis?.cancel?.();
   const rec = state.recorder;
   const collect = () => (state.chunks.length ? new Blob(state.chunks, { type: rec?.mimeType || 'video/webm' }) : null);
   if (rec && rec.state !== 'inactive') {
@@ -940,7 +870,6 @@ function leaveRoom() {
   state.leaving = true;
   clearInterval(tickTimer);
   clearInterval(secTimer);
-  window.speechSynthesis?.cancel?.();
   try {
     if (state.recorder && state.recorder.state !== 'inactive') state.recorder.stop();
   } catch {
@@ -976,16 +905,6 @@ $('btn-leave-go').addEventListener('click', () => {
 $('leave-dialog').addEventListener('cancel', (e) => {
   e.preventDefault();
   stayInRoom();
-});
-$('btn-voice').addEventListener('click', () => {
-  state.voice = !state.voice;
-  try {
-    localStorage.setItem('prep:voice', state.voice ? 'on' : 'off');
-  } catch {
-    /* session only */
-  }
-  if (!state.voice) window.speechSynthesis?.cancel?.();
-  renderVoice();
 });
 $('btn-answer').addEventListener('click', () => {
   if (state.step === 'waiting') startAnswer();
@@ -1031,7 +950,6 @@ window.addEventListener('beforeunload', (e) => {
   }
 });
 window.addEventListener('pagehide', () => {
-  window.speechSynthesis?.cancel?.();
   state.tracker?.stop();
   state.stream?.getTracks().forEach((tr) => tr.stop());
 });

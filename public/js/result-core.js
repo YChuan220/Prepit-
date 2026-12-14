@@ -15,6 +15,10 @@ const POINTS = {
   strategy: [P('The goal or audience', '目標或受眾'), P('Your approach', '你的做法'), P('Why that approach', '為什麼這樣做'), P('How you would measure it', '怎麼衡量成效')],
   unexpected: [P('A clear answer first', '先給明確的答案'), P('One reason', '一個理由'), P('A link back to the job', '連回工作或自己')],
   reverse: [P('A specific question', '具體的問題'), P('Shows you did research', '看得出你做過功課'), P('About the team or the work', '關於團隊或工作內容')],
+  // Startup pitch Q&A
+  pitch: [P('What you are building', '你們在做什麼'), P('Who it is for', '服務誰'), P('What changes for them', '用了之後有什麼改變'), P('One proof point', '一個佐證')],
+  evidence: [P('A direct answer first', '先直接回答'), P('Evidence you observed', '已觀察到的證據'), P('A concrete number or example', '具體的數字或例子'), P('What you will test next', '下一步要驗證什麼')],
+  numbers: [P('The number or model', '數字或模式'), P('The assumption behind it', '背後的假設'), P('How you calculated it', '怎麼算出來的'), P('What would change it', '什麼情況會改變它')],
 };
 
 const STORY = /habit|growth|project|portfolio|team|client|relation|partner/i;
@@ -25,6 +29,10 @@ export function answerKind(q) {
   if (!q) return 'story';
   if (q.type === 'unexpected') return 'unexpected';
   if (q.type === 'reverse') return 'reverse';
+  if (/^S\d/.test(q.id || '')) {
+    if (q.id === 'S01') return 'pitch';
+    return /revenue|business model|finance|funding/i.test(q.category?.en || '') ? 'numbers' : 'evidence';
+  }
   const cat = q.category?.en || '';
   if (/intro|motivation/i.test(cat) || q.id === 'M01') return 'intro';
   if (STRATEGY.test(cat)) return 'strategy';

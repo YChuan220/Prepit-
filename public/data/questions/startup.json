@@ -1,13 +1,2058 @@
 {
   "field": "startup",
-  "placeholder": true,
+  "domain": {
+    "en": "Startup Pitch",
+    "zh": "新創提案"
+  },
+  "rules": {
+    "total": 10,
+    "baseOrder": [
+      "S01",
+      "S02",
+      {
+        "pool": "problem-team-and-timing"
+      },
+      "S13",
+      {
+        "pool": "product-and-validation"
+      },
+      {
+        "pool": "market-competition-and-acquisition"
+      },
+      {
+        "pool": "business-model-finance-and-funding"
+      },
+      {
+        "pool": "risk-impact-and-execution"
+      },
+      "S33"
+    ],
+    "insertPool": "unexpected",
+    "insertPositions": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "avoidPreviousRandom": true,
+    "followUps": false
+  },
+  "pools": {
+    "problem-team-and-timing": {
+      "en": "Problem, Team and Timing",
+      "zh": "問題、團隊與時機"
+    },
+    "product-and-validation": {
+      "en": "Product and Validation",
+      "zh": "產品與需求驗證"
+    },
+    "market-competition-and-acquisition": {
+      "en": "Market, Competition and Acquisition",
+      "zh": "市場、競爭與獲客"
+    },
+    "business-model-finance-and-funding": {
+      "en": "Business Model, Finance and Funding",
+      "zh": "商業模式、財務與募資"
+    },
+    "risk-impact-and-execution": {
+      "en": "Risk, Impact and Execution",
+      "zh": "風險、影響力與執行"
+    },
+    "unexpected": {
+      "en": "Unexpected",
+      "zh": "臨場"
+    }
+  },
   "questions": [
-    { "id": "stu-f1", "type": "fixed", "text": { "en": "Please introduce yourself in one minute.", "zh": "請用一分鐘自我介紹。" } },
-    { "id": "stu-f2", "type": "fixed", "text": { "en": "Why a startup, and why us?", "zh": "為什麼想來新創？為什麼是我們？" } },
-    { "id": "stu-f3", "type": "fixed", "text": { "en": "Tell me about something you built or started on your own.", "zh": "說一件你自己從零開始做出來的事。" } },
-    { "id": "stu-u1", "type": "unexpected", "text": { "en": "Our product has three days of runway on a feature. What do you cut?", "zh": "某個功能只剩三天就要上線，你會先砍掉什麼？" } },
-    { "id": "stu-u2", "type": "unexpected", "text": { "en": "What do you think is wrong with our product today?", "zh": "你覺得我們的產品現在哪裡有問題？" } },
-    { "id": "stu-u3", "type": "unexpected", "text": { "en": "Your manager is wrong in front of a client. What do you do?", "zh": "主管在客戶面前講錯了，你會怎麼做？" } },
-    { "id": "stu-r1", "type": "reverse", "text": { "en": "We're nearly out of time. Anything you want to ask me?", "zh": "時間差不多了，你有什麼想問我的嗎？" } }
+    {
+      "id": "S01",
+      "type": "fixed",
+      "pool": null,
+      "category": {
+        "en": "Startup Overview",
+        "zh": "新創簡介"
+      },
+      "text": {
+        "en": "In one minute, tell us what you’re building, who it’s for, and what changes for them when they use it.",
+        "zh": "請用一分鐘說明你們在做什麼、服務誰，以及客戶用了之後有什麼改變。"
+      },
+      "followUp": {
+        "en": "How would you explain it in one sentence to someone hearing about it for the first time?",
+        "zh": "如果只能用一句話介紹給第一次聽到的人，你會怎麼說？"
+      },
+      "sourceIds": [
+        "U",
+        "YC"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S02",
+      "type": "fixed",
+      "pool": null,
+      "category": {
+        "en": "Customer Problem",
+        "zh": "顧客痛點"
+      },
+      "text": {
+        "en": "What specific problem are you solving? Walk us through the last time a target customer experienced it.",
+        "zh": "你們最想解決的問題是什麼？請描述一位目標客戶最近一次遇到它的情境。"
+      },
+      "followUp": {
+        "en": "How did they handle it, and what did it cost them in time or money?",
+        "zh": "當時他怎麼處理？花了多少時間或金錢？"
+      },
+      "sourceIds": [
+        "C",
+        "E",
+        "SQ"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S03",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "What led you to start working on this problem?",
+        "zh": "你們為什麼會開始做這個題目？"
+      },
+      "followUp": {
+        "en": "Which part of your own experience did other users confirm?",
+        "zh": "哪一次親身經驗後來得到其他使用者的印證？"
+      },
+      "sourceIds": [
+        "A",
+        "TS"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S04",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "Who encounters this problem most often, and who bears the greatest cost?",
+        "zh": "誰最常遇到這個問題，誰又承擔最大的損失？"
+      },
+      "followUp": {
+        "en": "If those are different people, who comes first for you?",
+        "zh": "如果兩者不同，你們先服務誰？"
+      },
+      "sourceIds": [
+        "C",
+        "SQ"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S05",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "How common is the experience in your opening story?",
+        "zh": "你們講的痛點故事有多普遍？"
+      },
+      "followUp": {
+        "en": "Which figure best represents your target users? Where did it come from, and who was in the sample?",
+        "zh": "哪項數據能代表目標客群？它的樣本和來源是什麼？"
+      },
+      "sourceIds": [
+        "C"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S06",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "Which part of the current process frustrates customers most?",
+        "zh": "客戶現在最不滿意既有做法的哪個環節？"
+      },
+      "followUp": {
+        "en": "After the last problem, did they actively look for another option?",
+        "zh": "上一次出問題後，他們有主動找替代方案嗎？"
+      },
+      "sourceIds": [
+        "E",
+        "A"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S07",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "What makes your particular team well suited to solve this problem?",
+        "zh": "為什麼你們這組人適合解決這個問題？"
+      },
+      "followUp": {
+        "en": "What have you already built or done that demonstrates that?",
+        "zh": "團隊已經做出什麼，能支持這個說法？"
+      },
+      "sourceIds": [
+        "A",
+        "TS"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S08",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "Who owns product development, customer acquisition, and operations?",
+        "zh": "產品、客戶開發和營運各由誰負責？"
+      },
+      "followUp": {
+        "en": "What skill is missing, and who covers that gap for now?",
+        "zh": "現在最缺哪項能力？找到合適人選前由誰補上？"
+      },
+      "sourceIds": [
+        "A",
+        "U"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S09",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "Why is now the right time to launch this solution?",
+        "zh": "為什麼現在適合推出這個解法？"
+      },
+      "followUp": {
+        "en": "What’s changed in the last two years that makes it possible today?",
+        "zh": "兩年前和今天相比，哪個關鍵條件改變了？"
+      },
+      "sourceIds": [
+        "SQ",
+        "TS"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S10",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "Whose situation are you trying to improve most, the user’s, the buyer’s, or another beneficiary’s?",
+        "zh": "你們希望改善使用者、付費者還是其他受益人的處境？"
+      },
+      "followUp": {
+        "en": "What would you do if their interests conflicted?",
+        "zh": "如果三者利益衝突，你們會如何取捨？"
+      },
+      "sourceIds": [
+        "C",
+        "H"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S11",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "Who did you initially plan to serve, and why did you narrow your focus?",
+        "zh": "你們原本想服務哪些人，後來為什麼縮小範圍？"
+      },
+      "followUp": {
+        "en": "Which group are you deliberately leaving out for now?",
+        "zh": "現階段你們刻意先不服務哪一群人？"
+      },
+      "sourceIds": [
+        "P",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S12",
+      "type": "field",
+      "pool": "problem-team-and-timing",
+      "category": {
+        "en": "Problem, Team and Timing",
+        "zh": "問題、團隊與時機"
+      },
+      "text": {
+        "en": "If you succeed over the next three years, how will daily life change for your users?",
+        "zh": "如果三年後你們成功了，目標客群的日常會有什麼不同？"
+      },
+      "followUp": {
+        "en": "What observable change would tell you you’re getting there?",
+        "zh": "哪個看得到的改變會讓你相信這個願景正在實現？"
+      },
+      "sourceIds": [
+        "C",
+        "H"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S13",
+      "type": "fixed",
+      "pool": null,
+      "category": {
+        "en": "Evidence of Demand",
+        "zh": "需求證據"
+      },
+      "text": {
+        "en": "What’s your strongest evidence so far that people need your product?",
+        "zh": "目前最有力的證據是什麼，能說明有人真的需要你們的產品？"
+      },
+      "followUp": {
+        "en": "Which parts are observed behavior, and which are statements of intent or projections?",
+        "zh": "哪些是已經觀察到的行為，哪些還只是意願或預測？"
+      },
+      "sourceIds": [
+        "E",
+        "C",
+        "YC"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S14",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "Walk me through the experience as a first-time customer.",
+        "zh": "假設我是第一次使用的客戶，請帶我走一次完整流程。"
+      },
+      "followUp": {
+        "en": "Which step can you demonstrate today, and which still needs manual help?",
+        "zh": "哪一步可以現在示範？哪一步仍需人工協助？"
+      },
+      "sourceIds": [
+        "U",
+        "YC"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S15",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "If you could keep just one feature to test demand, which would you keep?",
+        "zh": "如果只能保留一個功能來驗證需求，你們會留下什麼？"
+      },
+      "followUp": {
+        "en": "How would you tell whether users still got value without the other features?",
+        "zh": "拿掉其他功能後，怎麼判斷使用者仍然得到價值？"
+      },
+      "sourceIds": [
+        "E",
+        "P"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S16",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "Where did users get stuck most often in your first test?",
+        "zh": "第一次測試時，使用者最常卡在哪一步？"
+      },
+      "followUp": {
+        "en": "How would you check whether the change actually helped in the next test?",
+        "zh": "下一次你們怎麼確認修改真的有效？"
+      },
+      "sourceIds": [
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S17",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "How could you test the product with people who don’t want to share personal details up front?",
+        "zh": "如果有人不願意先留下個人資料，你們還能怎麼測試產品？"
+      },
+      "followUp": {
+        "en": "What could you still observe, and what would you lose the ability to track?",
+        "zh": "沒有聯絡資料時，哪些結果仍可觀察，哪些無法追蹤？"
+      },
+      "sourceIds": [
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S18",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "Who have you interviewed, and how did you get beyond encouragement from people you know?",
+        "zh": "你們訪談了誰？怎麼避免只聽到熟人的鼓勵？"
+      },
+      "followUp": {
+        "en": "Which response surprised you most?",
+        "zh": "哪一個回答最讓你們意外？"
+      },
+      "sourceIds": [
+        "A",
+        "YC"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S19",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "What did you change after your latest round of user feedback?",
+        "zh": "最近一次使用者回饋讓你們改了什麼？"
+      },
+      "followUp": {
+        "en": "Was there a suggestion you chose not to act on? Why?",
+        "zh": "有沒有哪個建議你們決定不採用？為什麼？"
+      },
+      "sourceIds": [
+        "E",
+        "U"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S20",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "What counts as a successful use of your product?",
+        "zh": "你們怎麼定義一次成功的使用？"
+      },
+      "followUp": {
+        "en": "Who goes into the denominator of your success rate? What about people who drop out?",
+        "zh": "計算成功率時，哪些人算進分母？中途退出的人呢？"
+      },
+      "sourceIds": [
+        "E",
+        "H"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "EVORA | Does a match count at invitation, mutual acceptance, or when the team meets the competition size requirement?",
+        "zh": "EVORA｜發出邀請、雙方同意、符合競賽人數門檻，哪一步才算成功組隊？"
+      }
+    },
+    {
+      "id": "S21",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "What would bring someone back after their first experience?",
+        "zh": "使用者第一次體驗後，有什麼理由再回來？"
+      },
+      "followUp": {
+        "en": "How long would you wait to measure return usage given how often this need arises?",
+        "zh": "你們會隔多久看一次回訪，才符合產品的使用頻率？"
+      },
+      "sourceIds": [
+        "P",
+        "YC"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S22",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "How will you test whether people who say they’d pay actually will?",
+        "zh": "有些人說願意付費，你們打算怎麼驗證？"
+      },
+      "followUp": {
+        "en": "How many have paid, placed an order, or accepted a quote so far?",
+        "zh": "目前有多少人真的付款、下訂或接受報價？"
+      },
+      "sourceIds": [
+        "C",
+        "P"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S23",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "If you could run just one small pilot, which assumption would you test?",
+        "zh": "如果只能做一場小規模試辦，你們最想驗證哪個假設？"
+      },
+      "followUp": {
+        "en": "What criteria would you set in advance for continuing, changing course, or stopping?",
+        "zh": "開始前會訂下什麼標準，決定繼續、修改或停止？"
+      },
+      "sourceIds": [
+        "C",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S24",
+      "type": "field",
+      "pool": "product-and-validation",
+      "category": {
+        "en": "Product and Validation",
+        "zh": "產品與需求驗證"
+      },
+      "text": {
+        "en": "How would you establish that your product improves on what customers already do?",
+        "zh": "你們怎麼確認產品真的比客戶原本的做法好？"
+      },
+      "followUp": {
+        "en": "Without a baseline, what conclusions would you hold off on drawing?",
+        "zh": "缺乏過去的比較資料時，哪些結論還不能下？"
+      },
+      "sourceIds": [
+        "C",
+        "U"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S25",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "How large is the total market, how much can you serve today, and how much could you realistically win soon?",
+        "zh": "請說明總市場、現階段能服務的市場，以及近期有機會拿下的市場各有多大。"
+      },
+      "followUp": {
+        "en": "Which customers did you exclude at each step from TAM to SAM to SOM?",
+        "zh": "從 TAM 到 SAM 再到 SOM，每一步排除了哪些客戶？"
+      },
+      "sourceIds": [
+        "P",
+        "A",
+        "SQ"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S26",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "Why did you choose that percentage to estimate your target segment?",
+        "zh": "你們用一個比例估算目標客群，為什麼選這個比例？"
+      },
+      "followUp": {
+        "en": "What happens to your market estimate if the actual share is half as large?",
+        "zh": "如果實際比例只有一半，市場估算會變成多少？"
+      },
+      "sourceIds": [
+        "P"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "PREP! | What supports the 20% demand estimate? Is it a survey result or a planning assumption?",
+        "zh": "PREP!｜用 20% 推算需求的依據是什麼？這是問卷結果還是情境假設？"
+      }
+    },
+    {
+      "id": "S27",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "How would you size the market from customer counts and pricing without using the value of the entire industry?",
+        "zh": "如果不引用整個產業的產值，你們怎麼從客戶數和單價推算市場？"
+      },
+      "followUp": {
+        "en": "Are you counting paying organizations, individual users, or transactions?",
+        "zh": "這裡算的是付費機構、人數還是交易次數？"
+      },
+      "sourceIds": [
+        "C",
+        "A"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S28",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "If people can do this themselves or use a free general-purpose tool, why do they need you?",
+        "zh": "使用者自己動手或用免費的通用工具也能完成任務，為什麼還需要你們？"
+      },
+      "followUp": {
+        "en": "At what step would the difference be most obvious?",
+        "zh": "哪一步最能直接看出兩種做法的差別？"
+      },
+      "sourceIds": [
+        "P",
+        "SQ"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "PREP! | What does a simulated interview add beyond recording yourself or using ChatGPT?",
+        "zh": "PREP!｜和自己錄影、使用 ChatGPT 相比，模擬面試多提供了什麼？"
+      }
+    },
+    {
+      "id": "S29",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "If forms, group chats, and manual coordination already get the job done, why would customers switch?",
+        "zh": "如果客戶靠現有的表單、群組和人工協調就能完成工作，你們怎麼說服他換方法？"
+      },
+      "followUp": {
+        "en": "How much extra work would adoption itself create?",
+        "zh": "導入產品本身需要增加多少工作？"
+      },
+      "sourceIds": [
+        "E",
+        "SQ"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "EVORA | If organizers already use forms to build teams, how will you show that you save staff time?",
+        "zh": "EVORA｜主辦方已經用表單組隊，你們如何證明節省了承辦工時？"
+      }
+    },
+    {
+      "id": "S30",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "If a major competitor launched the same feature next month, what advantage would you still have?",
+        "zh": "如果大型競爭者下個月就推出相同功能，你們還有什麼優勢？"
+      },
+      "followUp": {
+        "en": "Which advantage exists today, and which would take time to build?",
+        "zh": "哪一項優勢今天已經存在，哪一項還需要時間累積？"
+      },
+      "sourceIds": [
+        "SQ",
+        "TS"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S31",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "How will you reach your first-year user target? Start with one acquisition channel and walk me through the numbers.",
+        "zh": "你們打算怎麼達成第一年的用戶目標？請從第一個招募管道開始算。"
+      },
+      "followUp": {
+        "en": "How many people can each channel reach, and how many will complete their first use?",
+        "zh": "每個管道能觸及多少人？有多少會完成第一次使用？"
+      },
+      "sourceIds": [
+        "P",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "PREP! | How will you get 1,800 people to complete a first practice session? Break down new users by stage.",
+        "zh": "PREP!｜怎麼讓 1,800 人完成第一次練習？請拆解三階段的新增人數。"
+      }
+    },
+    {
+      "id": "S32",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "When both sides of a marketplace are small, which side would you recruit first?",
+        "zh": "當平台兩邊都還沒有足夠使用者時，你們會先找哪一邊？"
+      },
+      "followUp": {
+        "en": "What value can you offer before the other side joins?",
+        "zh": "另一邊還沒加入前，你們能先提供什麼價值？"
+      },
+      "sourceIds": [
+        "A",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "Matchacare | With few families or caregivers on board, which group would you recruit first?",
+        "zh": "Matchacare｜照護家庭和照護人員都還不多時，你們先招募誰？"
+      }
+    },
+    {
+      "id": "S33",
+      "type": "fixed",
+      "pool": null,
+      "category": {
+        "en": "Revenue Model",
+        "zh": "收入模式"
+      },
+      "text": {
+        "en": "Who pays, what do they pay for, and how often? Walk us through how you make money from one customer.",
+        "zh": "誰會付錢、為了什麼付錢、多久付一次？請用一位客戶說明你們怎麼賺錢。"
+      },
+      "followUp": {
+        "en": "If the user and buyer are different, who can approve the purchase?",
+        "zh": "如果使用者和買方不同，誰有權核准這筆支出？"
+      },
+      "sourceIds": [
+        "P",
+        "C",
+        "SQ"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S34",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "Which of the partners in your deck have actually committed?",
+        "zh": "簡報列出的合作夥伴中，有哪些已經確定合作？"
+      },
+      "followUp": {
+        "en": "How many are in talks, have agreed to a pilot, have signed, or have paid?",
+        "zh": "請分開說明接觸中、同意試辦、已簽約與已付款的數量。"
+      },
+      "sourceIds": [
+        "P",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "PREP! | Which schools are prospects, and which have committed to a pilot?",
+        "zh": "PREP!｜列出的學校中，哪些是目標名單，哪些已同意試辦？"
+      }
+    },
+    {
+      "id": "S35",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "After a successful pilot on one campus or in one community, how would you repeat it elsewhere?",
+        "zh": "第一個校園或社群的試辦成功後，你們怎麼複製到下一個據點？"
+      },
+      "followUp": {
+        "en": "Without your existing connections, where would you start?",
+        "zh": "如果沒有原本的人脈，你們會從哪個入口開始？"
+      },
+      "sourceIds": [
+        "P",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S36",
+      "type": "field",
+      "pool": "market-competition-and-acquisition",
+      "category": {
+        "en": "Market, Competition and Acquisition",
+        "zh": "市場、競爭與獲客"
+      },
+      "text": {
+        "en": "Which international market would you enter first, and why?",
+        "zh": "從本地市場擴展到海外時，你們會先選哪個市場？"
+      },
+      "followUp": {
+        "en": "Which assumption that held at home would you need to retest there?",
+        "zh": "哪一個本地已驗證的假設，到了當地必須重新測試？"
+      },
+      "sourceIds": [
+        "P",
+        "A",
+        "H"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S37",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "If most individuals use the product for free, who ultimately covers the cost?",
+        "zh": "如果多數個人用戶都免費使用，長期由哪一方負擔成本？"
+      },
+      "followUp": {
+        "en": "How will you control the cost per use before paid revenue catches up?",
+        "zh": "付費收入還沒跟上時，你們如何控制每次使用的成本？"
+      },
+      "sourceIds": [
+        "P"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S38",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "Would you test individual or institutional sales first at this stage?",
+        "zh": "向個人收費和向機構收費，你們現階段先測哪一種？"
+      },
+      "followUp": {
+        "en": "How long would it take to collect the first payment under each model?",
+        "zh": "兩種模式各需要多久才能收到第一筆款項？"
+      },
+      "sourceIds": [
+        "P",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S39",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "How do you know your annual subscription price can be profitable?",
+        "zh": "你們怎麼知道目前的年費定價能賺錢？"
+      },
+      "followUp": {
+        "en": "How much is left after covering a full year of service for one customer?",
+        "zh": "扣除一位客戶一整年的服務成本後，還剩多少？"
+      },
+      "sourceIds": [
+        "P"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "PREP! | How many AI practice sessions can you afford to offer for NT$500 a year?",
+        "zh": "PREP!｜年費新台幣 500 元能負擔多少次 AI 練習？"
+      }
+    },
+    {
+      "id": "S40",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "Start with your paying customer count and walk me through your annual revenue forecast.",
+        "zh": "請從付費客戶數開始，一步步算出你們預估的年營收。"
+      },
+      "followUp": {
+        "en": "How many customers are on each plan, and how much of the gap comes from other revenue?",
+        "zh": "不同方案各有多少客戶？訂閱以外的收入補了多少差額？"
+      },
+      "sourceIds": [
+        "C"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "Code Green | How do 300 clinics translate into US$1.2 million in annual revenue? Separate subscriptions from API fees.",
+        "zh": "Code Green｜300 家診所如何支撐 120 萬美元年營收？請分開列出訂閱與 API 收入。"
+      }
+    },
+    {
+      "id": "S41",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "What revenue do you expect beyond subscriptions?",
+        "zh": "除了訂閱費，你們預計還有哪些收入？"
+      },
+      "followUp": {
+        "en": "How would you present projected licensing or usage fees if partners haven’t signed yet?",
+        "zh": "如果合作方的授權或用量收入還沒簽約，你們會怎麼呈現預測？"
+      },
+      "sourceIds": [
+        "C"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S42",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "How did you calculate your projected gross margin?",
+        "zh": "你們預估的毛利率是怎麼算出來的？"
+      },
+      "followUp": {
+        "en": "Which computing, third-party service, and support costs did you include as direct costs?",
+        "zh": "運算、第三方服務和人工支援中，哪些計入直接成本？"
+      },
+      "sourceIds": [
+        "C",
+        "P"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "Code Green | What cost assumptions put gross margin at 75% versus 83%?",
+        "zh": "Code Green｜預估毛利率 75% 到 83%，上下限各採用哪些成本假設？"
+      }
+    },
+    {
+      "id": "S43",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "When do you expect to break even, and how many paying customers would you need that month?",
+        "zh": "你們預計何時損益兩平？那時每月需要多少付費客戶？"
+      },
+      "followUp": {
+        "en": "What happens to that date if customers convert half as quickly?",
+        "zh": "如果轉換速度慢一半，損益兩平時間會怎麼變？"
+      },
+      "sourceIds": [
+        "C",
+        "U"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "Code Green | Which assumption matters most to the projection of breaking even in month 18?",
+        "zh": "Code Green｜第 18 個月損益兩平的預估，最依賴哪一個假設？"
+      }
+    },
+    {
+      "id": "S44",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "What did it cost to acquire your first paying customer? If you haven’t closed one yet, how would you estimate it?",
+        "zh": "取得第一位付費客戶實際花了多少成本？還沒成交的話，你們如何估算？"
+      },
+      "followUp": {
+        "en": "How much would that change if you included founder time spent selling?",
+        "zh": "把創辦人的洽談時間算進去，答案會改變多少？"
+      },
+      "sourceIds": [
+        "E",
+        "A"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S45",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "How will you encourage customers to pay once their free trial ends?",
+        "zh": "免費試用到期後，你們怎麼讓客戶願意付費？"
+      },
+      "followUp": {
+        "en": "Which trial behavior might best predict a sale, and how would you test that?",
+        "zh": "試用期間哪個行為最能預測成交？你們打算怎麼驗證？"
+      },
+      "sourceIds": [
+        "C",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S46",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "If you expect revenue, why do you need to raise money now?",
+        "zh": "既然你們預期會有營收，為什麼現在還需要募資？"
+      },
+      "followUp": {
+        "en": "How large is the biggest cash shortfall before payments arrive, and in which month does it occur?",
+        "zh": "收入進帳之前最大的現金缺口是多少？發生在哪個月？"
+      },
+      "sourceIds": [
+        "P"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "PREP! | If you expect revenue, why raise NT$550,000?",
+        "zh": "PREP!｜如果預計會有收入，為什麼仍需籌措新台幣 55 萬元？"
+      }
+    },
+    {
+      "id": "S47",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "How much runway do you have at your current monthly net burn?",
+        "zh": "以目前手上的現金和每月淨支出，你們還能營運多久？"
+      },
+      "followUp": {
+        "en": "If the next funding arrives three months late, which expense would you postpone first?",
+        "zh": "如果下一筆資金晚三個月到位，你們會先延後哪筆支出？"
+      },
+      "sourceIds": [
+        "P",
+        "U"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S48",
+      "type": "field",
+      "pool": "business-model-finance-and-funding",
+      "category": {
+        "en": "Business Model, Finance and Funding",
+        "zh": "商業模式、財務與募資"
+      },
+      "text": {
+        "en": "How much funding or what resources are you seeking, and what milestone would they unlock?",
+        "zh": "這一輪想取得多少資金或哪些資源？它們能讓你們達成什麼里程碑？"
+      },
+      "followUp": {
+        "en": "If you secured only half, what could you still commit to delivering?",
+        "zh": "如果只拿到一半資源，哪個成果仍能承諾交付？"
+      },
+      "sourceIds": [
+        "A",
+        "TS"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S49",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "How would you show that the product reduces workload or improves service quality?",
+        "zh": "你們如何證明產品改善了工作負擔或服務品質？"
+      },
+      "followUp": {
+        "en": "What outcome would you track beyond usage counts?",
+        "zh": "除了使用次數，你們會追蹤哪個實際結果？"
+      },
+      "sourceIds": [
+        "C",
+        "H"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S50",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "Which Sustainable Development Goal does your venture address most directly?",
+        "zh": "你們的社會影響最直接對應哪一項永續發展目標（SDG）？"
+      },
+      "followUp": {
+        "en": "Where is the gap in evidence between what the product does and how beneficiaries’ lives change?",
+        "zh": "從產品功能到受益者的改變，中間哪一段還缺證據？"
+      },
+      "sourceIds": [
+        "C",
+        "H"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      },
+      "case": {
+        "en": "Code Green | To show progress toward SDG 8 through a lower veterinary workload, what would you measure before and after a pilot?",
+        "zh": "Code Green｜若主張改善獸醫工作負擔並支持 SDG 8，試辦要記錄哪些前後差異？"
+      }
+    },
+    {
+      "id": "S51",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "As revenue grows, will your social impact grow too?",
+        "zh": "收入成長時，社會效益也會跟著增加嗎？"
+      },
+      "followUp": {
+        "en": "Describe a scenario where revenue rises but you don’t reach more beneficiaries.",
+        "zh": "請舉一種營收增加、受益者卻沒有變多的情況。"
+      },
+      "sourceIds": [
+        "H",
+        "A"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S52",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "If the product gives poor advice or makes a bad match, who notices and who responds?",
+        "zh": "如果產品給錯建議或配對結果不合適，誰會發現，誰負責處理？"
+      },
+      "followUp": {
+        "en": "How can a user request human review or opt out of that result?",
+        "zh": "使用者如何要求人工覆核或停止使用該結果？"
+      },
+      "sourceIds": [
+        "C",
+        "A"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S53",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "What user data is essential to delivering the service?",
+        "zh": "哪些使用者資料是服務非收不可的？"
+      },
+      "followUp": {
+        "en": "If someone declines to share a particular detail, what can you still offer?",
+        "zh": "如果拿不到某項資料，還可以提供哪些基本服務？"
+      },
+      "sourceIds": [
+        "A",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S54",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "Which qualifications, regulatory requirements, or partner conditions do you need to check before entering this market?",
+        "zh": "進入這個產業之前，有哪些資格、法規或合作條件需要先確認？"
+      },
+      "followUp": {
+        "en": "If approval takes longer than expected, what could you test in the meantime?",
+        "zh": "如果審核時間比預期久，你們可以先驗證哪一部分？"
+      },
+      "sourceIds": [
+        "A",
+        "U"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S55",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "If usage grew tenfold next month, which part of the operation would struggle first?",
+        "zh": "如果下個月的使用量增加十倍，哪個環節會最先撐不住？"
+      },
+      "followUp": {
+        "en": "How would you estimate its current capacity?",
+        "zh": "你們怎麼估算那個環節目前能承受的上限？"
+      },
+      "sourceIds": [
+        "E",
+        "C"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S56",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "Which parts of the service does your team still handle manually?",
+        "zh": "現在有哪些服務是靠團隊手動完成的？"
+      },
+      "followUp": {
+        "en": "Which steps are worth automating, and which still require human judgment?",
+        "zh": "哪些步驟值得自動化，哪些仍需要人來判斷？"
+      },
+      "sourceIds": [
+        "E",
+        "A"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S57",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "Which assumption are you most worried might be wrong?",
+        "zh": "你們目前最擔心哪個假設會被證明是錯的？"
+      },
+      "followUp": {
+        "en": "What inexpensive test could you run this week?",
+        "zh": "這週能用什麼低成本方法測試它？"
+      },
+      "sourceIds": [
+        "YC",
+        "U"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S58",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "What result would convince you to change your target customer or product direction?",
+        "zh": "什麼結果會讓你們決定調整目標客群或產品方向？"
+      },
+      "followUp": {
+        "en": "How would you distinguish poor execution from weak demand?",
+        "zh": "如何區分執行沒做好和需求本身不足？"
+      },
+      "sourceIds": [
+        "P",
+        "E"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S59",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "What progress since your last pitch can you show us today?",
+        "zh": "從上次提案到今天，你們完成了哪些可以現場展示的進展？"
+      },
+      "followUp": {
+        "en": "Which part reflects actual customer use or a customer commitment?",
+        "zh": "哪一項進展來自真實客戶的使用或承諾？"
+      },
+      "sourceIds": [
+        "YC",
+        "TS"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "S60",
+      "type": "field",
+      "pool": "risk-impact-and-execution",
+      "category": {
+        "en": "Risk, Impact and Execution",
+        "zh": "風險、影響力與執行"
+      },
+      "text": {
+        "en": "If the judges could help you with just one thing today, what specifically would you ask for?",
+        "zh": "如果今天只能請評審幫一個忙，你們會提出什麼具體請求？"
+      },
+      "followUp": {
+        "en": "With that help, what result would you deliver in the next 30 days?",
+        "zh": "拿到這項協助後，接下來三十天會交出什麼結果？"
+      },
+      "sourceIds": [
+        "A",
+        "H"
+      ],
+      "origin": {
+        "en": "Adapted from project materials or public guidance",
+        "zh": "依專案素材或公開指南改寫"
+      }
+    },
+    {
+      "id": "X01",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Personal Metaphors",
+        "zh": "自我比喻"
+      },
+      "text": {
+        "en": "If you had to describe yourself as an animal, which one would you choose and why?",
+        "zh": "如果用一種動物形容自己，你會選什麼？為什麼？"
+      },
+      "followUp": {
+        "en": "Can you think of a small moment recently when you felt like that animal?",
+        "zh": "最近哪件小事讓你覺得自己很像牠？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X02",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "What do you most enjoy doing in your free time?",
+        "zh": "你休閒時最喜歡做什麼？"
+      },
+      "followUp": {
+        "en": "How did you first get into it?",
+        "zh": "你是怎麼開始喜歡上這件事的？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X03",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "If you unexpectedly had tomorrow off, how would you spend it?",
+        "zh": "如果明天突然多了一天假，你會怎麼過？"
+      },
+      "followUp": {
+        "en": "Would your plans change if it rained all day?",
+        "zh": "如果那天一直下雨，你會改變計畫嗎？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X04",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If you could have a conversation with one everyday object, which would you choose?",
+        "zh": "如果能和一件日常用品聊天，你會選哪一件？"
+      },
+      "followUp": {
+        "en": "What would you most want to ask it?",
+        "zh": "你最想問它什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X05",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Personal Metaphors",
+        "zh": "自我比喻"
+      },
+      "text": {
+        "en": "What kind of weather best describes how you’ve been feeling lately?",
+        "zh": "如果用一種天氣形容最近的自己，會是什麼天氣？"
+      },
+      "followUp": {
+        "en": "When do you notice that feeling most?",
+        "zh": "什麼時候這種感覺最明顯？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X06",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "What’s something small that made you laugh recently?",
+        "zh": "最近有哪件小事讓你忍不住笑出來？"
+      },
+      "followUp": {
+        "en": "What was the funniest detail?",
+        "zh": "當時最有趣的細節是什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X07",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "If you had to eat the same breakfast every day for a week, what would you choose?",
+        "zh": "如果一週只能吃同一種早餐，你會選什麼？"
+      },
+      "followUp": {
+        "en": "How would you keep it interesting?",
+        "zh": "你會怎麼吃才不容易膩？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X08",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If you could instantly learn a skill just for fun, what would it be?",
+        "zh": "如果可以瞬間學會一項純粹為了好玩的技能，你想學什麼？"
+      },
+      "followUp": {
+        "en": "What’s the first thing you’d do with that skill?",
+        "zh": "學會後你第一件想做的事是什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X09",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "What’s the last thing you looked up just out of curiosity?",
+        "zh": "你最近一次因為好奇而查了什麼事情？"
+      },
+      "followUp": {
+        "en": "Was the answer what you expected?",
+        "zh": "查到的答案跟你想的一樣嗎？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X10",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Personal Metaphors",
+        "zh": "自我比喻"
+      },
+      "text": {
+        "en": "If the past week of your life were a movie, what would you call it?",
+        "zh": "如果把你最近一週拍成一部電影，你會取什麼片名？"
+      },
+      "followUp": {
+        "en": "Which moment would you use as the opening scene?",
+        "zh": "你會選哪一幕當開場？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X11",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "When you travel, do you prefer to plan ahead or decide what to do once you arrive?",
+        "zh": "旅行時，你喜歡先排好行程，還是到了再決定？"
+      },
+      "followUp": {
+        "en": "Has a trip ever changed the way you plan your travels?",
+        "zh": "有沒有哪次經驗讓你改變原本的習慣？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X12",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If a door could take you anywhere in the world, where would you go?",
+        "zh": "如果有一扇門可以通往世界上的任何地方，你想去哪裡？"
+      },
+      "followUp": {
+        "en": "What would you most want to do when you got there?",
+        "zh": "到了之後你最想做什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X13",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "What’s a habit that feels completely normal to you but strikes your friends as unusual?",
+        "zh": "你有哪些自己覺得很平常，朋友卻覺得很特別的小習慣？"
+      },
+      "followUp": {
+        "en": "Do you remember how it started?",
+        "zh": "你還記得這個習慣怎麼開始的嗎？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X14",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "Do you prefer early mornings or late nights?",
+        "zh": "你比較喜歡清晨還是深夜？"
+      },
+      "followUp": {
+        "en": "What’s your favorite thing to do at that time of day?",
+        "zh": "那個時段你最享受的事情是什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X15",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If you could invent a holiday, what would you celebrate?",
+        "zh": "如果可以發明一個節日，你想慶祝什麼？"
+      },
+      "followUp": {
+        "en": "What’s one tradition that holiday would have to include?",
+        "zh": "這個節日一定要有什麼活動？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X16",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Personal Metaphors",
+        "zh": "自我比喻"
+      },
+      "text": {
+        "en": "If you had to describe your personality as a dish, what would you pick?",
+        "zh": "如果用一道料理形容你的個性，你會選哪一道？"
+      },
+      "followUp": {
+        "en": "Which ingredient best represents you?",
+        "zh": "哪一種食材最能代表你？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X17",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "Is there a song you’ve had on repeat lately?",
+        "zh": "最近有沒有一首歌讓你一聽再聽？"
+      },
+      "followUp": {
+        "en": "When do you usually listen to it?",
+        "zh": "你通常在什麼情況下聽它？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X18",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "If you could add an extra hour to any part of your day, when would you add it?",
+        "zh": "如果你能把一天中的某個時刻延長一小時，你會選什麼時候？"
+      },
+      "followUp": {
+        "en": "How would you use that extra hour?",
+        "zh": "你會怎麼用多出來的時間？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X19",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If you could understand one kind of animal, which would you choose?",
+        "zh": "如果能聽懂一種動物的語言，你想聽懂哪一種？"
+      },
+      "followUp": {
+        "en": "What do you think they talk about most often?",
+        "zh": "你猜牠們平常最常聊什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X20",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "A friend is visiting a place you know well for the first time. Where would you take them first?",
+        "zh": "如果朋友第一次來你熟悉的地方玩，你會先帶他去哪裡？"
+      },
+      "followUp": {
+        "en": "What makes that place special to you?",
+        "zh": "這個地方對你有什麼特別的意義？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    }
   ]
 }

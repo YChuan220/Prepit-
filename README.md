@@ -29,8 +29,8 @@ npm run dev      # Tailwind 監看 + 伺服器，開 http://localhost:5173
 | `/profile` | `public/profile.html` | 個人（格狀）：稱呼、產業、完成的計畫、累積練習、練習次數、連續天數；右上齒輪到設定 |
 | `/settings` | `public/settings.html` | 設定：介面語言、鏡頭與麥克風（權限狀態、即時預覽與音量測試）、深色模式（即將推出）、刪除所有資料 |
 | `/study` | `public/study.html` | 研究團隊用：訪談場次的開始／結束、每人一列的彙整、匯出 CSV 與 JSON（資料只在這台電腦） |
-| `/room` | `public/room.html` | 滿版 3D 面試室（一對一、三位面試官，或團體面試：三位面試官＋三位會搶話／中規中矩／慢但驚豔的其他面試者）：語音提問＋字幕、嘴巴按鈕與回答倒數環、整場倒數；鏡頭追蹤眼神與手勢（MediaPipe，只在本機運算），面試官表情依此反應。參數見 `docs/DECISIONS.md` |
-| `/review` | `public/review.html` | 結果：總分（內容 40%〔示意〕＋手勢 30%＋眼神 30%）、階段目標、錄影與逐題跳轉、逐題回顧（手勢、眼神、示意重點）、下一步；`?id=` 重開過去的結果 |
+| `/room` | `public/room.html` | 滿版 3D 面試室（一對一、三位面試官，或團體面試：三位面試官＋三位會搶話／中規中矩／慢但驚豔的其他面試者）：文字提問（題目卡＋字幕，沒有語音）、嘴巴按鈕與回答倒數環、整場倒數；鏡頭追蹤眼神與手勢（MediaPipe，只在本機運算），面試官表情依此反應。參數見 `docs/DECISIONS.md` |
+| `/review` | `public/review.html` | 結果：總分（內容 40%〔示意〕＋手勢 30%＋眼神 30%）、階段目標、錄影與逐題跳轉、逐題回顧（手勢、眼神、示意重點）、下一步；`?id=` 重開過去的結果。onboarding 的第一次練習改成恭喜頁＋簡版成果（總分、三個子分數、先改這一件）＋「Prep it!」→ `/practice?intro=1` 介紹三頁後到計畫表單 |
 | `/aha` | `public/aha.html` | 前後對比報告：第一次 vs. 最近一次面試（進步最多的項目、兩段錄影並排、分數表）；兩次面試後解鎖 |
 | `/today`、`/progress`、`/setup` | — | 已停用，轉址到 `/practice`、`/plan`、`/practice` |
 | `/prep-note` | `public/prep-note.html` | 上場前小卡：複製、儲存、再練一次、完成 |

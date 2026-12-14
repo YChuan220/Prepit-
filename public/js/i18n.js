@@ -504,8 +504,6 @@ const dict = {
   // Interview room (v1, 2026-12-14)
   iv_title: { en: 'Interview room', zh: '面試練習室' },
   iv_leave: { en: 'Leave the interview', zh: '離開面試' },
-  iv_voiceOn: { en: 'Interviewer voice: on', zh: '面試官語音：開' },
-  iv_voiceOff: { en: 'Interviewer voice: off (captions only)', zh: '面試官語音：關（只顯示字幕）' },
   iv_timeLeft: { en: 'Time left in this interview', zh: '整場面試剩餘時間' },
   iv_eyeYou: { en: 'Eyes on the interviewer', zh: '看著面試官' },
   iv_eyeLeft: { en: 'Eyes on the left interviewer', zh: '看著左邊的面試官' },
@@ -591,9 +589,9 @@ const dict = {
   rt_welcomeTitle: { en: 'This is your interview room', zh: '這是你的面試間' },
   rt_welcomeBody: { en: "Let's take 20 seconds to show you around before your first 1-minute interview.", zh: '第一次 1 分鐘面試前，先花 20 秒帶你看看。' },
   rt_qTitle: { en: 'The question', zh: '題目' },
-  rt_qBody: { en: 'The interviewer reads each question out loud. It also stays here, in case you miss it.', zh: '面試官會把題目唸出來，也會留在這裡，沒聽清楚可以看。' },
+  rt_qBody: { en: 'Each question appears here when the interviewer asks it, and stays until you answer.', zh: '面試官提問時，題目會出現在這裡，回答完之前都會留著。' },
   rt_answerTitle: { en: 'Tap to answer', zh: '按下去開始回答' },
-  rt_answerBody: { en: "When the question is done, tap the mouth to start. Tap again when you're finished, or let the 60-second ring run out.", zh: '題目唸完後按嘴巴開始回答。說完再按一次，或等 60 秒的圈圈跑完。' },
+  rt_answerBody: { en: "Once the question is on screen, tap the mouth to start. Tap again when you're finished, or let the 60-second ring run out.", zh: '題目出現後按嘴巴開始回答。說完再按一次，或等 60 秒的圈圈跑完。' },
   rt_timeTitle: { en: 'Time left', zh: '剩下的時間' },
   rt_timeBody: { en: 'The whole interview has a clock, like the real one. It turns red near the end.', zh: '整場面試有時間限制，跟真的一樣，快結束時會變紅。' },
   rt_signalsTitle: { en: 'Eyes and hands', zh: '眼神與手勢' },
@@ -689,8 +687,6 @@ const dict = {
   pr_tour3Body: { en: 'Days left until your interview, and how many days in a row you have practised.', zh: '離面試還有幾天，以及你連續練習了幾天。' },
   pr_tour4Title: { en: 'Free practice', zh: '自由練習' },
   pr_tour4Body: { en: 'Want an extra round? Pick any format and length down here.', zh: '想多練一場？在這裡選任何形式和長度。' },
-  pr_tour5Title: { en: 'Plan and Profile', zh: '計畫與個人' },
-  pr_tour5Body: { en: 'Your plan, recordings and results live in Plan. Language and data settings are in Profile.', zh: '計畫、錄影和結果在「計畫」；語言和資料設定在「個人」。' },
 
   // Formats and personalities (short labels)
   fmt_oneOnOne: { en: 'One-on-one', zh: '一對一' },
@@ -870,6 +866,26 @@ const dict = {
   pl_trendLead: { en: 'Overall score per interview. Hover a point for gestures and eye contact.', zh: '每次面試的總分。滑過圓點可看手勢與眼神。' },
   pr_goal: { en: 'Goal', zh: '目標' },
   pr_goalMet: { en: 'Reached', zh: '已達成' },
+  // First practice after onboarding
+  rs_firstEyebrow: { en: 'First practice done', zh: '第一次練習完成' },
+  rs_congratsTitle: { en: 'You finished your first interview practice!', zh: '恭喜你完成第一次面試練習！' },
+  rs_congratsBody: { en: "You just answered for {s} seconds in a one-on-one mock interview. The first one is the hardest, and it's done.", zh: '你剛在一對一模擬面試中回答了 {s} 秒。第一次總是最難的，你已經做到了。' },
+  rs_congratsCta: { en: 'See how it went', zh: '查看這次的成果' },
+  rs_firstTitle: { en: 'Your first result', zh: '你的第一次成果' },
+  rs_firstLead: { en: 'This is your starting point. Every practice from now on is compared with it.', zh: '這是你的起點，之後每次練習都會和它比較。' },
+  rs_totalNoteFirst: { en: 'Gestures 50% · eye contact 50%. Content is scored from your next practice on.', zh: '手勢 50%・眼神 50%。內容分數從下一次練習開始計算。' },
+  rs_firstFix: { en: 'Fix this one first: {skill}', zh: '先改這一件：{skill}' },
+  rs_prepItLead: { en: 'Next: a quick look around, then your practice plan.', zh: '接下來先帶你認識 Prep!，再一起排練習計畫。' },
+  rs_prepIt: { en: "Let's Prep It!", zh: "Let's Prep It!" },
+  pr_introPracticeTitle: { en: 'Practice', zh: '練習' },
+  pr_introPracticeBody: { en: "Your home: today's tasks, your path to interview day, and free practice whenever you like.", zh: '你的首頁：今日任務、到面試日的練習路線，想練就練的自由練習。' },
+  pr_introPlanTitle: { en: 'Plan', zh: '計畫' },
+  pr_introPlanBody: { en: 'Your interview date and rhythm, every recording and score, and your before-and-after report.', zh: '面試日期與練習節奏、每次的錄影與分數，還有練習前後對比報告。' },
+  pr_introProfileTitle: { en: 'Profile', zh: '個人' },
+  pr_introProfileBody: { en: 'Your practice stats, plus settings for language, camera and microphone, and your data.', zh: '你的練習數字，以及語言、鏡頭麥克風、資料等設定。' },
+  pr_introPlanNowTitle: { en: "Now, let's plan your practice", zh: '最後，來排你的練習計畫' },
+  pr_introPlanNowBody: { en: 'Tell us when the interview is and how often you can practise. It takes about a minute.', zh: '告訴我們面試日期和你能練習的頻率，大約一分鐘。' },
+  pr_introPlanNowGo: { en: 'Make my plan', zh: '建立計畫' },
 };
 
 const LANG_KEY = 'prep:lang';

@@ -103,7 +103,7 @@ function renderForm() {
           `<div class="flex flex-wrap items-center gap-3">
             <label class="btn btn-secondary btn-sm cursor-pointer">${icon('file-up', 'h-4 w-4')}<span>${esc(t('pl_cvPick'))}</span>
               <input type="file" id="f-cv" accept="application/pdf" class="sr-only" /></label>
-            ${draft.cvName ? `<span class="inline-flex items-center gap-2 rounded-full border-2 border-outline bg-selection px-3 py-1 text-meta font-semibold">${icon('file-text', 'h-4 w-4')}${esc(draft.cvName)}</span>
+            ${draft.cvName ? `<span class="tag inline-flex items-center gap-2 bg-selection px-3 py-1 text-meta font-semibold">${icon('file-text', 'h-4 w-4')}${esc(draft.cvName)}</span>
               <button type="button" id="btn-cv-remove" class="link-back text-meta">${esc(t('pl_cvRemove'))}</button>` : ''}
           </div>`,
           { optional: true, help: t('pl_cvHelp') },
@@ -168,7 +168,7 @@ async function submit() {
 /* ---------- overview ---------- */
 function stat(iconName, label, value, tint = 'bg-selection') {
   return `
-    <div class="flex items-start gap-3 rounded-corner border-detail border-outline bg-panel p-3.5">
+    <div class="flex items-start gap-3 rounded-corner bg-ink/[0.04] p-3.5">
       <span class="tile-icon h-9 w-9 ${tint}">${icon(iconName, 'h-4 w-4')}</span>
       <div class="min-w-0"><p class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/65">${esc(label)}</p><p class="mt-0.5 font-semibold">${esc(value)}</p></div>
     </div>`;
@@ -186,7 +186,7 @@ function renderOverview() {
   const first = interviews.at(-1);
   const kept = [...interviews.slice(0, 3), ...(first && !interviews.slice(0, 3).includes(first) ? [first] : [])];
   const tag = (h) =>
-    h === first ? ['bg-amber', t('pl_firstTag')] : h.planned ? ['bg-selection', t('pl_planned')] : ['bg-ground', t('pl_freeTag')];
+    h === first ? ['bg-amber', t('pl_firstTag')] : h.planned ? ['bg-selection', t('pl_planned')] : ['bg-ink/[0.07]', t('pl_freeTag')];
   const prepDone = new Set(plan.prepDone || []);
   const aha = compareFirstLatest(history);
   const eve = d != null && d >= 0 && d <= 1;
@@ -229,7 +229,7 @@ function renderOverview() {
                     return `<li><a href="review.html?id=${esc(h.id)}" class="flex items-center gap-3 rounded-corner border-detail border-outline bg-panel p-3 hover:bg-selection">
                       <span class="tile-icon h-10 w-10 ${tint}">${icon(h.hasRecording ? 'video' : 'file-text', 'h-4 w-4')}</span>
                       <span class="min-w-0 flex-1">
-                        <span class="flex flex-wrap items-center gap-1.5"><span class="font-semibold">${esc(date)}</span><span class="rounded-full border-2 border-outline ${tint} px-1.5 text-[11px] font-bold">${esc(label)}</span>
+                        <span class="flex flex-wrap items-center gap-1.5"><span class="font-semibold">${esc(date)}</span><span class="tag ${tint} px-1.5 text-[11px] font-bold">${esc(label)}</span>
                           <span class="text-meta text-ink/65">${esc(t(`fmt_${m.format || 'oneOnOne'}`))}</span></span>
                         <span class="mt-0.5 block text-meta tabular-nums text-ink/75">${esc(t('rs_total'))} ${m.questions ? scoreSession(m).total : '–'} · ${esc(t('pl_gesture'))} ${m.gesturePct ?? '–'}% · ${esc(t('pl_eye'))} ${m.eyePct ?? '–'}%</span>
                       </span>
@@ -255,10 +255,10 @@ function renderOverview() {
                 </div>
                 <a href="aha.html" class="btn btn-primary btn-sm mt-4">${icon('arrow-right', 'h-4 w-4')}${esc(t('rs_ahaGo'))}</a>`
               : `<div class="mt-4 grid grid-cols-2 gap-2" aria-hidden="true">
-                  <div class="flex aspect-video items-center justify-center rounded-corner border-detail border-outline bg-field">${icon('video', 'h-5 w-5 text-ink/40')}</div>
-                  <div class="flex aspect-video items-center justify-center rounded-corner border-detail border-outline bg-ground">${icon('lock', 'h-5 w-5 text-ink/40')}</div>
+                  <div class="flex aspect-video items-center justify-center rounded-corner border-2 border-dashed border-rule bg-field">${icon('video', 'h-5 w-5 text-ink/40')}</div>
+                  <div class="flex aspect-video items-center justify-center rounded-corner border-2 border-dashed border-rule bg-ground">${icon('lock', 'h-5 w-5 text-ink/40')}</div>
                 </div>
-                <p class="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-outline bg-ground px-2.5 py-0.5 text-[12px] font-bold">${icon('lock', 'h-3.5 w-3.5')}${esc(t('pl_ahaLocked'))}</p>`
+                <p class="tag mt-3 inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[12px] font-bold">${icon('lock', 'h-3.5 w-3.5')}${esc(t('pl_ahaLocked'))}</p>`
           }
         </section>
 

@@ -1,0 +1,1100 @@
+{
+  "rules": {
+    "domain": "新創提案",
+    "total": 10,
+    "base_order": [
+      "S01",
+      "S02",
+      "問題、團隊與時機",
+      "S13",
+      "產品與需求驗證",
+      "市場、競爭與獲客",
+      "商業模式、財務與募資",
+      "風險、影響力與執行",
+      "S33"
+    ],
+    "insert_pool": "臨場",
+    "insert_positions": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "position_base": 1,
+    "draw_per_pool": 1,
+    "avoid_previous_round_random_ids": true,
+    "follow_up_counts": false
+  },
+  "notes": "固定題 S01、S02、S13、S33。五組各抽一題，另插入一題生活題，連續兩輪隨機題不重複。來源代碼表示改寫依據。案例數字為舊提案假設。追問及案例不計入十題。",
+  "items": [
+    {
+      "id": "S01",
+      "category": "新創簡介",
+      "question": "請用一分鐘說明你們在做什麼、服務誰，以及客戶用了之後有什麼改變。",
+      "follow_up": "如果只能用一句話介紹給第一次聽到的人，你會怎麼說？",
+      "source_ids": [
+        "U",
+        "YC"
+      ],
+      "type": "固定",
+      "pool": "固定",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S02",
+      "category": "顧客痛點",
+      "question": "你們最想解決的問題是什麼？請描述一位目標客戶最近一次遇到它的情境。",
+      "follow_up": "當時他怎麼處理？花了多少時間或金錢？",
+      "source_ids": [
+        "C",
+        "E",
+        "SQ"
+      ],
+      "type": "固定",
+      "pool": "固定",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S03",
+      "category": "問題、團隊與時機",
+      "question": "你們為什麼會開始做這個題目？",
+      "follow_up": "哪一次親身經驗後來得到其他使用者的印證？",
+      "source_ids": [
+        "A",
+        "TS"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S04",
+      "category": "問題、團隊與時機",
+      "question": "誰最常遇到這個問題，誰又承擔最大的損失？",
+      "follow_up": "如果兩者不同，你們先服務誰？",
+      "source_ids": [
+        "C",
+        "SQ"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S05",
+      "category": "問題、團隊與時機",
+      "question": "你們講的痛點故事有多普遍？",
+      "follow_up": "哪項數據能代表目標客群？它的樣本和來源是什麼？",
+      "source_ids": [
+        "C"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S06",
+      "category": "問題、團隊與時機",
+      "question": "客戶現在最不滿意既有做法的哪個環節？",
+      "follow_up": "上一次出問題後，他們有主動找替代方案嗎？",
+      "source_ids": [
+        "E",
+        "A"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S07",
+      "category": "問題、團隊與時機",
+      "question": "為什麼你們這組人適合解決這個問題？",
+      "follow_up": "團隊已經做出什麼，能支持這個說法？",
+      "source_ids": [
+        "A",
+        "TS"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S08",
+      "category": "問題、團隊與時機",
+      "question": "產品、客戶開發和營運各由誰負責？",
+      "follow_up": "現在最缺哪項能力？找到合適人選前由誰補上？",
+      "source_ids": [
+        "A",
+        "U"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S09",
+      "category": "問題、團隊與時機",
+      "question": "為什麼現在適合推出這個解法？",
+      "follow_up": "兩年前和今天相比，哪個關鍵條件改變了？",
+      "source_ids": [
+        "SQ",
+        "TS"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S10",
+      "category": "問題、團隊與時機",
+      "question": "你們希望改善使用者、付費者還是其他受益人的處境？",
+      "follow_up": "如果三者利益衝突，你們會如何取捨？",
+      "source_ids": [
+        "C",
+        "H"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S11",
+      "category": "問題、團隊與時機",
+      "question": "你們原本想服務哪些人，後來為什麼縮小範圍？",
+      "follow_up": "現階段你們刻意先不服務哪一群人？",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S12",
+      "category": "問題、團隊與時機",
+      "question": "如果三年後你們成功了，目標客群的日常會有什麼不同？",
+      "follow_up": "哪個看得到的改變會讓你相信這個願景正在實現？",
+      "source_ids": [
+        "C",
+        "H"
+      ],
+      "type": "新創隨機",
+      "pool": "問題、團隊與時機",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S13",
+      "category": "需求證據",
+      "question": "目前最有力的證據是什麼，能說明有人真的需要你們的產品？",
+      "follow_up": "哪些是已經觀察到的行為，哪些還只是意願或預測？",
+      "source_ids": [
+        "E",
+        "C",
+        "YC"
+      ],
+      "type": "固定",
+      "pool": "固定",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S14",
+      "category": "產品與需求驗證",
+      "question": "假設我是第一次使用的客戶，請帶我走一次完整流程。",
+      "follow_up": "哪一步可以現在示範？哪一步仍需人工協助？",
+      "source_ids": [
+        "U",
+        "YC"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S15",
+      "category": "產品與需求驗證",
+      "question": "如果只能保留一個功能來驗證需求，你們會留下什麼？",
+      "follow_up": "拿掉其他功能後，怎麼判斷使用者仍然得到價值？",
+      "source_ids": [
+        "E",
+        "P"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S16",
+      "category": "產品與需求驗證",
+      "question": "第一次測試時，使用者最常卡在哪一步？",
+      "follow_up": "下一次你們怎麼確認修改真的有效？",
+      "source_ids": [
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S17",
+      "category": "產品與需求驗證",
+      "question": "如果有人不願意先留下個人資料，你們還能怎麼測試產品？",
+      "follow_up": "沒有聯絡資料時，哪些結果仍可觀察，哪些無法追蹤？",
+      "source_ids": [
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S18",
+      "category": "產品與需求驗證",
+      "question": "你們訪談了誰？怎麼避免只聽到熟人的鼓勵？",
+      "follow_up": "哪一個回答最讓你們意外？",
+      "source_ids": [
+        "A",
+        "YC"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S19",
+      "category": "產品與需求驗證",
+      "question": "最近一次使用者回饋讓你們改了什麼？",
+      "follow_up": "有沒有哪個建議你們決定不採用？為什麼？",
+      "source_ids": [
+        "E",
+        "U"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S20",
+      "category": "產品與需求驗證",
+      "question": "你們怎麼定義一次成功的使用？",
+      "follow_up": "計算成功率時，哪些人算進分母？中途退出的人呢？",
+      "source_ids": [
+        "E",
+        "H"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "EVORA｜發出邀請、雙方同意、符合競賽人數門檻，哪一步才算成功組隊？"
+    },
+    {
+      "id": "S21",
+      "category": "產品與需求驗證",
+      "question": "使用者第一次體驗後，有什麼理由再回來？",
+      "follow_up": "你們會隔多久看一次回訪，才符合產品的使用頻率？",
+      "source_ids": [
+        "P",
+        "YC"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S22",
+      "category": "產品與需求驗證",
+      "question": "有些人說願意付費，你們打算怎麼驗證？",
+      "follow_up": "目前有多少人真的付款、下訂或接受報價？",
+      "source_ids": [
+        "C",
+        "P"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S23",
+      "category": "產品與需求驗證",
+      "question": "如果只能做一場小規模試辦，你們最想驗證哪個假設？",
+      "follow_up": "開始前會訂下什麼標準，決定繼續、修改或停止？",
+      "source_ids": [
+        "C",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S24",
+      "category": "產品與需求驗證",
+      "question": "你們怎麼確認產品真的比客戶原本的做法好？",
+      "follow_up": "缺乏過去的比較資料時，哪些結論還不能下？",
+      "source_ids": [
+        "C",
+        "U"
+      ],
+      "type": "新創隨機",
+      "pool": "產品與需求驗證",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S25",
+      "category": "市場、競爭與獲客",
+      "question": "請說明總市場、現階段能服務的市場，以及近期有機會拿下的市場各有多大。",
+      "follow_up": "從 TAM 到 SAM 再到 SOM，每一步排除了哪些客戶？",
+      "source_ids": [
+        "P",
+        "A",
+        "SQ"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S26",
+      "category": "市場、競爭與獲客",
+      "question": "你們用一個比例估算目標客群，為什麼選這個比例？",
+      "follow_up": "如果實際比例只有一半，市場估算會變成多少？",
+      "source_ids": [
+        "P"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "PREP!｜用 20% 推算需求的依據是什麼？這是問卷結果還是情境假設？"
+    },
+    {
+      "id": "S27",
+      "category": "市場、競爭與獲客",
+      "question": "如果不引用整個產業的產值，你們怎麼從客戶數和單價推算市場？",
+      "follow_up": "這裡算的是付費機構、人數還是交易次數？",
+      "source_ids": [
+        "C",
+        "A"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S28",
+      "category": "市場、競爭與獲客",
+      "question": "使用者自己動手或用免費的通用工具也能完成任務，為什麼還需要你們？",
+      "follow_up": "哪一步最能直接看出兩種做法的差別？",
+      "source_ids": [
+        "P",
+        "SQ"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "PREP!｜和自己錄影、使用 ChatGPT 相比，模擬面試多提供了什麼？"
+    },
+    {
+      "id": "S29",
+      "category": "市場、競爭與獲客",
+      "question": "如果客戶靠現有的表單、群組和人工協調就能完成工作，你們怎麼說服他換方法？",
+      "follow_up": "導入產品本身需要增加多少工作？",
+      "source_ids": [
+        "E",
+        "SQ"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "EVORA｜主辦方已經用表單組隊，你們如何證明節省了承辦工時？"
+    },
+    {
+      "id": "S30",
+      "category": "市場、競爭與獲客",
+      "question": "如果大型競爭者下個月就推出相同功能，你們還有什麼優勢？",
+      "follow_up": "哪一項優勢今天已經存在，哪一項還需要時間累積？",
+      "source_ids": [
+        "SQ",
+        "TS"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S31",
+      "category": "市場、競爭與獲客",
+      "question": "你們打算怎麼達成第一年的用戶目標？請從第一個招募管道開始算。",
+      "follow_up": "每個管道能觸及多少人？有多少會完成第一次使用？",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "PREP!｜怎麼讓 1,800 人完成第一次練習？請拆解三階段的新增人數。"
+    },
+    {
+      "id": "S32",
+      "category": "市場、競爭與獲客",
+      "question": "當平台兩邊都還沒有足夠使用者時，你們會先找哪一邊？",
+      "follow_up": "另一邊還沒加入前，你們能先提供什麼價值？",
+      "source_ids": [
+        "A",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "Matchacare｜照護家庭和照護人員都還不多時，你們先招募誰？"
+    },
+    {
+      "id": "S33",
+      "category": "收入模式",
+      "question": "誰會付錢、為了什麼付錢、多久付一次？請用一位客戶說明你們怎麼賺錢。",
+      "follow_up": "如果使用者和買方不同，誰有權核准這筆支出？",
+      "source_ids": [
+        "P",
+        "C",
+        "SQ"
+      ],
+      "type": "固定",
+      "pool": "固定",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S34",
+      "category": "市場、競爭與獲客",
+      "question": "簡報列出的合作夥伴中，有哪些已經確定合作？",
+      "follow_up": "請分開說明接觸中、同意試辦、已簽約與已付款的數量。",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "PREP!｜列出的學校中，哪些是目標名單，哪些已同意試辦？"
+    },
+    {
+      "id": "S35",
+      "category": "市場、競爭與獲客",
+      "question": "第一個校園或社群的試辦成功後，你們怎麼複製到下一個據點？",
+      "follow_up": "如果沒有原本的人脈，你們會從哪個入口開始？",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S36",
+      "category": "市場、競爭與獲客",
+      "question": "從本地市場擴展到海外時，你們會先選哪個市場？",
+      "follow_up": "哪一個本地已驗證的假設，到了當地必須重新測試？",
+      "source_ids": [
+        "P",
+        "A",
+        "H"
+      ],
+      "type": "新創隨機",
+      "pool": "市場、競爭與獲客",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S37",
+      "category": "商業模式、財務與募資",
+      "question": "如果多數個人用戶都免費使用，長期由哪一方負擔成本？",
+      "follow_up": "付費收入還沒跟上時，你們如何控制每次使用的成本？",
+      "source_ids": [
+        "P"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S38",
+      "category": "商業模式、財務與募資",
+      "question": "向個人收費和向機構收費，你們現階段先測哪一種？",
+      "follow_up": "兩種模式各需要多久才能收到第一筆款項？",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S39",
+      "category": "商業模式、財務與募資",
+      "question": "你們怎麼知道目前的年費定價能賺錢？",
+      "follow_up": "扣除一位客戶一整年的服務成本後，還剩多少？",
+      "source_ids": [
+        "P"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "PREP!｜年費新台幣 500 元能負擔多少次 AI 練習？"
+    },
+    {
+      "id": "S40",
+      "category": "商業模式、財務與募資",
+      "question": "請從付費客戶數開始，一步步算出你們預估的年營收。",
+      "follow_up": "不同方案各有多少客戶？訂閱以外的收入補了多少差額？",
+      "source_ids": [
+        "C"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "Code Green｜300 家診所如何支撐 120 萬美元年營收？請分開列出訂閱與 API 收入。"
+    },
+    {
+      "id": "S41",
+      "category": "商業模式、財務與募資",
+      "question": "除了訂閱費，你們預計還有哪些收入？",
+      "follow_up": "如果合作方的授權或用量收入還沒簽約，你們會怎麼呈現預測？",
+      "source_ids": [
+        "C"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S42",
+      "category": "商業模式、財務與募資",
+      "question": "你們預估的毛利率是怎麼算出來的？",
+      "follow_up": "運算、第三方服務和人工支援中，哪些計入直接成本？",
+      "source_ids": [
+        "C",
+        "P"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "Code Green｜預估毛利率 75% 到 83%，上下限各採用哪些成本假設？"
+    },
+    {
+      "id": "S43",
+      "category": "商業模式、財務與募資",
+      "question": "你們預計何時損益兩平？那時每月需要多少付費客戶？",
+      "follow_up": "如果轉換速度慢一半，損益兩平時間會怎麼變？",
+      "source_ids": [
+        "C",
+        "U"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "Code Green｜第 18 個月損益兩平的預估，最依賴哪一個假設？"
+    },
+    {
+      "id": "S44",
+      "category": "商業模式、財務與募資",
+      "question": "取得第一位付費客戶實際花了多少成本？還沒成交的話，你們如何估算？",
+      "follow_up": "把創辦人的洽談時間算進去，答案會改變多少？",
+      "source_ids": [
+        "E",
+        "A"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S45",
+      "category": "商業模式、財務與募資",
+      "question": "免費試用到期後，你們怎麼讓客戶願意付費？",
+      "follow_up": "試用期間哪個行為最能預測成交？你們打算怎麼驗證？",
+      "source_ids": [
+        "C",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S46",
+      "category": "商業模式、財務與募資",
+      "question": "既然你們預期會有營收，為什麼現在還需要募資？",
+      "follow_up": "收入進帳之前最大的現金缺口是多少？發生在哪個月？",
+      "source_ids": [
+        "P"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "PREP!｜如果預計會有收入，為什麼仍需籌措新台幣 55 萬元？"
+    },
+    {
+      "id": "S47",
+      "category": "商業模式、財務與募資",
+      "question": "以目前手上的現金和每月淨支出，你們還能營運多久？",
+      "follow_up": "如果下一筆資金晚三個月到位，你們會先延後哪筆支出？",
+      "source_ids": [
+        "P",
+        "U"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S48",
+      "category": "商業模式、財務與募資",
+      "question": "這一輪想取得多少資金或哪些資源？它們能讓你們達成什麼里程碑？",
+      "follow_up": "如果只拿到一半資源，哪個成果仍能承諾交付？",
+      "source_ids": [
+        "A",
+        "TS"
+      ],
+      "type": "新創隨機",
+      "pool": "商業模式、財務與募資",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S49",
+      "category": "風險、影響力與執行",
+      "question": "你們如何證明產品改善了工作負擔或服務品質？",
+      "follow_up": "除了使用次數，你們會追蹤哪個實際結果？",
+      "source_ids": [
+        "C",
+        "H"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S50",
+      "category": "風險、影響力與執行",
+      "question": "你們的社會影響最直接對應哪一項永續發展目標（SDG）？",
+      "follow_up": "從產品功能到受益者的改變，中間哪一段還缺證據？",
+      "source_ids": [
+        "C",
+        "H"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": "Code Green｜若主張改善獸醫工作負擔並支持 SDG 8，試辦要記錄哪些前後差異？"
+    },
+    {
+      "id": "S51",
+      "category": "風險、影響力與執行",
+      "question": "收入成長時，社會效益也會跟著增加嗎？",
+      "follow_up": "請舉一種營收增加、受益者卻沒有變多的情況。",
+      "source_ids": [
+        "H",
+        "A"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S52",
+      "category": "風險、影響力與執行",
+      "question": "如果產品給錯建議或配對結果不合適，誰會發現，誰負責處理？",
+      "follow_up": "使用者如何要求人工覆核或停止使用該結果？",
+      "source_ids": [
+        "C",
+        "A"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S53",
+      "category": "風險、影響力與執行",
+      "question": "哪些使用者資料是服務非收不可的？",
+      "follow_up": "如果拿不到某項資料，還可以提供哪些基本服務？",
+      "source_ids": [
+        "A",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S54",
+      "category": "風險、影響力與執行",
+      "question": "進入這個產業之前，有哪些資格、法規或合作條件需要先確認？",
+      "follow_up": "如果審核時間比預期久，你們可以先驗證哪一部分？",
+      "source_ids": [
+        "A",
+        "U"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S55",
+      "category": "風險、影響力與執行",
+      "question": "如果下個月的使用量增加十倍，哪個環節會最先撐不住？",
+      "follow_up": "你們怎麼估算那個環節目前能承受的上限？",
+      "source_ids": [
+        "E",
+        "C"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S56",
+      "category": "風險、影響力與執行",
+      "question": "現在有哪些服務是靠團隊手動完成的？",
+      "follow_up": "哪些步驟值得自動化，哪些仍需要人來判斷？",
+      "source_ids": [
+        "E",
+        "A"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S57",
+      "category": "風險、影響力與執行",
+      "question": "你們目前最擔心哪個假設會被證明是錯的？",
+      "follow_up": "這週能用什麼低成本方法測試它？",
+      "source_ids": [
+        "YC",
+        "U"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S58",
+      "category": "風險、影響力與執行",
+      "question": "什麼結果會讓你們決定調整目標客群或產品方向？",
+      "follow_up": "如何區分執行沒做好和需求本身不足？",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S59",
+      "category": "風險、影響力與執行",
+      "question": "從上次提案到今天，你們完成了哪些可以現場展示的進展？",
+      "follow_up": "哪一項進展來自真實客戶的使用或承諾？",
+      "source_ids": [
+        "YC",
+        "TS"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "S60",
+      "category": "風險、影響力與執行",
+      "question": "如果今天只能請評審幫一個忙，你們會提出什麼具體請求？",
+      "follow_up": "拿到這項協助後，接下來三十天會交出什麼結果？",
+      "source_ids": [
+        "A",
+        "H"
+      ],
+      "type": "新創隨機",
+      "pool": "風險、影響力與執行",
+      "origin": "依專案素材或公開指南改寫",
+      "case_prompt": null
+    },
+    {
+      "id": "X01",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "自我比喻",
+      "question": "如果用一種動物形容自己，你會選什麼？為什麼？",
+      "follow_up": "最近哪件小事讓你覺得自己很像牠？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X02",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "日常生活",
+      "question": "你休閒時最喜歡做什麼？",
+      "follow_up": "你是怎麼開始喜歡上這件事的？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X03",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "生活選擇",
+      "question": "如果明天突然多了一天假，你會怎麼過？",
+      "follow_up": "如果那天一直下雨，你會改變計畫嗎？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X04",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "想像力",
+      "question": "如果能和一件日常用品聊天，你會選哪一件？",
+      "follow_up": "你最想問它什麼？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X05",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "自我比喻",
+      "question": "如果用一種天氣形容最近的自己，會是什麼天氣？",
+      "follow_up": "什麼時候這種感覺最明顯？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X06",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "日常生活",
+      "question": "最近有哪件小事讓你忍不住笑出來？",
+      "follow_up": "當時最有趣的細節是什麼？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X07",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "生活選擇",
+      "question": "如果一週只能吃同一種早餐，你會選什麼？",
+      "follow_up": "你會怎麼吃才不容易膩？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X08",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "想像力",
+      "question": "如果可以瞬間學會一項純粹為了好玩的技能，你想學什麼？",
+      "follow_up": "學會後你第一件想做的事是什麼？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X09",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "日常生活",
+      "question": "你最近一次因為好奇而查了什麼事情？",
+      "follow_up": "查到的答案跟你想的一樣嗎？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X10",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "自我比喻",
+      "question": "如果把你最近一週拍成一部電影，你會取什麼片名？",
+      "follow_up": "你會選哪一幕當開場？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X11",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "生活選擇",
+      "question": "旅行時，你喜歡先排好行程，還是到了再決定？",
+      "follow_up": "有沒有哪次經驗讓你改變原本的習慣？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X12",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "想像力",
+      "question": "如果有一扇門可以通往世界上的任何地方，你想去哪裡？",
+      "follow_up": "到了之後你最想做什麼？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X13",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "日常生活",
+      "question": "你有哪些自己覺得很平常，朋友卻覺得很特別的小習慣？",
+      "follow_up": "你還記得這個習慣怎麼開始的嗎？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X14",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "生活選擇",
+      "question": "你比較喜歡清晨還是深夜？",
+      "follow_up": "那個時段你最享受的事情是什麼？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X15",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "想像力",
+      "question": "如果可以發明一個節日，你想慶祝什麼？",
+      "follow_up": "這個節日一定要有什麼活動？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X16",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "自我比喻",
+      "question": "如果用一道料理形容你的個性，你會選哪一道？",
+      "follow_up": "哪一種食材最能代表你？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X17",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "日常生活",
+      "question": "最近有沒有一首歌讓你一聽再聽？",
+      "follow_up": "你通常在什麼情況下聽它？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X18",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "生活選擇",
+      "question": "如果你能把一天中的某個時刻延長一小時，你會選什麼時候？",
+      "follow_up": "你會怎麼用多出來的時間？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X19",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "想像力",
+      "question": "如果能聽懂一種動物的語言，你想聽懂哪一種？",
+      "follow_up": "你猜牠們平常最常聊什麼？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    },
+    {
+      "id": "X20",
+      "type": "臨場隨機",
+      "pool": "臨場",
+      "category": "日常生活",
+      "question": "如果朋友第一次來你熟悉的地方玩，你會先帶他去哪裡？",
+      "follow_up": "這個地方對你有什麼特別的意義？",
+      "source_ids": [],
+      "origin": "PREP! 原創",
+      "case_prompt": null
+    }
+  ],
+  "sources": {
+    "P": "PREP! · Pitch Script and Business Calculations / Q&A",
+    "E": "EVORA · Strategy V1 / MVP feedback",
+    "C": "Code Green · Hult One Pager / Pitch / Q&A",
+    "A": "Matchacare · VC Pitch Deck",
+    "U": "U-Start · Stage 2 pitch checklist",
+    "YC": "https://www.ycombinator.com/interviews",
+    "SQ": "https://sequoiacap.com/article/writing-a-business-plan",
+    "H": "https://www.hultprize.org/en/how-it-works/selection-process-criteria",
+    "TS": "https://www.techstars.com/faq"
+  }
+}

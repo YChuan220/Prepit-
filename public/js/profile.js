@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 
 function tile(label, value, ic, tint, unit = '') {
   return `
-    <div class="app-card flex flex-col !p-4">
+    <div class="flex flex-col rounded-[22px] border-line border-outline bg-panel p-4">
       <span class="tile-icon h-9 w-9 ${tint}">${icon(ic, 'h-4 w-4')}</span>
       <p class="mt-auto pt-4 font-display text-[28px] font-extrabold tabular-nums leading-none">${esc(value)}${unit ? `<span class="ml-1 text-base font-bold text-ink/65">${esc(unit)}</span>` : ''}</p>
       <p class="mt-1.5 text-meta font-semibold text-ink/70">${esc(label)}</p>
@@ -31,7 +31,7 @@ function render() {
     <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
       <form id="name-form" class="app-card col-span-2 !p-4" novalidate>
         <div class="flex items-center gap-4">
-          <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-line border-outline bg-accent font-display text-2xl font-extrabold text-white shadow-hard-sm" aria-hidden="true">${esc((name || '?').slice(0, 1).toUpperCase())}</span>
+          <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-line border-outline bg-accent font-display text-2xl font-extrabold text-white" aria-hidden="true">${esc((name || '?').slice(0, 1).toUpperCase())}</span>
           <div class="min-w-0 flex-1">
             <label for="f-name" class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/65">${esc(t('pf_name'))}</label>
             <div class="mt-1 flex gap-2">

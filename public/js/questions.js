@@ -65,6 +65,7 @@ export function normalizeBank(raw, field = 'startup') {
         pool: q?.pool ?? null,
         category: q?.category && typeof q.category === 'object' ? q.category : null,
         followUp: q?.followUp && typeof q.followUp === 'object' ? q.followUp : null,
+        case: q?.case && typeof q.case === 'object' ? q.case : null,
         keyPoints: Array.isArray(q?.keyPoints) ? q.keyPoints.map(String) : [],
         reference: typeof q?.reference === 'string' ? q.reference : '',
       };
@@ -169,6 +170,7 @@ export function mergeRounds(zh, en, field = 'marketing') {
       followUp: { en: e.follow_up || '', zh: z.follow_up || '' },
       sourceIds: z.source_ids || [],
       origin: { en: e.origin || '', zh: z.origin || '' },
+      ...(z.case_prompt || e.case_prompt ? { case: { en: e.case_prompt || '', zh: z.case_prompt || '' } } : {}),
     };
   });
   if (questions.length !== en.items.length) throw new Error('rounds: item counts differ');

@@ -6,7 +6,7 @@ import { normalizeBank, planInterview, questionText, DEFAULTS, OVERHEAD_SEC, mer
 const load = (f) => JSON.parse(readFileSync(new URL(`../public/data/questions/${f}.json`, import.meta.url), 'utf8'));
 
 test('placeholder banks parse into the three types with defaults filled', () => {
-  for (const f of ['finance', 'startup']) {
+  for (const f of ['finance']) {
     const bank = normalizeBank(load(f), f);
     assert.ok(bank.length >= 5, f);
     for (const type of ['fixed', 'unexpected', 'reverse']) assert.ok(bank.some((q) => q.type === type), `${f} ${type}`);
@@ -39,9 +39,24 @@ test('per-question settings win over defaults', () => {
 });
 
 test('a one-minute interview asks exactly the opener', () => {
-  const bank = normalizeBank(load('startup'), 'startup');
+  const bank = normalizeBank(load('finance'), 'finance');
   const plan = planInterview(bank, { durationSec: 60 });
-  assert.deepEqual(plan.map((q) => q.id), ['stu-f1']);
+  assert.deepEqual(plan.map((q) => q.id), ['fin-f1']);
+});
+
+test('the startup pitch bank follows its round rules', () => {
+  const raw = load('startup');
+  const rules = bankRules(raw);
+  const bank = normalizeBank(raw, 'startup');
+  assert.equal(bank.length, 80);
+  assert.equal(bank.filter((q) => q.case).length, 13);
+  assert.deepEqual(planRound(bank, rules, { seed: 2, durationSec: 60 }).map((q) => q.id), ['S01']);
+  const full = planRound(bank, rules, { seed: 4 });
+  assert.equal(full.length, 10);
+  assert.deepEqual([full[0].id, full[1].id], ['S01', 'S02']);
+  assert.equal(full.at(-1).id, 'S33');
+  assert.equal(full.filter((q) => q.type === 'unexpected').length, 1);
+  assert.ok(bank.every((q) => q.text.en && q.text.zh));
 });
 
 test('longer interviews fit the time, alternate types and end with the reverse question', () => {

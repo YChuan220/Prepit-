@@ -1,0 +1,1100 @@
+{
+  "rules": {
+    "domain": "Startup Pitch",
+    "total": 10,
+    "base_order": [
+      "S01",
+      "S02",
+      "Problem, Team and Timing",
+      "S13",
+      "Product and Validation",
+      "Market, Competition and Acquisition",
+      "Business Model, Finance and Funding",
+      "Risk, Impact and Execution",
+      "S33"
+    ],
+    "insert_pool": "Unexpected",
+    "insert_positions": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "position_base": 1,
+    "draw_per_pool": 1,
+    "avoid_previous_round_random_ids": true,
+    "follow_up_counts": false
+  },
+  "notes": "Four core questions and one draw per topic, plus one unexpected prompt. Random draws exclude the prior round. Source IDs indicate inspiration. Case figures are historical pitch assumptions. Follow-ups and cases are optional.",
+  "items": [
+    {
+      "id": "S01",
+      "category": "Startup Overview",
+      "question": "In one minute, tell us what you’re building, who it’s for, and what changes for them when they use it.",
+      "follow_up": "How would you explain it in one sentence to someone hearing about it for the first time?",
+      "source_ids": [
+        "U",
+        "YC"
+      ],
+      "type": "Core",
+      "pool": "Core",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S02",
+      "category": "Customer Problem",
+      "question": "What specific problem are you solving? Walk us through the last time a target customer experienced it.",
+      "follow_up": "How did they handle it, and what did it cost them in time or money?",
+      "source_ids": [
+        "C",
+        "E",
+        "SQ"
+      ],
+      "type": "Core",
+      "pool": "Core",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S03",
+      "category": "Problem, Team and Timing",
+      "question": "What led you to start working on this problem?",
+      "follow_up": "Which part of your own experience did other users confirm?",
+      "source_ids": [
+        "A",
+        "TS"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S04",
+      "category": "Problem, Team and Timing",
+      "question": "Who encounters this problem most often, and who bears the greatest cost?",
+      "follow_up": "If those are different people, who comes first for you?",
+      "source_ids": [
+        "C",
+        "SQ"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S05",
+      "category": "Problem, Team and Timing",
+      "question": "How common is the experience in your opening story?",
+      "follow_up": "Which figure best represents your target users? Where did it come from, and who was in the sample?",
+      "source_ids": [
+        "C"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S06",
+      "category": "Problem, Team and Timing",
+      "question": "Which part of the current process frustrates customers most?",
+      "follow_up": "After the last problem, did they actively look for another option?",
+      "source_ids": [
+        "E",
+        "A"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S07",
+      "category": "Problem, Team and Timing",
+      "question": "What makes your particular team well suited to solve this problem?",
+      "follow_up": "What have you already built or done that demonstrates that?",
+      "source_ids": [
+        "A",
+        "TS"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S08",
+      "category": "Problem, Team and Timing",
+      "question": "Who owns product development, customer acquisition, and operations?",
+      "follow_up": "What skill is missing, and who covers that gap for now?",
+      "source_ids": [
+        "A",
+        "U"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S09",
+      "category": "Problem, Team and Timing",
+      "question": "Why is now the right time to launch this solution?",
+      "follow_up": "What’s changed in the last two years that makes it possible today?",
+      "source_ids": [
+        "SQ",
+        "TS"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S10",
+      "category": "Problem, Team and Timing",
+      "question": "Whose situation are you trying to improve most, the user’s, the buyer’s, or another beneficiary’s?",
+      "follow_up": "What would you do if their interests conflicted?",
+      "source_ids": [
+        "C",
+        "H"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S11",
+      "category": "Problem, Team and Timing",
+      "question": "Who did you initially plan to serve, and why did you narrow your focus?",
+      "follow_up": "Which group are you deliberately leaving out for now?",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S12",
+      "category": "Problem, Team and Timing",
+      "question": "If you succeed over the next three years, how will daily life change for your users?",
+      "follow_up": "What observable change would tell you you’re getting there?",
+      "source_ids": [
+        "C",
+        "H"
+      ],
+      "type": "Startup",
+      "pool": "Problem, Team and Timing",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S13",
+      "category": "Evidence of Demand",
+      "question": "What’s your strongest evidence so far that people need your product?",
+      "follow_up": "Which parts are observed behavior, and which are statements of intent or projections?",
+      "source_ids": [
+        "E",
+        "C",
+        "YC"
+      ],
+      "type": "Core",
+      "pool": "Core",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S14",
+      "category": "Product and Validation",
+      "question": "Walk me through the experience as a first-time customer.",
+      "follow_up": "Which step can you demonstrate today, and which still needs manual help?",
+      "source_ids": [
+        "U",
+        "YC"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S15",
+      "category": "Product and Validation",
+      "question": "If you could keep just one feature to test demand, which would you keep?",
+      "follow_up": "How would you tell whether users still got value without the other features?",
+      "source_ids": [
+        "E",
+        "P"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S16",
+      "category": "Product and Validation",
+      "question": "Where did users get stuck most often in your first test?",
+      "follow_up": "How would you check whether the change actually helped in the next test?",
+      "source_ids": [
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S17",
+      "category": "Product and Validation",
+      "question": "How could you test the product with people who don’t want to share personal details up front?",
+      "follow_up": "What could you still observe, and what would you lose the ability to track?",
+      "source_ids": [
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S18",
+      "category": "Product and Validation",
+      "question": "Who have you interviewed, and how did you get beyond encouragement from people you know?",
+      "follow_up": "Which response surprised you most?",
+      "source_ids": [
+        "A",
+        "YC"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S19",
+      "category": "Product and Validation",
+      "question": "What did you change after your latest round of user feedback?",
+      "follow_up": "Was there a suggestion you chose not to act on? Why?",
+      "source_ids": [
+        "E",
+        "U"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S20",
+      "category": "Product and Validation",
+      "question": "What counts as a successful use of your product?",
+      "follow_up": "Who goes into the denominator of your success rate? What about people who drop out?",
+      "source_ids": [
+        "E",
+        "H"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "EVORA | Does a match count at invitation, mutual acceptance, or when the team meets the competition size requirement?"
+    },
+    {
+      "id": "S21",
+      "category": "Product and Validation",
+      "question": "What would bring someone back after their first experience?",
+      "follow_up": "How long would you wait to measure return usage given how often this need arises?",
+      "source_ids": [
+        "P",
+        "YC"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S22",
+      "category": "Product and Validation",
+      "question": "How will you test whether people who say they’d pay actually will?",
+      "follow_up": "How many have paid, placed an order, or accepted a quote so far?",
+      "source_ids": [
+        "C",
+        "P"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S23",
+      "category": "Product and Validation",
+      "question": "If you could run just one small pilot, which assumption would you test?",
+      "follow_up": "What criteria would you set in advance for continuing, changing course, or stopping?",
+      "source_ids": [
+        "C",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S24",
+      "category": "Product and Validation",
+      "question": "How would you establish that your product improves on what customers already do?",
+      "follow_up": "Without a baseline, what conclusions would you hold off on drawing?",
+      "source_ids": [
+        "C",
+        "U"
+      ],
+      "type": "Startup",
+      "pool": "Product and Validation",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S25",
+      "category": "Market, Competition and Acquisition",
+      "question": "How large is the total market, how much can you serve today, and how much could you realistically win soon?",
+      "follow_up": "Which customers did you exclude at each step from TAM to SAM to SOM?",
+      "source_ids": [
+        "P",
+        "A",
+        "SQ"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S26",
+      "category": "Market, Competition and Acquisition",
+      "question": "Why did you choose that percentage to estimate your target segment?",
+      "follow_up": "What happens to your market estimate if the actual share is half as large?",
+      "source_ids": [
+        "P"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "PREP! | What supports the 20% demand estimate? Is it a survey result or a planning assumption?"
+    },
+    {
+      "id": "S27",
+      "category": "Market, Competition and Acquisition",
+      "question": "How would you size the market from customer counts and pricing without using the value of the entire industry?",
+      "follow_up": "Are you counting paying organizations, individual users, or transactions?",
+      "source_ids": [
+        "C",
+        "A"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S28",
+      "category": "Market, Competition and Acquisition",
+      "question": "If people can do this themselves or use a free general-purpose tool, why do they need you?",
+      "follow_up": "At what step would the difference be most obvious?",
+      "source_ids": [
+        "P",
+        "SQ"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "PREP! | What does a simulated interview add beyond recording yourself or using ChatGPT?"
+    },
+    {
+      "id": "S29",
+      "category": "Market, Competition and Acquisition",
+      "question": "If forms, group chats, and manual coordination already get the job done, why would customers switch?",
+      "follow_up": "How much extra work would adoption itself create?",
+      "source_ids": [
+        "E",
+        "SQ"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "EVORA | If organizers already use forms to build teams, how will you show that you save staff time?"
+    },
+    {
+      "id": "S30",
+      "category": "Market, Competition and Acquisition",
+      "question": "If a major competitor launched the same feature next month, what advantage would you still have?",
+      "follow_up": "Which advantage exists today, and which would take time to build?",
+      "source_ids": [
+        "SQ",
+        "TS"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S31",
+      "category": "Market, Competition and Acquisition",
+      "question": "How will you reach your first-year user target? Start with one acquisition channel and walk me through the numbers.",
+      "follow_up": "How many people can each channel reach, and how many will complete their first use?",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "PREP! | How will you get 1,800 people to complete a first practice session? Break down new users by stage."
+    },
+    {
+      "id": "S32",
+      "category": "Market, Competition and Acquisition",
+      "question": "When both sides of a marketplace are small, which side would you recruit first?",
+      "follow_up": "What value can you offer before the other side joins?",
+      "source_ids": [
+        "A",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "Matchacare | With few families or caregivers on board, which group would you recruit first?"
+    },
+    {
+      "id": "S33",
+      "category": "Revenue Model",
+      "question": "Who pays, what do they pay for, and how often? Walk us through how you make money from one customer.",
+      "follow_up": "If the user and buyer are different, who can approve the purchase?",
+      "source_ids": [
+        "P",
+        "C",
+        "SQ"
+      ],
+      "type": "Core",
+      "pool": "Core",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S34",
+      "category": "Market, Competition and Acquisition",
+      "question": "Which of the partners in your deck have actually committed?",
+      "follow_up": "How many are in talks, have agreed to a pilot, have signed, or have paid?",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "PREP! | Which schools are prospects, and which have committed to a pilot?"
+    },
+    {
+      "id": "S35",
+      "category": "Market, Competition and Acquisition",
+      "question": "After a successful pilot on one campus or in one community, how would you repeat it elsewhere?",
+      "follow_up": "Without your existing connections, where would you start?",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S36",
+      "category": "Market, Competition and Acquisition",
+      "question": "Which international market would you enter first, and why?",
+      "follow_up": "Which assumption that held at home would you need to retest there?",
+      "source_ids": [
+        "P",
+        "A",
+        "H"
+      ],
+      "type": "Startup",
+      "pool": "Market, Competition and Acquisition",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S37",
+      "category": "Business Model, Finance and Funding",
+      "question": "If most individuals use the product for free, who ultimately covers the cost?",
+      "follow_up": "How will you control the cost per use before paid revenue catches up?",
+      "source_ids": [
+        "P"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S38",
+      "category": "Business Model, Finance and Funding",
+      "question": "Would you test individual or institutional sales first at this stage?",
+      "follow_up": "How long would it take to collect the first payment under each model?",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S39",
+      "category": "Business Model, Finance and Funding",
+      "question": "How do you know your annual subscription price can be profitable?",
+      "follow_up": "How much is left after covering a full year of service for one customer?",
+      "source_ids": [
+        "P"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "PREP! | How many AI practice sessions can you afford to offer for NT$500 a year?"
+    },
+    {
+      "id": "S40",
+      "category": "Business Model, Finance and Funding",
+      "question": "Start with your paying customer count and walk me through your annual revenue forecast.",
+      "follow_up": "How many customers are on each plan, and how much of the gap comes from other revenue?",
+      "source_ids": [
+        "C"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "Code Green | How do 300 clinics translate into US$1.2 million in annual revenue? Separate subscriptions from API fees."
+    },
+    {
+      "id": "S41",
+      "category": "Business Model, Finance and Funding",
+      "question": "What revenue do you expect beyond subscriptions?",
+      "follow_up": "How would you present projected licensing or usage fees if partners haven’t signed yet?",
+      "source_ids": [
+        "C"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S42",
+      "category": "Business Model, Finance and Funding",
+      "question": "How did you calculate your projected gross margin?",
+      "follow_up": "Which computing, third-party service, and support costs did you include as direct costs?",
+      "source_ids": [
+        "C",
+        "P"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "Code Green | What cost assumptions put gross margin at 75% versus 83%?"
+    },
+    {
+      "id": "S43",
+      "category": "Business Model, Finance and Funding",
+      "question": "When do you expect to break even, and how many paying customers would you need that month?",
+      "follow_up": "What happens to that date if customers convert half as quickly?",
+      "source_ids": [
+        "C",
+        "U"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "Code Green | Which assumption matters most to the projection of breaking even in month 18?"
+    },
+    {
+      "id": "S44",
+      "category": "Business Model, Finance and Funding",
+      "question": "What did it cost to acquire your first paying customer? If you haven’t closed one yet, how would you estimate it?",
+      "follow_up": "How much would that change if you included founder time spent selling?",
+      "source_ids": [
+        "E",
+        "A"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S45",
+      "category": "Business Model, Finance and Funding",
+      "question": "How will you encourage customers to pay once their free trial ends?",
+      "follow_up": "Which trial behavior might best predict a sale, and how would you test that?",
+      "source_ids": [
+        "C",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S46",
+      "category": "Business Model, Finance and Funding",
+      "question": "If you expect revenue, why do you need to raise money now?",
+      "follow_up": "How large is the biggest cash shortfall before payments arrive, and in which month does it occur?",
+      "source_ids": [
+        "P"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "PREP! | If you expect revenue, why raise NT$550,000?"
+    },
+    {
+      "id": "S47",
+      "category": "Business Model, Finance and Funding",
+      "question": "How much runway do you have at your current monthly net burn?",
+      "follow_up": "If the next funding arrives three months late, which expense would you postpone first?",
+      "source_ids": [
+        "P",
+        "U"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S48",
+      "category": "Business Model, Finance and Funding",
+      "question": "How much funding or what resources are you seeking, and what milestone would they unlock?",
+      "follow_up": "If you secured only half, what could you still commit to delivering?",
+      "source_ids": [
+        "A",
+        "TS"
+      ],
+      "type": "Startup",
+      "pool": "Business Model, Finance and Funding",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S49",
+      "category": "Risk, Impact and Execution",
+      "question": "How would you show that the product reduces workload or improves service quality?",
+      "follow_up": "What outcome would you track beyond usage counts?",
+      "source_ids": [
+        "C",
+        "H"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S50",
+      "category": "Risk, Impact and Execution",
+      "question": "Which Sustainable Development Goal does your venture address most directly?",
+      "follow_up": "Where is the gap in evidence between what the product does and how beneficiaries’ lives change?",
+      "source_ids": [
+        "C",
+        "H"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": "Code Green | To show progress toward SDG 8 through a lower veterinary workload, what would you measure before and after a pilot?"
+    },
+    {
+      "id": "S51",
+      "category": "Risk, Impact and Execution",
+      "question": "As revenue grows, will your social impact grow too?",
+      "follow_up": "Describe a scenario where revenue rises but you don’t reach more beneficiaries.",
+      "source_ids": [
+        "H",
+        "A"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S52",
+      "category": "Risk, Impact and Execution",
+      "question": "If the product gives poor advice or makes a bad match, who notices and who responds?",
+      "follow_up": "How can a user request human review or opt out of that result?",
+      "source_ids": [
+        "C",
+        "A"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S53",
+      "category": "Risk, Impact and Execution",
+      "question": "What user data is essential to delivering the service?",
+      "follow_up": "If someone declines to share a particular detail, what can you still offer?",
+      "source_ids": [
+        "A",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S54",
+      "category": "Risk, Impact and Execution",
+      "question": "Which qualifications, regulatory requirements, or partner conditions do you need to check before entering this market?",
+      "follow_up": "If approval takes longer than expected, what could you test in the meantime?",
+      "source_ids": [
+        "A",
+        "U"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S55",
+      "category": "Risk, Impact and Execution",
+      "question": "If usage grew tenfold next month, which part of the operation would struggle first?",
+      "follow_up": "How would you estimate its current capacity?",
+      "source_ids": [
+        "E",
+        "C"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S56",
+      "category": "Risk, Impact and Execution",
+      "question": "Which parts of the service does your team still handle manually?",
+      "follow_up": "Which steps are worth automating, and which still require human judgment?",
+      "source_ids": [
+        "E",
+        "A"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S57",
+      "category": "Risk, Impact and Execution",
+      "question": "Which assumption are you most worried might be wrong?",
+      "follow_up": "What inexpensive test could you run this week?",
+      "source_ids": [
+        "YC",
+        "U"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S58",
+      "category": "Risk, Impact and Execution",
+      "question": "What result would convince you to change your target customer or product direction?",
+      "follow_up": "How would you distinguish poor execution from weak demand?",
+      "source_ids": [
+        "P",
+        "E"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S59",
+      "category": "Risk, Impact and Execution",
+      "question": "What progress since your last pitch can you show us today?",
+      "follow_up": "Which part reflects actual customer use or a customer commitment?",
+      "source_ids": [
+        "YC",
+        "TS"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "S60",
+      "category": "Risk, Impact and Execution",
+      "question": "If the judges could help you with just one thing today, what specifically would you ask for?",
+      "follow_up": "With that help, what result would you deliver in the next 30 days?",
+      "source_ids": [
+        "A",
+        "H"
+      ],
+      "type": "Startup",
+      "pool": "Risk, Impact and Execution",
+      "origin": "Adapted from project materials or public guidance",
+      "case_prompt": null
+    },
+    {
+      "id": "X01",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Personal Metaphors",
+      "question": "If you had to describe yourself as an animal, which one would you choose and why?",
+      "follow_up": "Can you think of a small moment recently when you felt like that animal?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X02",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "What do you most enjoy doing in your free time?",
+      "follow_up": "How did you first get into it?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X03",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "If you unexpectedly had tomorrow off, how would you spend it?",
+      "follow_up": "Would your plans change if it rained all day?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X04",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If you could have a conversation with one everyday object, which would you choose?",
+      "follow_up": "What would you most want to ask it?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X05",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Personal Metaphors",
+      "question": "What kind of weather best describes how you’ve been feeling lately?",
+      "follow_up": "When do you notice that feeling most?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X06",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "What’s something small that made you laugh recently?",
+      "follow_up": "What was the funniest detail?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X07",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "If you had to eat the same breakfast every day for a week, what would you choose?",
+      "follow_up": "How would you keep it interesting?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X08",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If you could instantly learn a skill just for fun, what would it be?",
+      "follow_up": "What’s the first thing you’d do with that skill?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X09",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "What’s the last thing you looked up just out of curiosity?",
+      "follow_up": "Was the answer what you expected?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X10",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Personal Metaphors",
+      "question": "If the past week of your life were a movie, what would you call it?",
+      "follow_up": "Which moment would you use as the opening scene?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X11",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "When you travel, do you prefer to plan ahead or decide what to do once you arrive?",
+      "follow_up": "Has a trip ever changed the way you plan your travels?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X12",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If a door could take you anywhere in the world, where would you go?",
+      "follow_up": "What would you most want to do when you got there?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X13",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "What’s a habit that feels completely normal to you but strikes your friends as unusual?",
+      "follow_up": "Do you remember how it started?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X14",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "Do you prefer early mornings or late nights?",
+      "follow_up": "What’s your favorite thing to do at that time of day?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X15",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If you could invent a holiday, what would you celebrate?",
+      "follow_up": "What’s one tradition that holiday would have to include?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X16",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Personal Metaphors",
+      "question": "If you had to describe your personality as a dish, what would you pick?",
+      "follow_up": "Which ingredient best represents you?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X17",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "Is there a song you’ve had on repeat lately?",
+      "follow_up": "When do you usually listen to it?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X18",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "If you could add an extra hour to any part of your day, when would you add it?",
+      "follow_up": "How would you use that extra hour?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X19",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If you could understand one kind of animal, which would you choose?",
+      "follow_up": "What do you think they talk about most often?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    },
+    {
+      "id": "X20",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "A friend is visiting a place you know well for the first time. Where would you take them first?",
+      "follow_up": "What makes that place special to you?",
+      "source_ids": [],
+      "origin": "PREP! original",
+      "case_prompt": null
+    }
+  ],
+  "sources": {
+    "P": "PREP! · Pitch Script and Business Calculations / Q&A",
+    "E": "EVORA · Strategy V1 / MVP feedback",
+    "C": "Code Green · Hult One Pager / Pitch / Q&A",
+    "A": "Matchacare · VC Pitch Deck",
+    "U": "U-Start · Stage 2 pitch checklist",
+    "YC": "https://www.ycombinator.com/interviews",
+    "SQ": "https://sequoiacap.com/article/writing-a-business-plan",
+    "H": "https://www.hultprize.org/en/how-it-works/selection-process-criteria",
+    "TS": "https://www.techstars.com/faq"
+  }
+}

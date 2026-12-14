@@ -1,0 +1,1047 @@
+{
+  "rules": {
+    "domain": "Marketing",
+    "total": 10,
+    "base_order": [
+      "M01",
+      "M02",
+      "Marketing Careers and Work Habits",
+      "M13",
+      "Project Management and Teamwork",
+      "Market Insights and Marketing Strategy",
+      "Creative Content and External Communication",
+      "Ad Performance and Digital Tools",
+      "M33"
+    ],
+    "insert_pool": "Unexpected",
+    "insert_positions": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "position_base": 1,
+    "draw_per_pool": 1,
+    "avoid_previous_round_random_ids": true,
+    "follow_up_counts": false
+  },
+  "notes": "Follow base_order. IDs are core questions. Draw one question uniformly from each named pool. Insert one unexpected question at a random position from 4 through 9. Exclude the previous round’s random IDs. Optional follow-ups are original practice prompts and do not count toward the ten questions. Source IDs refer to PREP_interviews.json.",
+  "items": [
+    {
+      "id": "M01",
+      "category": "Introductions and Motivation",
+      "question": "Take a minute to introduce yourself and tell me about one experience related to marketing.",
+      "follow_up": "What did you do that best shows what you can bring to the role?",
+      "source_ids": [
+        "P103",
+        "P155",
+        "P179",
+        "P218"
+      ],
+      "type": "Core",
+      "pool": "Core",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M02",
+      "category": "Introductions and Motivation",
+      "question": "What drew you to marketing, and which area interests you most?",
+      "follow_up": "Was there a particular experience that made you realize you enjoyed that kind of work?",
+      "source_ids": [
+        "P001",
+        "P110",
+        "P154",
+        "P167",
+        "P173"
+      ],
+      "type": "Core",
+      "pool": "Core",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M03",
+      "category": "Introductions and Motivation",
+      "question": "Pick a company you’d like to work for. What appeals to you about its products or services?",
+      "follow_up": "Who do you think the company serves, and what problem does it solve for them?",
+      "source_ids": [
+        "P038",
+        "P175",
+        "P188"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M04",
+      "category": "Introductions and Motivation",
+      "question": "Think of the marketing role you’d most like to try. What would a typical day look like?",
+      "follow_up": "Which task could you handle on your own from day one?",
+      "source_ids": [
+        "P026",
+        "P041",
+        "P200"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M05",
+      "category": "Introductions and Motivation",
+      "question": "Which of your skills could you put to use right away in a marketing role?",
+      "follow_up": "Can you give me an example of how you used one of those skills to help a team solve a problem?",
+      "source_ids": [
+        "P062",
+        "P087",
+        "P111",
+        "P151"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M06",
+      "category": "Introductions and Motivation",
+      "question": "What experience do you hope to gain in your next marketing job or internship?",
+      "follow_up": "A year from now, what would you like to be able to handle on your own?",
+      "source_ids": [
+        "P002",
+        "P028",
+        "P187",
+        "P216"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M07",
+      "category": "Work Habits and Personal Growth",
+      "question": "When you’re planning a campaign, which work habits help you, and which sometimes get in the way?",
+      "follow_up": "When might one of your strengths work against you?",
+      "source_ids": [
+        "P060",
+        "P086",
+        "P099",
+        "P138",
+        "P169",
+        "P199"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M08",
+      "category": "Work Habits and Personal Growth",
+      "question": "How would people you’ve planned a project with describe your working style?",
+      "follow_up": "What piece of feedback actually changed how you work?",
+      "source_ids": [
+        "P074"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M09",
+      "category": "Work Habits and Personal Growth",
+      "question": "For the marketing role you want, which skill would you most like to improve?",
+      "follow_up": "How will you practice it and track your progress?",
+      "source_ids": [
+        "P063",
+        "P151"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M10",
+      "category": "Work Habits and Personal Growth",
+      "question": "Something goes wrong just before an event starts. With very little time left, what would you do?",
+      "follow_up": "How would you decide when to ask for help?",
+      "source_ids": [
+        "P061",
+        "P082"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M11",
+      "category": "Work Habits and Personal Growth",
+      "question": "An event proposal, a revised social post, and a performance report are all due today. How would you prioritize them?",
+      "follow_up": "If you knew you couldn’t finish everything, how would you discuss that with the people involved?",
+      "source_ids": [
+        "P104",
+        "P132"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M12",
+      "category": "Work Habits and Personal Growth",
+      "question": "Tell me about a frustrating experience you had while organizing an event or creating content with others.",
+      "follow_up": "If it happened again, what’s the first thing you’d do differently?",
+      "source_ids": [
+        "P149",
+        "P150",
+        "P211"
+      ],
+      "type": "Marketing",
+      "pool": "Marketing Careers and Work Habits",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M13",
+      "category": "Projects and Portfolios",
+      "question": "Tell me about a project or event you worked on. What problem were you trying to solve, and what did you do?",
+      "follow_up": "How did you know the problem was worth spending time on?",
+      "source_ids": [
+        "P053",
+        "P091",
+        "P108",
+        "P135",
+        "P153",
+        "P180",
+        "P184"
+      ],
+      "type": "Core",
+      "pool": "Core",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M14",
+      "category": "Projects and Portfolios",
+      "question": "Think of a project you planned with a team. How did you divide up the work?",
+      "follow_up": "What was one decision you made yourself, and what other options did you consider?",
+      "source_ids": [
+        "P005",
+        "P029",
+        "P064",
+        "P093",
+        "P164"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M15",
+      "category": "Projects and Portfolios",
+      "question": "Tell me about a project you worked on. How did the results compare with your original goals?",
+      "follow_up": "What evidence did you use, and what did you compare the results against?",
+      "source_ids": [
+        "P071",
+        "P092",
+        "P166",
+        "P207"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M16",
+      "category": "Projects and Portfolios",
+      "question": "Choose a piece of work you’ve created. What was the toughest problem you faced while making it?",
+      "follow_up": "What did you try before finding a solution that worked?",
+      "source_ids": [
+        "P088",
+        "P089",
+        "P165"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M17",
+      "category": "Projects and Portfolios",
+      "question": "What’s one improvement you’ve made to the way a team plans campaigns or creates content? How did you make it happen?",
+      "follow_up": "How did you know the change saved time or reduced mistakes?",
+      "source_ids": [
+        "P073",
+        "P084"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M18",
+      "category": "Projects and Portfolios",
+      "question": "Tell me about an event or campaign where you applied something you learned in class, during an internship, or at work.",
+      "follow_up": "What did you have to adapt to make it work in that setting?",
+      "source_ids": [
+        "P007",
+        "P157",
+        "P206"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M19",
+      "category": "Teamwork and Project Delivery",
+      "question": "Tell me about a time you worked with people in different roles or departments.",
+      "follow_up": "How did your understanding of the goal differ at the start?",
+      "source_ids": [
+        "P158",
+        "P160"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M20",
+      "category": "Teamwork and Project Delivery",
+      "question": "A teammate is set on an approach you disagree with. How would you talk it through?",
+      "follow_up": "If you still couldn’t agree, how would you keep the work moving?",
+      "source_ids": [
+        "P075",
+        "P076",
+        "P203"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M21",
+      "category": "Teamwork and Project Delivery",
+      "question": "What’s the biggest challenge you’ve faced when leading a team or coordinating tasks?",
+      "follow_up": "What did you change, and how did the team respond?",
+      "source_ids": [
+        "P072",
+        "P182"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M22",
+      "category": "Teamwork and Project Delivery",
+      "question": "You need help from colleagues on a project, but everyone says they’re too busy. What would you do?",
+      "follow_up": "If they could spare only a little time, what would you ask them to do first?",
+      "source_ids": [
+        "P192",
+        "P193"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M23",
+      "category": "Teamwork and Project Delivery",
+      "question": "How would you respond if a proposal you’d spent a lot of time on was turned down?",
+      "follow_up": "How would you decide whether to revise it or start over?",
+      "source_ids": [
+        "P065"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M24",
+      "category": "Teamwork and Project Delivery",
+      "question": "Once a campaign is approved, how would you assign responsibilities and set a timeline?",
+      "follow_up": "What needs to be confirmed early to avoid delays later?",
+      "source_ids": [
+        "P123",
+        "P152"
+      ],
+      "type": "Marketing",
+      "pool": "Project Management and Teamwork",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M25",
+      "category": "Brand Positioning and Market Insights",
+      "question": "Choose a brand you know well. How does its positioning differ from that of its main competitor?",
+      "follow_up": "What evidence do you see in its products, pricing, or messaging?",
+      "source_ids": [
+        "P124",
+        "P161"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M26",
+      "category": "Brand Positioning and Market Insights",
+      "question": "Pick a product you know well. Who’s most likely to use it, and when?",
+      "follow_up": "How would you test your assumptions about those users?",
+      "source_ids": [
+        "P020"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M27",
+      "category": "Brand Positioning and Market Insights",
+      "question": "Give me an example of something you learned by studying a competitor. How would you use it in a campaign?",
+      "follow_up": "Which part of the competitor’s approach wouldn’t work for you, and why?",
+      "source_ids": [
+        "P006",
+        "P008"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M28",
+      "category": "Brand Positioning and Market Insights",
+      "question": "What changes have you noticed lately in how people shop or use media?",
+      "follow_up": "How would that change the way you communicate with customers?",
+      "source_ids": [
+        "P081",
+        "P196",
+        "P202"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M29",
+      "category": "Brand Positioning and Market Insights",
+      "question": "What ad or line of copy has stayed with you recently? Why?",
+      "follow_up": "What do you remember most clearly, the brand, the product, or the story? How does that affect the ad’s impact?",
+      "source_ids": [
+        "P100",
+        "P102"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M30",
+      "category": "Brand Positioning and Market Insights",
+      "question": "Think of a product you’ve used. What are its strengths and weaknesses from a customer’s point of view?",
+      "follow_up": "If you could highlight just one benefit in an ad, which would you choose?",
+      "source_ids": [
+        "P046"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M31",
+      "category": "Campaign Planning and Channel Strategy",
+      "question": "Imagine a product you know well is about to launch. How would you promote it in the first few weeks?",
+      "follow_up": "If your budget were cut in half, which activity would you keep?",
+      "source_ids": [
+        "P141",
+        "P159"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M32",
+      "category": "Campaign Planning and Channel Strategy",
+      "question": "If you wanted more potential customers to know about a brand, which channel would you prioritize?",
+      "follow_up": "Why would you choose that channel over another viable option?",
+      "source_ids": [
+        "P015",
+        "P090"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M33",
+      "category": "Campaign Planning and Channel Strategy",
+      "question": "If you were running a marketing campaign, how would you tell whether it was successful?",
+      "follow_up": "Which metrics might look impressive even if the campaign missed its goal?",
+      "source_ids": [
+        "P040",
+        "P166"
+      ],
+      "type": "Core",
+      "pool": "Core",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M34",
+      "category": "Campaign Planning and Channel Strategy",
+      "question": "A new product gets a weaker response than expected. What would you investigate first?",
+      "follow_up": "How would you tell whether the issue was the product, the audience, or the promotion?",
+      "source_ids": [
+        "P083"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M35",
+      "category": "Campaign Planning and Channel Strategy",
+      "question": "Where would you start if you wanted to increase sales for an online store?",
+      "follow_up": "If traffic had already increased but orders hadn’t, what would you check first?",
+      "source_ids": [
+        "P172",
+        "P220"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M36",
+      "category": "Campaign Planning and Channel Strategy",
+      "question": "Pick a collaboration between two brands. How would you evaluate how well it worked?",
+      "follow_up": "If you could plan it again, what would you most want to change?",
+      "source_ids": [
+        "P219"
+      ],
+      "type": "Marketing",
+      "pool": "Market Insights and Marketing Strategy",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M37",
+      "category": "Social Media and Creative Content",
+      "question": "If you were launching a brand’s social media account from scratch, how would you plan the content and visual layout?",
+      "follow_up": "What three posts would you publish in the first week, and what would each one achieve?",
+      "source_ids": [
+        "P016",
+        "P019",
+        "P134"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M38",
+      "category": "Social Media and Creative Content",
+      "question": "How would you adapt the same marketing message for different social platforms?",
+      "follow_up": "Pick two platforms and give me an opening line for each.",
+      "source_ids": [
+        "P022",
+        "P133"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M39",
+      "category": "Social Media and Creative Content",
+      "question": "Tell me about a recent social media campaign you admired. Why do you think it connected with its audience?",
+      "follow_up": "Where do you usually find examples like that?",
+      "source_ids": [
+        "P010",
+        "P011",
+        "P014",
+        "P035",
+        "P036"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M40",
+      "category": "Social Media and Creative Content",
+      "question": "Your favorite post gets little response, while another one takes off. How would you compare the two?",
+      "follow_up": "How would you use what you learned to choose your next topic?",
+      "source_ids": [
+        "P017",
+        "P033",
+        "P125"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M41",
+      "category": "Social Media and Creative Content",
+      "question": "If I handed you a product, how would you develop a script for a short video about it?",
+      "follow_up": "What would viewers see or hear in the opening seconds?",
+      "source_ids": [
+        "P057",
+        "P198"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M42",
+      "category": "Social Media and Creative Content",
+      "question": "Pick an everyday item and give me two social media captions for it in different styles.",
+      "follow_up": "Who is each caption aimed at, and how would you compare their performance?",
+      "source_ids": [
+        "P018"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M43",
+      "category": "Clients, Public Relations, and Creator Partnerships",
+      "question": "When a brand’s in-house team and an agency work on the same campaign, what should each be responsible for?",
+      "follow_up": "What information is most likely to get lost when work changes hands?",
+      "source_ids": [
+        "P041",
+        "P119"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M44",
+      "category": "Clients, Public Relations, and Creator Partnerships",
+      "question": "A client wants to promote a new product online and collect contact details from potential customers. You can ask just five questions before pitching. What would you ask?",
+      "follow_up": "Which answer would be most likely to change your proposal?",
+      "source_ids": [
+        "P042"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M45",
+      "category": "Clients, Public Relations, and Creator Partnerships",
+      "question": "The first event in a series falls short of expectations. The client questions whether to go ahead with the rest. How would you respond?",
+      "follow_up": "What evidence or proposed changes would you bring to the next meeting?",
+      "source_ids": [
+        "P095",
+        "P107"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M46",
+      "category": "Clients, Public Relations, and Creator Partnerships",
+      "question": "If an event depends on an outside partner, how would you make sure you both agree on what they’ll deliver?",
+      "follow_up": "What would you do if the partner told you at the last minute that they couldn’t deliver?",
+      "source_ids": [
+        "P049",
+        "P131",
+        "P205"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M47",
+      "category": "Clients, Public Relations, and Creator Partnerships",
+      "question": "You have a limited budget for a product launch. How would you choose creators to work with and decide what content to produce together?",
+      "follow_up": "How would you choose between a creator with greater reach and one whose audience is a better fit?",
+      "source_ids": [
+        "P003",
+        "P004",
+        "P012",
+        "P013",
+        "P163"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M48",
+      "category": "Clients, Public Relations, and Creator Partnerships",
+      "question": "Negative comments on a brand’s post are starting to attract attention. How would you handle the situation?",
+      "follow_up": "How would you decide whether to reply publicly, reach out privately, or involve a manager?",
+      "source_ids": [
+        "P126",
+        "P130",
+        "P140"
+      ],
+      "type": "Marketing",
+      "pool": "Creative Content and External Communication",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M49",
+      "category": "Paid Advertising and Performance",
+      "question": "How would you define the target audience for an ad campaign designed to generate leads?",
+      "follow_up": "How would you assess the quality of those leads?",
+      "source_ids": [
+        "P109",
+        "P114",
+        "P115"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M50",
+      "category": "Paid Advertising and Performance",
+      "question": "Which metrics would you check first when reviewing daily ad performance?",
+      "follow_up": "What would you track differently if the goal shifted from awareness to purchases?",
+      "source_ids": [
+        "P117",
+        "P121"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M51",
+      "category": "Paid Advertising and Performance",
+      "question": "An ad campaign suddenly starts performing worse. How would you find out why?",
+      "follow_up": "If you could change just one setting at a time, which would you try first?",
+      "source_ids": [
+        "P112",
+        "P120"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M52",
+      "category": "Paid Advertising and Performance",
+      "question": "Sales went up after you changed the ad creative. How would you check whether the new creative caused the increase?",
+      "follow_up": "How would you make that comparison if the ad budget also increased at the same time?",
+      "source_ids": [
+        "P118"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M53",
+      "category": "Paid Advertising and Performance",
+      "question": "How would you assess whether a return on ad spend (ROAS) target is realistic?",
+      "follow_up": "Without historical campaign data, how would you set a target for an initial test?",
+      "source_ids": [
+        "P171"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M54",
+      "category": "Paid Advertising and Performance",
+      "question": "How would you check whether the conversions reported by an ad platform are reliable?",
+      "follow_up": "If the platform’s figures didn’t match actual orders, where would you start looking?",
+      "source_ids": [
+        "P174"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M55",
+      "category": "Data Analysis and Digital Tools",
+      "question": "Traffic from social media suddenly drops. What data would you check first to find out why?",
+      "follow_up": "Which time period would you use for comparison, and why?",
+      "source_ids": [
+        "P021",
+        "P032",
+        "P034",
+        "P127"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M56",
+      "category": "Data Analysis and Digital Tools",
+      "question": "Tell me about a time you used an analytics tool and spotted an unusual result or an unexpected trend.",
+      "follow_up": "How did you decide whether it was worth acting on?",
+      "source_ids": [
+        "P096",
+        "P185",
+        "P208"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M57",
+      "category": "Data Analysis and Digital Tools",
+      "question": "Given a collection of product reviews, how would you organize the feedback and recommend what the marketing team should do next?",
+      "follow_up": "How would you keep a few strongly worded opinions from skewing your judgment?",
+      "source_ids": [
+        "P183"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M58",
+      "category": "Data Analysis and Digital Tools",
+      "question": "How would you plan an article so potential customers could find it more easily through search engines?",
+      "follow_up": "After publication, how would you measure the impact of your search engine optimization (SEO) efforts?",
+      "source_ids": [
+        "P144",
+        "P147",
+        "P213"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M59",
+      "category": "Data Analysis and Digital Tools",
+      "question": "Which AI tools have you used in marketing? Walk me through one task you used them for.",
+      "follow_up": "How did you check the output for accuracy and make sure it matched the brand’s voice?",
+      "source_ids": [
+        "P058",
+        "P094"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "M60",
+      "category": "Data Analysis and Digital Tools",
+      "question": "If you had to create a promotional graphic or a short video on your own, which tools would you use? Walk me through the steps.",
+      "follow_up": "If you had half as much time, which steps would you keep?",
+      "source_ids": [
+        "P031",
+        "P037",
+        "P057"
+      ],
+      "type": "Marketing",
+      "pool": "Ad Performance and Digital Tools",
+      "origin": "Adapted from candidate interview accounts"
+    },
+    {
+      "id": "X01",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Personal Metaphors",
+      "question": "If you had to describe yourself as an animal, which one would you choose and why?",
+      "follow_up": "Can you think of a small moment recently when you felt like that animal?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X02",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "What do you most enjoy doing in your free time?",
+      "follow_up": "How did you first get into it?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X03",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "If you unexpectedly had tomorrow off, how would you spend it?",
+      "follow_up": "Would your plans change if it rained all day?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X04",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If you could have a conversation with one everyday object, which would you choose?",
+      "follow_up": "What would you most want to ask it?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X05",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Personal Metaphors",
+      "question": "What kind of weather best describes how you’ve been feeling lately?",
+      "follow_up": "When do you notice that feeling most?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X06",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "What’s something small that made you laugh recently?",
+      "follow_up": "What was the funniest detail?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X07",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "If you had to eat the same breakfast every day for a week, what would you choose?",
+      "follow_up": "How would you keep it interesting?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X08",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If you could instantly learn a skill just for fun, what would it be?",
+      "follow_up": "What’s the first thing you’d do with that skill?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X09",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "What’s the last thing you looked up just out of curiosity?",
+      "follow_up": "Was the answer what you expected?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X10",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Personal Metaphors",
+      "question": "If the past week of your life were a movie, what would you call it?",
+      "follow_up": "Which moment would you use as the opening scene?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X11",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "When you travel, do you prefer to plan ahead or decide what to do once you arrive?",
+      "follow_up": "Has a trip ever changed the way you plan your travels?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X12",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If a door could take you anywhere in the world, where would you go?",
+      "follow_up": "What would you most want to do when you got there?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X13",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "What’s a habit that feels completely normal to you but strikes your friends as unusual?",
+      "follow_up": "Do you remember how it started?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X14",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "Do you prefer early mornings or late nights?",
+      "follow_up": "What’s your favorite thing to do at that time of day?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X15",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If you could invent a holiday, what would you celebrate?",
+      "follow_up": "What’s one tradition that holiday would have to include?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X16",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Personal Metaphors",
+      "question": "If you had to describe your personality as a dish, what would you pick?",
+      "follow_up": "Which ingredient best represents you?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X17",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "Is there a song you’ve had on repeat lately?",
+      "follow_up": "When do you usually listen to it?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X18",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Everyday Choices",
+      "question": "If you could add an extra hour to any part of your day, when would you add it?",
+      "follow_up": "How would you use that extra hour?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X19",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Imagination",
+      "question": "If you could understand one kind of animal, which would you choose?",
+      "follow_up": "What do you think they talk about most often?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    },
+    {
+      "id": "X20",
+      "type": "Unexpected",
+      "pool": "Unexpected",
+      "category": "Daily Life",
+      "question": "A friend is visiting a place you know well for the first time. Where would you take them first?",
+      "follow_up": "What makes that place special to you?",
+      "source_ids": [],
+      "origin": "PREP! original"
+    }
+  ]
+}

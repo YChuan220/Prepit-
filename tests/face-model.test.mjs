@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { faceTarget, blinkAt, easeFace, updateRegard, voiceEnvelope, RANGE, PERSONALITY } from '../public/js/face-model.js';
+import { faceTarget, blinkAt, easeFace, updateRegard, updateImpatience, voiceEnvelope, RANGE, PERSONALITY, EXPRESSIONS } from '../public/js/face-model.js';
 
 const MODES = ['listen', 'speak', 'think', 'idle'];
 
@@ -9,18 +9,20 @@ test('every output stays inside its range for any input', () => {
     for (const mode of MODES)
       for (const regard of [-5, -1, -0.3, 0, 0.5, 1, 5])
         for (const impressed of [0, 0.5, 1, 3])
+          for (const impatience of [-1, 0, 0.6, 1, 4])
           for (let t = 0; t < 20; t += 1.7) {
-            const f = faceTarget({ personality, mode, regard, impressed, voice: 1, t, seed: 3 });
+            const f = faceTarget({ personality, mode, regard, impatience, impressed, voice: 1, t, seed: 3 });
             for (const [k, [lo, hi]] of Object.entries(RANGE)) assert.ok(f[k] >= lo && f[k] <= hi, `${k}=${f[k]}`);
           }
 });
 
 test('continuous in time: a 1/60 s step never moves a feature by more than 0.05', () => {
   for (const personality of ['strict', 'warm'])
-    for (const mode of MODES) {
-      let prev = faceTarget({ personality, mode, regard: 0.3, t: 0, seed: 2 });
+    for (const mode of MODES)
+    for (const [regard, impatience] of [[0.3, 0], [-1, 0], [-0.2, 1]]) {
+      let prev = faceTarget({ personality, mode, regard, impatience, t: 0, seed: 2 });
       for (let t = 1 / 60; t < 10; t += 1 / 60) {
-        const f = faceTarget({ personality, mode, regard: 0.3, t, seed: 2 });
+        const f = faceTarget({ personality, mode, regard, impatience, t, seed: 2 });
         for (const k of Object.keys(f)) if (k !== 'mouthOpen') assert.ok(Math.abs(f[k] - prev[k]) < 0.05, `${personality} ${mode} ${k} at ${t}`);
         prev = f;
       }
@@ -32,18 +34,41 @@ test('continuous in regard: smile rises smoothly as the answer gets better', () 
   for (let r = -1; r <= 1.0001; r += 0.05) {
     const s = faceTarget({ personality: 'warm', regard: r, t: 0 }).smile;
     assert.ok(s >= prev, `smile fell at ${r}`);
-    assert.ok(prev === -Infinity || s - prev < 0.05);
+    assert.ok(prev === -Infinity || s - prev < 0.1);
     prev = s;
   }
 });
 
-test('warm smiles more than strict, and strict reacts less', () => {
+test('warm smiles more and is easier to please; strict gets angry', () => {
   const at = (personality, regard) => faceTarget({ personality, regard, t: 0, seed: 1 });
   assert.ok(at('warm', 0).smile > at('strict', 0).smile + 0.3);
-  const swing = (p) => at(p, 1).smile - at(p, -1).smile;
-  assert.ok(swing('warm') > swing('strict') * 2);
-  // A poor answer gives the warm interviewer a small frown: inner brows go down.
+  const gain = (p) => at(p, 1).smile - at(p, 0).smile;
+  assert.ok(gain('warm') > gain('strict') * 1.2);
+  assert.ok(at('warm', 1).smile > at('strict', 1).smile + 0.4);
+  // A poor answer: inner brows go down for both; only the strict one flushes fully.
   assert.ok(at('warm', -1).browIn < at('warm', 0).browIn - 0.3);
+  assert.ok(at('strict', -1).flush > 0.85 && at('warm', -1).flush < 0.7);
+});
+
+test('the five named expressions are clearly different faces', () => {
+  const f = Object.fromEntries(Object.entries(EXPRESSIONS).map(([k, v]) => [k, faceTarget({ personality: 'strict', t: 0, seed: 1, ...v })]));
+  assert.ok(f.happy.smile > f.neutral.smile + 0.3 && f.happy.squint > 0.2);
+  assert.ok(f.frown.browIn < f.neutral.browIn - 0.4 && f.frown.smile < f.neutral.smile);
+  assert.ok(f.angry.browIn < f.frown.browIn - 0.2 && f.angry.lipPress > 0.8 && f.angry.flush > 0.8);
+  assert.ok(f.impatient.eyeOpen < f.neutral.eyeOpen - 0.3 && Math.abs(f.impatient.mouthSide) > 0.5 && f.impatient.lean < f.neutral.lean - 0.1);
+});
+
+test('impatience builds in silence, faster for the strict interviewer, and fades when talking resumes', () => {
+  const run = (personality, sig, n, start = 0) => {
+    let v = start;
+    for (let i = 0; i < n; i++) v = updateImpatience(v, sig, 0.25, personality);
+    return v;
+  };
+  assert.ok(run('warm', { silentFor: 1 }, 40) < 0.01);
+  const strict = run('strict', { silentFor: 8 }, 40);
+  const warm = run('warm', { silentFor: 8 }, 40);
+  assert.ok(strict > 0.8 && strict > warm + 0.3, `${strict} vs ${warm}`);
+  assert.ok(run('strict', { silentFor: 0 }, 20, 1) < 0.1);
 });
 
 test('impressed lifts the brows and opens the eyes', () => {

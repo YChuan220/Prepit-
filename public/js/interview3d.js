@@ -151,7 +151,7 @@ function makeInterviewer(look) {
     brow.add(browBar);
     eye.add(brow);
     face.add(eye);
-    eyes.push({ sx, group: eye, irisGroup, lid, brow });
+    eyes.push({ sx, group: eye, irisGroup, lid, lower, brow });
   }
 
   const nose = new THREE.Mesh(G.nose, skin);
@@ -161,9 +161,12 @@ function makeInterviewer(look) {
   noseTip.position.set(0, -0.02, 0.104);
   face.add(nose, noseTip);
 
+  // Cheeks get their own material so one interviewer can flush without the others.
+  const cheekBase = new THREE.Color(look.skin).multiplyScalar(0.94);
+  const cheekMat = new THREE.MeshStandardMaterial({ color: cheekBase.clone(), roughness: 0.78, metalness: 0 });
   const cheeks = [];
   for (const sx of [-1, 1]) {
-    const c = new THREE.Mesh(G.cheek, mat(look.skin, { color: new THREE.Color(look.skin).multiplyScalar(0.94) }));
+    const c = new THREE.Mesh(G.cheek, cheekMat);
     c.scale.set(1.3, 0.75, 0.32);
     c.position.set(sx * 0.053, -0.02, 0.076);
     face.add(c);
@@ -223,41 +226,55 @@ function makeInterviewer(look) {
     arms.push(pivot);
   }
 
-  return { root, torsoPivot, headPivot, eyes, mouth, upper, lower, inside, teeth, cheeks, arms };
+  return { root, torsoPivot, headPivot, eyes, mouth, upper, lower, inside, teeth, cheeks, cheekMat, cheekBase, arms };
 }
 
 /* Apply one set of face parameters to the meshes. */
+const FLUSH = new THREE.Color('#d8453f');
 function applyFace(parts, f, blink) {
   const open = Math.max(0, f.eyeOpen * (1 - blink));
   for (const e of parts.eyes) {
     // Upper lid: a dome tilted back (-1.0 rad) shows the whole eye; tilted forward (1.55 rad) shuts it.
     e.lid.rotation.x = -1.0 + (1 - Math.min(1.25, open)) * 2.55 - Math.max(0, open - 1) * 0.6;
+    // Lower lid rises with a squint (a real smile, a glare): from tucked back to covering the lower third.
+    e.lower.rotation.x = Math.PI + 1.25 - (f.squint || 0) * 0.85;
     e.irisGroup.position.x = f.gazeX * 0.0065;
     e.irisGroup.position.y = f.gazeY * 0.0045;
-    // Brows: height, plus the inner end up (worried, surprised) or down (frowning).
-    // Positive browIn raises the inner end (toward the nose): counter-clockwise on the left eye, clockwise on the right.
-    e.brow.position.y = 0.032 + f.browY * 0.009 + Math.max(0, open - 1) * 0.004;
-    e.brow.rotation.z = -e.sx * f.browIn * 0.34;
-    // Frowning also draws the brows together a little.
-    e.brow.position.x = e.sx * Math.min(0, f.browIn) * 0.003;
+    // Brows: height, the inner end up (worried, surprised) or down (frowning, angry), and a sceptical tilt
+    // that raises one brow and lowers the other. Positive browIn raises the inner end.
+    e.brow.position.y = 0.032 + f.browY * 0.012 + Math.max(0, open - 1) * 0.004 + e.sx * (f.browTilt || 0) * 0.006;
+    e.brow.rotation.z = -e.sx * f.browIn * 0.55;
+    // Frowning draws the brows together and down onto the lid.
+    e.brow.position.x = e.sx * Math.min(0, f.browIn) * 0.005;
   }
-  // Mouth corners bend with the smile; the lips part when speaking.
-  const bend = f.smile * 0.42;
+  // Mouth corners bend with the smile; mouthSide lifts one corner and drops the other.
+  const bend = f.smile * 0.5; // more than this and the corners sink into the curved face
+  const sideBend = (f.mouthSide || 0) * 0.35;
+  const press = f.lipPress || 0;
   const part = f.mouthOpen * 0.011;
   // The left half is mirrored with rotation.y = π, so the same z rotation lifts both corners.
-  parts.upper.r.rotation.z = bend * 0.55;
-  parts.upper.l.rotation.z = bend * 0.55;
-  parts.lower.r.rotation.z = bend;
-  parts.lower.l.rotation.z = bend;
-  parts.upper.g.position.y = 0.002 + part * 0.35;
-  parts.lower.g.position.y = -0.002 - part;
+  // A closed smile curves both lips together; once the mouth opens, the lower lip curves more. A frown or a pressed,
+  // pulled mouth moves both lips together so they stay closed.
+  const upperK = bend > 0 ? 1 - 0.45 * Math.min(1, f.mouthOpen * 3) : 1;
+  parts.upper.r.rotation.z = bend * upperK + sideBend;
+  parts.upper.l.rotation.z = bend * upperK - sideBend;
+  parts.lower.r.rotation.z = bend + sideBend;
+  parts.lower.l.rotation.z = bend - sideBend;
+  // Pressed lips: thinner and closer together.
+  for (const lip of [parts.upper, parts.lower]) {
+    lip.r.scale.y = lip.l.scale.y = 1 - press * 0.45;
+  }
+  parts.upper.g.position.y = 0.002 - press * 0.0009 + part * 0.35;
+  parts.lower.g.position.y = -0.002 + press * 0.0009 - part;
   parts.inside.scale.y = 0.05 + f.mouthOpen * 0.55;
   parts.inside.position.y = -part * 0.4;
-  parts.teeth.visible = f.mouthOpen > 0.25;
-  // Width: a wide smile stretches the mouth, a frown pinches it.
-  parts.mouth.scale.x = 1 + Math.max(0, f.smile) * 0.12 - Math.max(0, -f.smile) * 0.06;
-  // Cheeks lift with a real smile.
-  parts.cheeks.forEach((c) => (c.position.y = -0.022 + Math.max(0, f.smile) * 0.007));
+  parts.teeth.visible = f.mouthOpen > 0.22;
+  // Width: a wide smile stretches the mouth; a frown or pressed lips pinch it. It also shifts to the pulled side.
+  parts.mouth.scale.x = 1 + Math.max(0, f.smile) * 0.16 - Math.max(0, -f.smile) * 0.08 - press * 0.12;
+  parts.mouth.position.x = (f.mouthSide || 0) * 0.005;
+  // Cheeks lift with a real smile, and redden with anger.
+  parts.cheeks.forEach((c) => (c.position.y = -0.022 + Math.max(0, f.smile) * 0.009 + (f.squint || 0) * 0.003));
+  parts.cheekMat.color.copy(parts.cheekBase).lerp(FLUSH, (f.flush || 0) * 0.55);
 }
 
 /* Rooms. Each returns seats [{x, z, yaw}] for interviewers and the camera. */
@@ -399,6 +416,7 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
       personality: pers,
       mode: 'listen',
       regard: 0,
+      impatience: 0,
       impressed: 0,
       nodT: 0,
       seed: seed * 13 + i * 7 + 1,
@@ -432,7 +450,6 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
   let raf = 0;
   let last = performance.now();
   let running = true;
-  let t0 = performance.now();
 
   function headToward(p, target) {
     p.parts.headPivot.getWorldPosition(world);
@@ -444,11 +461,19 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     return { yaw, pitch: -Math.atan2(dy, Math.hypot(dx, dz)) };
   }
 
+  let simT = 0;
   function frame(now) {
     if (!running) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const t = (now - t0) / 1000;
+    update(dt);
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function update(dt) {
+    simT += dt;
+    const t = simT;
     head.x = damp(head.x, head.tx, 6, dt);
     head.y = damp(head.y, head.ty, 6, dt);
     camera.position.set(camBase.x + head.x * 0.2, camBase.y + head.y * 0.08, camBase.z);
@@ -457,7 +482,7 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     for (const p of people) {
       p.impressed = Math.max(0, p.impressed - dt * 0.35);
       const voice = p.mode === 'speak' ? voiceEnvelope(t, p.seed) : 0;
-      const target = faceTarget({ personality: p.personality, mode: p.mode, regard: p.regard, impressed: p.impressed, voice, t, seed: p.seed });
+      const target = faceTarget({ personality: p.personality, mode: p.mode, regard: p.regard, impatience: p.impatience, impressed: p.impressed, voice, t, seed: p.seed });
       easeFace(p.face, target, dt, p.mode === 'speak' ? 14 : 5);
       // The mouth follows the voice quickly; everything else eases.
       if (p.mode === 'speak') p.face.mouthOpen = damp(p.face.mouthOpen, target.mouthOpen, 22, dt);
@@ -481,8 +506,6 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
       p.parts.arms[0].rotation.x = damp(p.parts.arms[0].rotation.x, -1.2 + talk, 4, dt);
       p.parts.arms[1].rotation.x = damp(p.parts.arms[1].rotation.x, -1.2 - talk * 0.6, 4, dt);
     }
-    renderer.render(scene, camera);
-    raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
 
@@ -500,6 +523,10 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     setRegard(value, i = null) {
       for (const p of people) if (i === null || p.i === i) p.regard = value;
     },
+    /** 0 (patient) .. 1 (impatient), for one interviewer or all. */
+    setImpatience(value, i = null) {
+      for (const p of people) if (i === null || p.i === i) p.impatience = value;
+    },
     impress(i) {
       if (people[i]) people[i].impressed = 1;
     },
@@ -511,6 +538,11 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
       zoom = Math.max(0.2, Math.min(1, k));
       if (y !== null) lookAt.y = y;
       resize();
+    },
+    /** Dev only: advance the scene by some seconds and draw it, even in a background tab. */
+    step(seconds = 1) {
+      for (let n = Math.round(seconds * 30); n > 0; n--) update(1 / 30);
+      renderer.render(scene, camera);
     },
     faceOf(i) {
       return people[i] ? { ...people[i].face } : null;

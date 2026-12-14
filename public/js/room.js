@@ -5,8 +5,8 @@
 import { t, getLang } from './i18n.js';
 import { getConfig, getProfile, saveSession, saveRecording, loadDeck, setReturnStep } from './store.js';
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
-import { normalizeBank, planInterview, questionText, FIELDS } from './questions.js';
-import { updateRegard, PERSONALITY } from './face-model.js';
+import { normalizeBank, planInterview, planRound, bankRules, randomIdsOf, questionText, FIELDS } from './questions.js';
+import { updateRegard, updateImpatience, PERSONALITY } from './face-model.js';
 
 const config = getConfig();
 const $ = (id) => document.getElementById(id);
@@ -23,11 +23,13 @@ const FORMAT = (() => {
 const PERSONA = params.get('personality') || config.personality || 'warm';
 const FIELD = (() => {
   const f = params.get('field') || config.field || getProfile()?.answers?.field?.value;
-  return FIELDS.includes(f) ? f : 'startup';
+  // Marketing is the only field with the team's real questions so far.
+  return FIELDS.includes(f) ? f : 'marketing';
 })();
 const DURATION = Number(params.get('sec')) || Number(config.interviewSec) || Number(config.timeLimit) || 60;
-// Questions are spoken in the language the user practises in; the interface follows the UI language.
-const SPEAK_LANG = config.practiceLanguage === 'zh' || config.practiceLanguage === 'en' ? config.practiceLanguage : getLang();
+// Questions are asked in the interface language.
+const SPEAK_LANG = getLang();
+const LAST_ROUND_KEY = `prep:lastRound:${FIELD}`;
 
 const state = {
   phase: 'camera', // camera | loading | calibrate | ready | live | ended
@@ -50,6 +52,7 @@ const state = {
   answerStarted: 0,
   timeUpFlash: false,
   regard: 0,
+  impatience: 0,
   silentFor: 0,
   lastMoveAt: -99,
   voice: (() => {
@@ -74,8 +77,24 @@ const addEvent = (type, extra = {}) => M.events.push({ type, t: Math.round(liveT
 async function loadPlan() {
   try {
     const res = await fetch(`data/questions/${FIELD}.json`, { cache: 'no-cache' });
-    const bank = normalizeBank(await res.json(), FIELD);
-    state.plan = planInterview(bank, { durationSec: DURATION, seed: Number(params.get('seed')) || (Date.now() % 100000) });
+    const raw = await res.json();
+    const bank = normalizeBank(raw, FIELD);
+    const rules = bankRules(raw);
+    const seed = Number(params.get('seed')) || (Date.now() % 100000);
+    if (rules) {
+      let previous = [];
+      try {
+        previous = JSON.parse(localStorage.getItem(LAST_ROUND_KEY) || '[]');
+      } catch {
+        previous = [];
+      }
+      // The whole round is drawn, so the next one avoids all of it even when time cuts this one short.
+      const full = planRound(bank, rules, { seed, previous });
+      state.roundRandomIds = randomIdsOf(full);
+      state.plan = planRound(bank, rules, { seed, previous, durationSec: DURATION });
+    } else {
+      state.plan = planInterview(bank, { durationSec: DURATION, seed });
+    }
   } catch (err) {
     console.error('[room] question bank', err);
     state.plan = [{ id: 'fallback', type: 'fixed', text: { en: 'Please introduce yourself.', zh: '請先自我介紹。' }, answerSec: 60, open: false }];
@@ -304,6 +323,9 @@ function tick() {
       state.silentFor = s.speaking && answering ? 0 : state.silentFor + TICK;
       state.regard = updateRegard(state.regard, { eyeOn: s.eyeOn, down: s.down, gesturing, speaking: answering && s.speaking, silentFor: state.silentFor }, TICK);
       state.stage?.setRegard(state.regard);
+      // Waiting for an answer that does not start, long pauses, reading notes: patience runs out.
+      state.impatience = updateImpatience(state.impatience, { silentFor: state.silentFor, down: s.down }, TICK, PERSONA);
+      state.stage?.setImpatience(state.impatience);
       // Occasional nods when it is going well; the warm interviewer nods more.
       const rate = PERSONALITY[PERSONA]?.nodRate ?? 0.1;
       if (answering && state.regard > 0.35 && Math.random() < rate * TICK) state.stage?.nod(state.asker);
@@ -371,6 +393,8 @@ function renderClock() {
 
 function moodKey() {
   const r = state.regard;
+  if (state.impatience > 0.5) return 'iv_mood_impatient';
+  if (PERSONA === 'strict' && r < -0.7) return 'iv_mood_angry';
   if (PERSONA === 'strict') return r < -0.25 ? 'iv_mood_doubt' : r > 0.55 ? 'iv_mood_focus' : 'iv_mood_flat';
   return r > 0.45 ? 'iv_mood_keen' : r > 0 ? 'iv_mood_focus' : r > -0.3 ? 'iv_mood_flat' : 'iv_mood_doubt';
 }
@@ -390,14 +414,16 @@ function renderQuestion() {
   }[state.step];
   const statusDot = { asking: 'bg-accent', waiting: 'bg-amber', answering: 'bg-mint', thinking: 'bg-selection', closing: 'bg-rule', intro: 'bg-rule' }[state.step];
   const who = (state.stage?.count || 1) === 1 ? t('iv_who_only') : t(`iv_who_${state.asker}`);
-  const typeTint = { fixed: 'bg-mint', unexpected: 'bg-pink', reverse: 'bg-amber' }[q?.type] || 'bg-selection';
+  const typeTint = { fixed: 'bg-mint', field: 'bg-selection', unexpected: 'bg-pink', reverse: 'bg-amber' }[q?.type] || 'bg-selection';
+  const category = q?.category ? L(q.category) : '';
   const text = state.step === 'closing' ? L({ en: "Thank you. That's all for today.", zh: '謝謝你，今天就到這裡。' }) : q ? questionText(q, SPEAK_LANG) : '';
   card.innerHTML = `
     <div class="flex flex-wrap items-center gap-1.5 text-[12px] font-bold">
       ${q ? `<span class="rounded-full border-2 border-outline bg-panel px-2 py-0.5 tabular-nums">${esc(t('iv_qOf').replace('{n}', state.qi + 1).replace('{total}', state.plan.length))}</span>` : ''}
       ${q ? `<span class="rounded-full border-2 border-outline ${typeTint} px-2 py-0.5">${esc(t(`iv_type_${q.type}`))}</span>` : ''}
+      ${category && q.type !== 'unexpected' ? `<span class="truncate font-semibold text-ink/65">${esc(category)}</span>` : ''}
     </div>
-    <p class="mt-2 font-display text-[clamp(15px,1.7vw,21px)] font-bold leading-snug">${state.step === 'asking' || text ? `“${esc(text)}”` : ''}</p>
+    <p class="mt-2 font-display text-[clamp(15px,1.7vw,21px)] font-bold leading-snug">${state.step === 'asking' || text ? (SPEAK_LANG === "zh" ? `「${esc(text)}」` : `“${esc(text)}”`) : ''}</p>
     <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-dashed border-rule pt-2 text-[12px] font-semibold text-ink/80">
       <span class="inline-flex items-center gap-1.5"><span class="iv-dot ${statusDot} ${state.step === 'asking' || state.step === 'thinking' ? 'animate-pulse' : ''}"></span>${esc(who)} · ${esc(t(statusKey))}${state.step === 'asking' || state.step === 'thinking' ? '…' : ''}</span>
       <span class="inline-flex items-center gap-1">${icon('smile', 'h-3.5 w-3.5')}${esc(t('iv_mood'))}${getLang() === 'zh' ? '：' : ': '}${esc(t(moodKey()))}</span>
@@ -547,6 +573,15 @@ function renderOverlay() {
 }
 
 /* ---------- session control ---------- */
+function rememberRound() {
+  if (!state.roundRandomIds) return;
+  try {
+    localStorage.setItem(LAST_ROUND_KEY, JSON.stringify(state.roundRandomIds));
+  } catch {
+    /* next round may repeat */
+  }
+}
+
 function startRecording() {
   state.chunks = [];
   const stream = state.stream;
@@ -571,6 +606,7 @@ async function begin() {
   tickTimer = setInterval(tick, TICK * 1000);
   secTimer = setInterval(second, 1000);
   startRecording();
+  rememberRound();
   await wait(900);
   nextQuestion();
 }

@@ -1,0 +1,13 @@
+{
+  "field": "marketing",
+  "placeholder": true,
+  "questions": [
+    { "id": "mkt-f1", "type": "fixed", "text": { "en": "Please introduce yourself in one minute.", "zh": "請用一分鐘自我介紹。" } },
+    { "id": "mkt-f2", "type": "fixed", "text": { "en": "Which campaign recently impressed you, and why?", "zh": "最近哪一個行銷活動讓你印象深刻？為什麼？" } },
+    { "id": "mkt-f3", "type": "fixed", "text": { "en": "Tell me about a time you grew an audience or a community.", "zh": "說一次你經營社群或讓受眾成長的經驗。" } },
+    { "id": "mkt-u1", "type": "unexpected", "text": { "en": "Sell me this pen — in thirty seconds.", "zh": "用三十秒把這支筆賣給我。" } },
+    { "id": "mkt-u2", "type": "unexpected", "text": { "en": "A post of ours went viral for the wrong reason. What's your first hour?", "zh": "我們有一則貼文因為負面原因爆紅，你接手後的第一個小時會做什麼？" } },
+    { "id": "mkt-u3", "type": "unexpected", "text": { "en": "How would you know a campaign worked if sales didn't move?", "zh": "如果業績沒有變化，你怎麼判斷一個活動有沒有成功？" } },
+    { "id": "mkt-r1", "type": "reverse", "text": { "en": "Before we wrap up, what questions do you have for us?", "zh": "結束前，你有什麼問題想問我們？" } }
+  ]
+}

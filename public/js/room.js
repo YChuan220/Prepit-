@@ -1,85 +1,100 @@
-// Practice room: a 3D room seen from where you stand, an audience that reacts to how you present,
-// and on-device tracking of where you look, how you move and when you speak.
+// Interview room: a full-screen 3D interview seen from the candidate's chair.
+// The interviewer asks (voice + caption), the candidate taps the mouth button to answer within the
+// question's time, and the interviewer's face reacts to eye contact, hands and pauses as they go.
+// No scores on screen; eye contact and gestures are measured over answer time for the review.
 import { t, getLang } from './i18n.js';
-import { getConfig, saveSession, saveRecording, loadDeck, setReturnStep } from './store.js';
-import { roomTitle, audienceLabel, audienceCount, languageLabel, goalLabel } from './labels.js';
-import { venueFor } from './venues.js';
+import { getConfig, getProfile, saveSession, saveRecording, loadDeck, setReturnStep } from './store.js';
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
+import { normalizeBank, planInterview, questionText, FIELDS } from './questions.js';
+import { updateRegard, PERSONALITY } from './face-model.js';
 
 const config = getConfig();
 const $ = (id) => document.getElementById(id);
 const L = (pair) => (getLang() === 'en' ? pair.en : pair.zh);
-const timeLimit = Number(config.timeLimit) || 180;
-const venue = venueFor(config, audienceCount(config));
 const DEBUG = /debug/.test(location.search + location.hash);
+const params = new URLSearchParams(location.search);
 
-/** How many people sit in each room. */
-function seatsFor(v) {
-  const n = audienceCount(config);
-  return { office: n <= 1 ? 1 : 2, meeting: Math.min(7, Math.max(3, n)), classroom: 30, lecture: 96, conference: 240 }[v.id];
-}
+/* ---------- what kind of interview ---------- */
+const FORMAT = (() => {
+  const f = params.get('format') || config.format;
+  if (f === 'oneOnOne' || f === 'panel') return f;
+  return config.venue === 'meeting' ? 'panel' : 'oneOnOne';
+})();
+const PERSONA = params.get('personality') || config.personality || 'warm';
+const FIELD = (() => {
+  const f = params.get('field') || config.field || getProfile()?.answers?.field?.value;
+  return FIELDS.includes(f) ? f : 'startup';
+})();
+const DURATION = Number(params.get('sec')) || Number(config.interviewSec) || Number(config.timeLimit) || 60;
+// Questions are spoken in the language the user practises in; the interface follows the UI language.
+const SPEAK_LANG = config.practiceLanguage === 'zh' || config.practiceLanguage === 'en' ? config.practiceLanguage : getLang();
 
 const state = {
   phase: 'camera', // camera | loading | calibrate | ready | live | ended
+  step: 'intro', // live steps: intro | asking | waiting | answering | thinking | closing
   stream: null,
   tracker: null,
   stage: null,
-  audience: null,
   recorder: null,
   chunks: [],
   paused: false,
   ending: false,
   leaving: false,
-  elapsed: 0,
-  micOn: true,
-  calibStep: 0, // 0 idle, 1 room, 2 notes, 3 done
-  log: [],
-  cue: null,
-  say: null,
-  question: null,
-  asked: false,
-  room: { avg: 0.65, present: 0, total: 0, left: 0 },
+  calibStep: 0,
+  plan: [],
+  qi: -1,
+  asker: 0,
+  remaining: DURATION,
+  answerLeft: null,
+  answerTotal: 0,
+  answerStarted: 0,
+  timeUpFlash: false,
+  regard: 0,
+  silentFor: 0,
+  lastMoveAt: -99,
+  voice: (() => {
+    try {
+      return localStorage.getItem('prep:voice') !== 'off';
+    } catch {
+      return true;
+    }
+  })(),
   deck: null,
   slide: 1,
   slides: 0,
 };
 
-/* Metrics for the review, accumulated every tick while live. */
-const M = {
-  time: 0,
-  face: 0,
-  eyeOn: 0,
-  down: 0,
-  gesture: 0,
-  speaking: 0,
-  bins: [0, 0, 0],
-  readStreak: 0,
-  silenceStreak: 0,
-  eyeStreak: 0,
-  events: [],
-  attention: [],
-};
-const addEvent = (e) => {
-  M.events.push({ ...e, t: Math.max(0, Math.round(e.t ?? state.elapsed)) });
-};
+/* Measured over answer time only (the interviewer's turn does not count). */
+const M = { time: 0, face: 0, eyeOn: 0, down: 0, gesture: 0, hands: 0, speaking: 0, bins: [0, 0, 0], events: [], regard: [], answers: [] };
+const pctOf = (x) => (M.time ? Math.round((x / M.time) * 100) : 0);
+let liveT = 0; // seconds since the interview started
+const addEvent = (type, extra = {}) => M.events.push({ type, t: Math.round(liveT), ...extra });
+
+/* ---------- question bank ---------- */
+async function loadPlan() {
+  try {
+    const res = await fetch(`data/questions/${FIELD}.json`, { cache: 'no-cache' });
+    const bank = normalizeBank(await res.json(), FIELD);
+    state.plan = planInterview(bank, { durationSec: DURATION, seed: Number(params.get('seed')) || (Date.now() % 100000) });
+  } catch (err) {
+    console.error('[room] question bank', err);
+    state.plan = [{ id: 'fallback', type: 'fixed', text: { en: 'Please introduce yourself.', zh: '請先自我介紹。' }, answerSec: 60, open: false }];
+  }
+}
 
 /* ---------- 3D stage ---------- */
 async function buildStage() {
   try {
-    const { createStage } = await import('./scene3d.js');
-    const { createAudience } = await import('./audience.js');
-    state.stage = createStage($('stage3d'), { venue: venue.id, count: seatsFor(venue), seed: 7 });
-    state.audience = createAudience({ stage: state.stage, small: venue.small, onEvent: onRoomEvent });
-    state.room = state.audience.stats();
-    $('stage3d').setAttribute('aria-label', `${L(venue.label)} · ${state.room.total}`);
+    const { createInterviewStage } = await import('./interview3d.js');
+    state.stage = createInterviewStage($('stage3d'), { format: FORMAT, personality: PERSONA, seed: 7 });
+    $('stage3d').setAttribute('aria-label', t(`iv_format_${FORMAT}`));
   } catch (err) {
     console.error(err);
-    $('stage-wrap').insertAdjacentHTML(
+    $('main').insertAdjacentHTML(
       'beforeend',
-      `<p class="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-corner border-detail border-outline bg-amber p-4 text-center font-semibold">${esc(t('room_no3d'))}</p>`,
+      `<p class="absolute inset-x-6 top-1/2 z-10 -translate-y-1/2 rounded-corner border-detail border-outline bg-amber p-4 text-center font-semibold">${esc(t('room_no3d'))}</p>`,
     );
   }
-  renderStatus();
 }
 
 /* ---------- camera + tracking ---------- */
@@ -88,8 +103,6 @@ async function enableCamera() {
     state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: true });
     const v = $('self-video');
     v.srcObject = state.stream;
-    v.classList.remove('hidden');
-    $('cam-off').classList.add('hidden');
     await v.play().catch(() => {});
   } catch {
     state.stream = null;
@@ -102,12 +115,12 @@ async function startTracking() {
   renderOverlay();
   const { createTracker } = await import('./tracker.js');
   state.tracker = createTracker({ video: $('self-video'), stream: state.stream });
-  window.__prep = { tracker: state.tracker, state, metrics: M };
+  window.__prep = { tracker: state.tracker, state, metrics: M, stage: () => state.stage };
   state.tracker.onUpdate(onSignals);
   await state.tracker.ready;
   state.phase = state.tracker.status === 'ready' && !state.tracker.calibrated ? 'calibrate' : 'ready';
   renderOverlay();
-  renderSignals();
+  renderHud();
 }
 
 let lastHead = 0;
@@ -119,7 +132,6 @@ function onSignals(s) {
   }
 }
 
-// Four targets: the middle of the room, its left and right edges, then the notes below.
 const CALIB_STEPS = ['center', 'left', 'right', 'notes'];
 async function runCalibration() {
   const tr = state.tracker;
@@ -127,14 +139,139 @@ async function runCalibration() {
   for (let i = 0; i < CALIB_STEPS.length; i++) {
     state.calibStep = i + 1;
     renderOverlay();
-    await new Promise((r) => setTimeout(r, 700)); // time to move the eyes
+    await new Promise((r) => setTimeout(r, 700));
     await tr.calibrate(CALIB_STEPS[i]);
   }
   state.calibStep = 0;
   state.calibWarn = !tr.horizontalOk;
   state.phase = state.calibWarn ? 'calibrate' : 'ready';
   renderOverlay();
-  renderSignals();
+}
+
+/* ---------- interviewer voice (on-device speech synthesis, captions always on) ---------- */
+let voices = [];
+function loadVoices() {
+  try {
+    voices = window.speechSynthesis?.getVoices() || [];
+  } catch {
+    voices = [];
+  }
+}
+loadVoices();
+window.speechSynthesis?.addEventListener?.('voiceschanged', loadVoices);
+
+function pickVoice(lang) {
+  const want = lang === 'zh' ? [/zh[-_]TW/i, /zh[-_]HK/i, /zh/i] : [/en[-_]US/i, /en[-_]GB/i, /en/i];
+  for (const re of want) {
+    const v = voices.find((x) => re.test(x.lang) && x.localService) || voices.find((x) => re.test(x.lang));
+    if (v) return v;
+  }
+  return null;
+}
+
+/** Speak a line; resolves when done (or after an estimate when speech is off or unavailable). */
+function say(text, { who = 0 } = {}) {
+  const estimate = Math.min(12000, Math.max(1600, text.length * (SPEAK_LANG === 'zh' ? 230 : 70)));
+  state.stage?.setMode(who, 'speak');
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(fallback);
+      state.stage?.setMode(who, 'listen');
+      resolve();
+    };
+    // If speech never reports the end (no voices, background tab), the caption still moves on.
+    const fallback = setTimeout(finish, state.voice && window.speechSynthesis ? estimate * 1.8 + 1500 : estimate);
+    if (!state.voice || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = SPEAK_LANG === 'zh' ? 'zh-TW' : 'en-US';
+      const v = pickVoice(SPEAK_LANG);
+      if (v) u.voice = v;
+      const P = PERSONALITY[state.stage?.people?.[who]?.personality || PERSONA];
+      u.rate = P === PERSONALITY.strict ? 1.08 : 0.98;
+      u.pitch = P === PERSONALITY.strict ? 0.9 : 1.05;
+      u.onend = finish;
+      u.onerror = finish;
+      window.speechSynthesis.speak(u);
+    } catch {
+      /* captions carry on */
+    }
+  });
+}
+
+/* ---------- the interview ---------- */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const current = () => state.plan[state.qi] || null;
+
+async function nextQuestion() {
+  if (state.ending) return;
+  state.qi += 1;
+  const q = current();
+  // Out of questions, or not enough time left for a real answer: close the interview.
+  if (!q || (state.qi > 0 && state.remaining < 20)) return closeInterview();
+  const count = state.stage?.count || 1;
+  state.asker = count === 1 ? 0 : [1, 0, 2][state.qi % 3];
+  for (let i = 0; i < count; i++) state.stage?.setLook(i, i === state.asker ? 'you' : state.asker);
+  state.step = 'asking';
+  addEvent('question', { id: q.id });
+  renderHud();
+  await say(questionText(q, SPEAK_LANG), { who: state.asker });
+  if (state.ending) return;
+  for (let i = 0; i < count; i++) state.stage?.setLook(i, 'you');
+  state.step = 'waiting';
+  state.silentFor = 0;
+  renderHud();
+  $('btn-answer').focus({ preventScroll: true });
+}
+
+function startAnswer() {
+  const q = current();
+  if (!q || state.step !== 'waiting') return;
+  state.step = 'answering';
+  state.answerStarted = liveT;
+  // Never longer than what is left of the interview.
+  state.answerLeft = q.open ? null : Math.min(q.answerSec, state.remaining);
+  state.answerTotal = state.answerLeft;
+  renderHud();
+}
+
+async function endAnswer(reason = 'tap') {
+  const q = current();
+  if (state.step !== 'answering' || !q) return;
+  M.answers.push({ id: q.id, type: q.type, seconds: Math.round(liveT - state.answerStarted), limit: q.answerSec, timeUp: reason === 'time' });
+  if (reason === 'time') addEvent('timeup', { id: q.id });
+  state.step = 'thinking';
+  state.timeUpFlash = reason === 'time';
+  renderHud();
+  // A beat of thought, then a reaction that matches how the answer looked.
+  const who = state.asker;
+  state.stage?.setMode(who, 'think');
+  await wait(1300);
+  state.timeUpFlash = false;
+  state.stage?.setMode(who, 'listen');
+  if (state.regard > 0.45) {
+    state.stage?.nod(who);
+    if (state.regard > 0.6) state.stage?.impress(who);
+  }
+  await wait(700);
+  nextQuestion();
+}
+
+async function closeInterview() {
+  if (state.step === 'closing' || state.ending) return;
+  if (state.step === 'answering') {
+    const q = current();
+    M.answers.push({ id: q.id, type: q.type, seconds: Math.round(liveT - state.answerStarted), limit: q.answerSec, timeUp: true });
+  }
+  state.step = 'closing';
+  renderHud();
+  const lead = (state.stage?.count || 1) === 1 ? 0 : 1;
+  await say(L({ en: "Thank you. That's all for today.", zh: '謝謝你，今天就到這裡。' }), { who: lead });
+  handleEnd();
 }
 
 /* ---------- live loop ---------- */
@@ -145,273 +282,199 @@ const TICK = 0.25;
 function tick() {
   if (state.paused || state.phase !== 'live') return;
   const s = state.tracker?.signals;
-  if (!s) return;
-  const sig = state.micOn ? s : { ...s, speaking: false };
-  state.room = state.audience ? state.audience.tick(TICK, sig) : state.room;
-
-  // Metrics.
-  M.time += TICK;
-  if (sig.face) M.face += TICK;
-  if (sig.eyeOn) {
-    M.eyeOn += TICK;
-    M.bins[sig.gazeX < -0.33 ? 0 : sig.gazeX > 0.33 ? 2 : 1] += TICK;
-  }
-  if (sig.down) M.down += TICK;
-  if (sig.gesture > 0.1 && sig.gesture < 0.75) M.gesture += TICK;
-  if (sig.speaking) M.speaking += TICK;
-
-  // Streaks become moments on the timeline.
-  M.readStreak = sig.down ? M.readStreak + TICK : 0;
-  if (Math.abs(M.readStreak - 6) < TICK / 2) {
-    addEvent({ type: 'reading', t: state.elapsed - 6 });
-    cue('reading');
-  }
-  M.silenceStreak = sig.speaking ? 0 : M.silenceStreak + TICK;
-  if (Math.abs(M.silenceStreak - 7) < TICK / 2) {
-    addEvent({ type: 'silence', t: state.elapsed - 7 });
-    cue('silence');
-  }
-  M.eyeStreak = sig.eyeOn ? M.eyeStreak + TICK : 0;
-  if (Math.abs(M.eyeStreak - 12) < TICK / 2) addEvent({ type: 'eye_good', t: state.elapsed - 12 });
-
-  // Coverage nudge once the room is big enough for it to matter.
-  if (!venue.small && Math.abs(M.time - 25) < TICK / 2) {
-    const tot = M.bins.reduce((a, b) => a + b, 0) || 1;
-    const weakest = M.bins.indexOf(Math.min(...M.bins));
-    if (M.bins[weakest] / tot < 0.12) cue(weakest === 0 ? 'coverLeft' : weakest === 2 ? 'coverRight' : 'coverCenter');
+  liveT += TICK;
+  if (s) {
+    if (s.handsVisible && s.gesture > 0.06) state.lastMoveAt = liveT;
+    const gesturing = Boolean(s.handsVisible) && liveT - state.lastMoveAt < 1.2;
+    const answering = state.step === 'answering';
+    if (answering) {
+      M.time += TICK;
+      if (s.face) M.face += TICK;
+      if (s.eyeOn) {
+        M.eyeOn += TICK;
+        M.bins[s.gazeX < -0.33 ? 0 : s.gazeX > 0.33 ? 2 : 1] += TICK;
+      }
+      if (s.down) M.down += TICK;
+      if (s.handsVisible) M.hands += TICK;
+      if (gesturing) M.gesture += TICK;
+      if (s.speaking) M.speaking += TICK;
+    }
+    // The interviewer reads you while you answer and while they wait for you to start.
+    if (answering || state.step === 'waiting') {
+      state.silentFor = s.speaking && answering ? 0 : state.silentFor + TICK;
+      state.regard = updateRegard(state.regard, { eyeOn: s.eyeOn, down: s.down, gesturing, speaking: answering && s.speaking, silentFor: state.silentFor }, TICK);
+      state.stage?.setRegard(state.regard);
+      // Occasional nods when it is going well; the warm interviewer nods more.
+      const rate = PERSONALITY[PERSONA]?.nodRate ?? 0.1;
+      if (answering && state.regard > 0.35 && Math.random() < rate * TICK) state.stage?.nod(state.asker);
+    }
   }
   renderSignals();
-  renderStatus();
 }
 
 function second() {
   if (state.paused || state.phase !== 'live') return;
-  state.elapsed += 1;
-  M.attention.push(Math.round(state.room.avg * 100));
-  renderTime();
-  // One question from the room in longer presentations.
-  if (!state.asked && config.scenario !== 'interview' && timeLimit >= 90 && state.elapsed >= Math.round(timeLimit * 0.45)) {
-    state.asked = true;
-    state.audience?.raiseHand();
-    state.question = QUESTIONS[config.scenario] || QUESTIONS.default;
-    addEvent({ type: 'question' });
-    renderQuestion();
+  state.remaining = Math.max(0, state.remaining - 1);
+  M.regard.push(Math.round(state.regard * 100) / 100);
+  if (state.step === 'answering' && state.answerLeft !== null) {
+    state.answerLeft = Math.max(0, state.answerLeft - 1);
+    if (state.answerLeft === 0) endAnswer('time');
   }
-  if (state.elapsed >= timeLimit) handleEnd();
-}
-
-const QUESTIONS = {
-  pitch: { en: 'How is this different from what already exists?', zh: '這跟現有的做法有什麼不同？' },
-  meeting: { en: 'What do you need from us to make this happen?', zh: '要做到這件事，你需要我們提供什麼？' },
-  thesis: { en: 'What is the main limitation of your method?', zh: '你的方法最大的限制是什麼？' },
-  default: { en: 'Could you give a concrete example?', zh: '可以舉一個具體的例子嗎？' },
-};
-
-/* ---------- room events -> cues, log, ending ---------- */
-const CUES = {
-  reading: { tone: 'amber', icon: 'eye-off', en: "You've been reading for a while. Look up and pick one person.", zh: '你看稿一陣子了。抬頭，挑一個人看著他說。' },
-  silence: { tone: 'amber', icon: 'pause', en: 'A long pause. Take a breath, then keep going.', zh: '停頓有點久。吸口氣，接著說下去。' },
-  coverLeft: { tone: 'mint', icon: 'arrow-left', en: 'Include the left side of the room too.', zh: '也看看左邊的觀眾。' },
-  coverRight: { tone: 'mint', icon: 'arrow-right', en: 'Include the right side of the room too.', zh: '也看看右邊的觀眾。' },
-  coverCenter: { tone: 'mint', icon: 'move-horizontal', en: 'Come back to the middle of the room.', zh: '視線回到中間的觀眾。' },
-  warning: { tone: 'pink', icon: 'triangle-alert', en: "They're losing patience. Get to your point.", zh: '對方開始不耐煩了，直接講重點。' },
-  left: { tone: 'pink', icon: 'door-open', en: 'Someone just left. Win the rest of the room back.', zh: '有人離開了。把剩下的人拉回來。' },
-  confused: { tone: 'amber', icon: 'circle-help', en: 'Someone looks lost. Say your main point in one sentence.', zh: '有人聽不懂了。用一句話講出重點。' },
-};
-let cueTimer = null;
-let lastCueAt = -99;
-function cue(kind) {
-  if (state.elapsed - lastCueAt < 6 && kind !== 'warning') return;
-  lastCueAt = state.elapsed;
-  state.cue = CUES[kind];
-  renderCue();
-  clearTimeout(cueTimer);
-  cueTimer = setTimeout(() => {
-    state.cue = null;
-    renderCue();
-  }, 4500);
-}
-
-const LOG_TEXT = {
-  left: { en: 'Someone stood up and left', zh: '有人起身離開' },
-  phone: { en: 'Someone started checking their phone', zh: '有人開始滑手機' },
-  confused: { en: 'Someone looked confused', zh: '有人一臉困惑' },
-  warning: { en: 'They are losing patience', zh: '對方開始不耐煩' },
-  ended: { en: 'They ended the conversation', zh: '對方結束了對話' },
-  reading: { en: 'You read your notes for 6+ seconds', zh: '你看稿超過 6 秒' },
-  silence: { en: 'Long silence', zh: '沉默太久' },
-  eye_good: { en: 'Held the room for 12 seconds', zh: '連續 12 秒看著觀眾' },
-  question: { en: 'A hand went up with a question', zh: '有人舉手提問' },
-};
-let phoneLogged = 0;
-function onRoomEvent(e) {
-  if (e.type === 'phone' && phoneLogged++ > 2) return;
-  addEvent(e);
-  addLog(e.type);
-  if (CUES[e.type]) cue(e.type);
-  if (e.type === 'ended') endedByRoom();
-}
-
-function addLog(type) {
-  state.log = [{ time: state.elapsed, type }, ...state.log].slice(0, 6);
-  renderLog();
-}
-
-function endedByRoom() {
-  state.say = venue.id === 'office'
-    ? { en: "I think we'll stop here. Thanks for coming in.", zh: '我想今天就先到這裡吧，謝謝你。' }
-    : { en: "Let's wrap up here — we'll follow up later.", zh: '我們先到這裡，之後再說吧。' };
-  renderSay();
-  clearInterval(tickTimer);
-  clearInterval(secTimer);
-  setTimeout(() => {
-    state.phase = 'ended';
-    renderOverlay();
-  }, 1600);
+  if (state.remaining === 0 && !['closing'].includes(state.step)) closeInterview();
+  renderClock();
+  renderAnswer();
 }
 
 /* ---------- rendering ---------- */
-function renderChips() {
-  const lang = getLang();
-  $('back-label').textContent = t(config.origin === 'today' ? 'room_backToday' : config.origin === 'hub' ? 'room_backHub' : config.origin === 'onboarding' ? 'room_backOnboarding' : 'room_backSetup');
-  const chips = [
-    ['users', audienceLabel(config, lang) || '—'],
-    ['globe', languageLabel(config)],
-    ['target', goalLabel(config, lang)],
-  ];
-  $('info-chips').innerHTML = chips.map(([ic, v]) => `<li class="chip">${icon(ic, 'h-3.5 w-3.5 text-accent')}${esc(v)}</li>`).join('');
-  $('room-title').textContent = roomTitle(config, lang);
-  const message = config.keyMessages?.split('\n').find((l) => l.trim());
-  $('screen-message').textContent = message || t('room_keyMessagePh');
-  $('time-limit').textContent = fmtTime(timeLimit);
+function eyeState(s) {
+  const tr = state.tracker;
+  if (!tr) return null;
+  if (tr.status !== 'ready') return ['bg-rule', t('iv_eyeSim')];
+  if (!s?.face) return ['bg-pink', t('iv_eyeNoFace')];
+  if (s.down) return ['bg-amber', t('iv_eyeDown')];
+  if (!s.eyeOn) return ['bg-amber', t('iv_eyeAway')];
+  if (FORMAT === 'panel') return ['bg-mint', t(s.gazeX < -0.33 ? 'iv_eyeLeft' : s.gazeX > 0.33 ? 'iv_eyeRight' : 'iv_eyeMid')];
+  return ['bg-mint', t('iv_eyeYou')];
 }
 
-function renderStatus() {
-  $('venue-chip').innerHTML = `${icon(venue.icon, 'h-3.5 w-3.5 text-accent')}${esc(L(venue.label))}`;
-  const r = state.room;
-  $('present-chip').innerHTML = `${icon('user-round', 'h-3 w-3')}${r.present}/${r.total}`;
-  const pct = Math.round(r.avg * 100);
-  const bar = $('attention-bar');
-  bar.style.width = `${pct}%`;
-  bar.className = `transition-[width] duration-500 ${pct > 60 ? 'bg-mint' : pct > 38 ? 'bg-amber' : 'bg-pink'}`;
-  refreshIcons();
-}
-
-function gazeState(s) {
-  if (!s || !state.tracker) return null;
-  if (!s.face) return ['bg-pink', 'scan-face', t('room_gazeNoFace')];
-  if (s.down) return ['bg-amber', 'eye-off', t('room_gazeNotes')];
-  if (s.eyeOn) return ['bg-mint', 'eye', t('room_gazeRoom')];
-  return ['bg-amber', 'move-horizontal', t('room_gazeAway')];
-}
-
-const pctOf = (x) => (M.time ? Math.round((x / M.time) * 100) : 0);
 function renderSignals() {
   const s = state.tracker?.signals;
   const tr = state.tracker;
-  const g = gazeState(s);
-  const dot = s?.face && !s.down ? Math.round(50 + Math.max(-1, Math.min(1, s.gazeX)) * 45) : null;
-  $('gaze-chip').innerHTML = g
-    ? `<span class="h-2.5 w-2.5 shrink-0 rounded-full border border-outline ${g[0]}"></span><span class="min-w-0 flex-1 truncate">${esc(g[2])}</span>
-       <span class="relative h-2 w-10 shrink-0 rounded-full border border-outline bg-selection" title="${esc(t('room_gazeWhere'))}">${dot == null ? '' : `<span class="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-outline bg-accent" style="left:${dot}%"></span>`}</span>`
-    : `<span class="truncate">${esc(t('room_selfView'))}</span>`;
-
-  $('tracking-note').textContent = !tr
-    ? t('room_trackOff')
-    : tr.status === 'ready'
-      ? tr.hasPose()
-        ? t('room_trackOn')
-        : t('room_trackEyesOnly')
-      : tr.status === 'loading'
-        ? t('room_trackLoading')
-        : tr.reason === 'no-camera'
-          ? t('room_trackNoCam')
-          : t('room_trackSim');
-
-  if (tr?.status === 'ready') {
-    const dbg = DEBUG && s?.raw ? ` [gx ${s.raw.gx} · dn ${s.raw.dn} / ${s.raw.thr} · x ${s.gazeX.toFixed(2)}]` : '';
-    $('tracking-note').innerHTML = `${esc($('tracking-note').textContent + dbg)} ${state.phase === 'live' ? '' : `<button type="button" id="btn-recal" class="ml-1 font-bold text-accent underline">${esc(t('room_recalibrate'))}</button>`}`;
+  const e = eyeState(s);
+  const dbg = DEBUG && s?.raw ? ` · gx ${s.raw.gx} dn ${s.raw.dn}/${s.raw.thr}` : '';
+  $('eye-pill').hidden = !e;
+  if (e) {
+    $('eye-pill').innerHTML = `${icon('eye', 'h-4 w-4')}<span class="iv-dot ${e[0]}"></span><span class="truncate"><span class="sr-only">${esc(t('iv_eyeLabel'))}: </span>${esc(e[1] + dbg)}</span>`;
   }
-  const live = (on) => `<span class="ml-auto inline-flex h-2.5 w-2.5 rounded-full border border-outline ${on ? 'bg-mint' : 'bg-rule'}"></span>`;
-  const row = (ic, label, value, extra = '') => `
-    <li class="rounded-corner border-detail border-outline bg-panel p-3">
-      <p class="flex items-center gap-2 text-meta font-bold">${icon(ic, 'h-4 w-4 text-accent')}<span>${esc(label)}</span>${extra}</p>
-      ${value}
-    </li>`;
-  const meter = (pct, fill) => `<div class="meter mt-2"><span class="${fill}" style="width:${pct}%"></span></div>`;
-  const tot = M.bins.reduce((a, b) => a + b, 0) || 1;
-  const cover = `<div class="mt-2 grid grid-cols-3 gap-1.5">${M.bins
-    .map((b, i) => {
-      const share = b / tot;
-      return `<span class="flex h-7 items-center justify-center rounded-[8px] border-detail border-outline text-[11px] font-bold ${share > 0.2 ? 'bg-mint' : share > 0.08 ? 'bg-amber' : 'bg-panel'}">${esc(t(['room_left', 'room_center', 'room_right'][i]))}</span>`;
-    })
-    .join('')}</div>`;
-  $('signal-list').innerHTML = [
-    row('eye', t('room_sigEye'), meter(pctOf(M.eyeOn), 'bg-mint'), `<span class="ml-auto tabular-nums">${pctOf(M.eyeOn)}%</span>`),
-    row('notebook-text', t('room_sigNotes'), meter(pctOf(M.down), 'bg-amber'), `<span class="ml-auto tabular-nums">${pctOf(M.down)}%</span>`),
-    row('hand', t('room_sigGesture'), meter(Math.round((s?.gesture || 0) * 100), 'bg-accent'), tr?.hasPose?.() || tr?.status === 'simulated' ? '' : `<span class="ml-auto text-[11px] text-ink/60">${esc(t('room_sigNA'))}</span>`),
-    row('audio-lines', t('room_sigVoice'), meter(Math.round((s?.level || 0) * 100), 'bg-pink'), live(s?.speaking && state.micOn)),
-    venue.id === 'office' ? '' : row('move-horizontal', t('room_sigCover'), cover),
-  ].join('');
+  let hand = null;
+  if (tr) {
+    if (tr.status === 'ready' && !tr.hasPose?.()) hand = ['bg-rule', t('iv_handNA')];
+    else if (!s?.handsVisible) hand = ['bg-rule', t('iv_handOff')];
+    else if (liveT - state.lastMoveAt < 1.2 || tr.status !== 'ready') hand = ['bg-mint', t('iv_handOn')];
+    else hand = ['bg-amber', t('iv_handStill')];
+  }
+  $('hand-pill').hidden = !hand;
+  if (hand) {
+    $('hand-pill').innerHTML = `${icon('hand', 'h-4 w-4')}<span class="iv-dot ${hand[0]}"></span><span class="sr-only">${esc(t('iv_handLabel'))}: </span><span class="hidden lg:inline">${esc(hand[1])}</span>`;
+    $('hand-pill').title = `${t('iv_handLabel')}: ${hand[1]}`;
+  }
   refreshIcons();
 }
 
-function renderLog() {
-  const el = $('reaction-log');
-  if (!state.log.length) {
-    el.innerHTML = `<li class="rounded-corner border-detail border-dashed border-rule p-4 text-center text-meta text-ink/70">${esc(state.phase === 'live' ? t('room_listening') : t('room_beforeStart'))}</li>`;
-    return;
-  }
-  el.innerHTML = state.log
-    .map(
-      (e) => `
-      <li class="flex items-start gap-2.5 rounded-corner border-detail border-outline bg-panel p-3 text-meta">
-        <span class="font-display font-extrabold tabular-nums text-accent">${fmtTime(e.time)}</span>
-        <span class="font-medium">${esc(L(LOG_TEXT[e.type] || { en: e.type, zh: e.type }))}</span>
-      </li>`,
-    )
-    .join('');
+function renderClock() {
+  const box = $('time-box');
+  box.hidden = state.phase !== 'live';
+  $('time-left').textContent = fmtTime(state.remaining);
+  $('time-bar').style.width = `${(state.remaining / DURATION) * 100}%`;
+  box.dataset.warn = state.remaining <= 10 ? '2' : state.remaining <= 60 && DURATION > 60 ? '1' : state.remaining <= 30 ? '1' : '0';
 }
 
-function renderCue() {
-  const c = state.cue;
-  $('live-cue').innerHTML = c
-    ? `<div class="flex items-start gap-2.5 rounded-corner border-detail border-outline bg-panel p-3 shadow-hard-sm pop-in">
-        <span class="tile-icon h-8 w-8 shrink-0 bg-${c.tone}">${icon(c.icon, 'h-4 w-4')}</span>
-        <p class="text-label font-semibold leading-snug">${esc(L(c))}</p>
-      </div>`
-    : '';
-  refreshIcons();
-}
-
-function renderSay() {
-  $('room-say').innerHTML = state.say ? `<p class="speech pop-in max-w-md !bg-panel text-center font-display text-lg font-bold">“${esc(L(state.say))}”</p>` : '';
+function moodKey() {
+  const r = state.regard;
+  if (PERSONA === 'strict') return r < -0.25 ? 'iv_mood_doubt' : r > 0.55 ? 'iv_mood_focus' : 'iv_mood_flat';
+  return r > 0.45 ? 'iv_mood_keen' : r > 0 ? 'iv_mood_focus' : r > -0.3 ? 'iv_mood_flat' : 'iv_mood_doubt';
 }
 
 function renderQuestion() {
-  const el = $('question');
-  if (!state.question) {
-    el.innerHTML = '';
-    return;
-  }
-  el.innerHTML = `
-    <div class="mx-auto flex max-w-xl items-start gap-4">
-      <span class="tile-icon mt-1 h-11 w-11 bg-amber">${icon('hand', 'h-5 w-5')}</span>
-      <div class="speech flex-1 !bg-selection !px-5 !py-4">
-        <p class="text-label font-bold">${esc(t('room_question'))}</p>
-        <p class="mt-1 font-display text-lg font-bold">“${esc(L(state.question))}”</p>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <button type="button" id="btn-take" class="btn btn-primary btn-sm">${esc(t('room_takeQuestion'))}</button>
-          <button type="button" id="btn-later" class="btn btn-secondary btn-sm">${esc(t('room_later'))}</button>
-        </div>
-      </div>
+  const card = $('q-card');
+  const q = current();
+  card.hidden = state.phase !== 'live';
+  if (card.hidden) return;
+  const statusKey = {
+    intro: 'iv_status_intro',
+    asking: 'iv_status_asking',
+    waiting: 'iv_status_waiting',
+    answering: 'iv_status_listening',
+    thinking: 'iv_status_thinking',
+    closing: 'iv_status_closing',
+  }[state.step];
+  const statusDot = { asking: 'bg-accent', waiting: 'bg-amber', answering: 'bg-mint', thinking: 'bg-selection', closing: 'bg-rule', intro: 'bg-rule' }[state.step];
+  const who = (state.stage?.count || 1) === 1 ? t('iv_who_only') : t(`iv_who_${state.asker}`);
+  const typeTint = { fixed: 'bg-mint', unexpected: 'bg-pink', reverse: 'bg-amber' }[q?.type] || 'bg-selection';
+  const text = state.step === 'closing' ? L({ en: "Thank you. That's all for today.", zh: '謝謝你，今天就到這裡。' }) : q ? questionText(q, SPEAK_LANG) : '';
+  card.innerHTML = `
+    <div class="flex flex-wrap items-center gap-1.5 text-[12px] font-bold">
+      ${q ? `<span class="rounded-full border-2 border-outline bg-panel px-2 py-0.5 tabular-nums">${esc(t('iv_qOf').replace('{n}', state.qi + 1).replace('{total}', state.plan.length))}</span>` : ''}
+      ${q ? `<span class="rounded-full border-2 border-outline ${typeTint} px-2 py-0.5">${esc(t(`iv_type_${q.type}`))}</span>` : ''}
+    </div>
+    <p class="mt-2 font-display text-[clamp(15px,1.7vw,21px)] font-bold leading-snug">${state.step === 'asking' || text ? `“${esc(text)}”` : ''}</p>
+    <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-dashed border-rule pt-2 text-[12px] font-semibold text-ink/80">
+      <span class="inline-flex items-center gap-1.5"><span class="iv-dot ${statusDot} ${state.step === 'asking' || state.step === 'thinking' ? 'animate-pulse' : ''}"></span>${esc(who)} · ${esc(t(statusKey))}${state.step === 'asking' || state.step === 'thinking' ? '…' : ''}</span>
+      <span class="inline-flex items-center gap-1">${icon('smile', 'h-3.5 w-3.5')}${esc(t('iv_mood'))}${getLang() === 'zh' ? '：' : ': '}${esc(t(moodKey()))}</span>
     </div>`;
   refreshIcons();
 }
 
+const MOUTH_SVG = (active) => `
+  <svg viewBox="0 0 40 40" class="h-8 w-8" aria-hidden="true">
+    <path d="M5 19 Q12 11 20 15 Q28 11 35 19 Q28 30 20 30 Q12 30 5 19 Z" fill="${active ? '#ff78c5' : '#f39ab8'}" stroke="#252b3a" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M7 19.5 Q20 23 33 19.5" fill="none" stroke="#252b3a" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`;
+
+function renderAnswer() {
+  const btn = $('btn-answer');
+  const hint = $('answer-hint');
+  const live = state.phase === 'live';
+  btn.hidden = !live;
+  hint.hidden = !live;
+  if (!live) return;
+  const q = current();
+  const step = state.step;
+  const canTap = step === 'waiting' || step === 'answering';
+  btn.disabled = !canTap;
+  let st = 'asking';
+  let label = t('iv_ansAsking');
+  let face = MOUTH_SVG(false);
+  if (state.timeUpFlash) {
+    st = 'asking';
+    label = t('iv_ansTimeUp');
+    face = icon('alarm-clock-off', 'h-7 w-7');
+  } else if (step === 'waiting') {
+    st = 'ready';
+    label = t('iv_ansReady');
+    face = MOUTH_SVG(true);
+  } else if (step === 'answering' && state.answerLeft === null) {
+    st = 'open';
+    label = `${t('iv_ansOpen')} · ${t('iv_ansStop')}`;
+    face = `<span class="font-display text-lg font-extrabold tabular-nums">${fmtTime(liveT - state.answerStarted)}</span>`;
+  } else if (step === 'answering') {
+    st = 'answering';
+    label = t('iv_ansStop');
+    face = `<span class="font-display text-xl font-extrabold tabular-nums">${state.answerLeft}</span>`;
+    btn.style.setProperty('--p', String(state.answerTotal ? state.answerLeft / state.answerTotal : 0));
+    btn.dataset.warn = state.answerLeft <= 10 ? '1' : '0';
+  } else if (step === 'thinking') {
+    label = t('iv_ansThinking');
+  } else if (step === 'closing') {
+    label = t('iv_status_closing');
+  }
+  btn.dataset.state = st;
+  $('answer-face').innerHTML = face;
+  btn.setAttribute('aria-label', step === 'answering' && state.answerLeft !== null ? `${t('iv_ansStop')} · ${t('iv_secLeft').replace('{s}', state.answerLeft)}` : label);
+  hint.textContent = label;
+  refreshIcons();
+}
+
+function renderVoice() {
+  const b = $('btn-voice');
+  b.innerHTML = icon(state.voice ? 'volume-2' : 'volume-x', 'h-5 w-5');
+  b.setAttribute('aria-pressed', String(state.voice));
+  b.setAttribute('aria-label', t(state.voice ? 'iv_voiceOn' : 'iv_voiceOff'));
+  b.title = t(state.voice ? 'iv_voiceOn' : 'iv_voiceOff');
+  refreshIcons();
+}
+
+function renderHud() {
+  renderSignals();
+  renderClock();
+  renderQuestion();
+  renderAnswer();
+  renderVoice();
+}
+
 function renderOverlay() {
   const el = $('overlay');
-  const card = (inner) => `<div class="w-full max-w-md rounded-[22px] border-line border-outline bg-panel p-5 text-center shadow-hard md:p-6">${inner}</div>`;
+  const card = (inner, wide = false) => `<div class="iv-card m-auto w-full ${wide ? 'max-w-xl' : 'max-w-md'} rounded-[22px] border-line border-outline bg-panel p-5 text-center shadow-hard md:p-6">${inner}</div>`;
   el.hidden = state.phase === 'live';
   const aiming = state.phase === 'calibrate' && state.calibStep > 0;
   el.classList.toggle('!bg-transparent', aiming);
@@ -434,15 +497,15 @@ function renderOverlay() {
   } else if (state.phase === 'calibrate') {
     const step = CALIB_STEPS[state.calibStep - 1];
     if (step === 'notes') {
-      el.innerHTML = `<div class="absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 text-center">
-          <p class="rounded-full border-detail border-outline bg-panel px-4 py-2 text-label font-bold shadow-hard-sm">${esc(t('room_calibNotes'))}</p>
+      el.innerHTML = `<div class="absolute inset-x-0 bottom-6 flex flex-col items-center gap-2 text-center">
+          <p class="rounded-full border-detail border-outline bg-panel px-4 py-2 text-label font-bold shadow-hard-sm">${esc(t('iv_calibNotes'))}</p>
           <span class="tile-icon h-10 w-10 animate-bounce bg-amber">${icon('arrow-down', 'h-5 w-5')}</span>
         </div>`;
     } else if (step) {
       const left = { center: '50%', left: '9%', right: '91%' }[step];
       el.innerHTML = `
-        <span class="calib-dot absolute top-[45%] -translate-x-1/2 -translate-y-1/2" style="left:${left}"></span>
-        <p class="absolute inset-x-0 bottom-5 mx-auto w-fit rounded-full border-detail border-outline bg-panel px-4 py-2 text-center text-label font-bold shadow-hard-sm">
+        <span class="calib-dot absolute top-[42%] -translate-x-1/2 -translate-y-1/2" style="left:${left}"></span>
+        <p class="absolute inset-x-0 bottom-6 mx-auto w-fit rounded-full border-detail border-outline bg-panel px-4 py-2 text-center text-label font-bold shadow-hard-sm">
           ${esc(t('room_calibDot'))} <span class="tabular-nums text-ink/60">${state.calibStep}/4</span>
         </p>`;
     } else {
@@ -457,52 +520,30 @@ function renderOverlay() {
     }
   } else if (state.phase === 'ready') {
     const sim = state.tracker?.status !== 'ready';
+    const minutes = Math.max(1, Math.round(DURATION / 60));
     el.innerHTML = card(`
-      <span class="tile-icon mx-auto h-12 w-12 bg-amber">${icon(venue.icon, 'h-6 w-6')}</span>
-      <h2 class="subheading mt-3">${esc(L(venue.label))} · ${esc(L(venue.size))}</h2>
-      <ul class="mt-3 space-y-1.5 text-left text-meta leading-relaxed text-ink/85">
-        <li class="flex gap-2">${icon('eye', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('room_tip1'))}</span></li>
-        <li class="flex gap-2">${icon('move-horizontal', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('room_tip2'))}</span></li>
-        <li class="flex gap-2">${icon(venue.small ? 'door-closed' : 'door-open', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t(venue.small ? 'room_tipSmall' : 'room_tipBig'))}</span></li>
+      <span class="iv-short-hide tile-icon mx-auto h-12 w-12 bg-amber">${icon(FORMAT === 'panel' ? 'users' : 'user-round', 'h-6 w-6')}</span>
+      <h2 class="subheading mt-3">${esc(t(`iv_format_${FORMAT}`))}</h2>
+      <p class="mt-1 flex flex-wrap justify-center gap-1.5 text-[12px] font-bold">
+        <span class="chip">${esc(t(`iv_field_${FIELD}`))}</span>
+        <span class="chip">${esc(t(`iv_pers_${PERSONA}`))}</span>
+        <span class="chip">${esc(t('iv_readyMeta').replace('{minutes}', minutes).replace('{n}', state.plan.length || '…'))}</span>
+      </p>
+      <ul class="mt-4 grid gap-x-5 gap-y-1.5 text-left sm:grid-cols-2 text-meta leading-relaxed text-ink/85">
+        <li class="flex gap-2">${icon('mic', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip1'))}</span></li>
+        <li class="flex gap-2">${icon('eye', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip2'))}</span></li>
+        <li class="flex gap-2">${icon('hand', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip3'))}</span></li>
+        <li class="flex gap-2">${icon('eye-off', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyNoScore'))}</span></li>
       </ul>
       ${sim ? `<p class="mt-3 rounded-corner border-detail border-outline bg-selection p-2.5 text-meta">${esc(t('room_simNotice'))}</p>` : ''}
-      <button type="button" id="btn-start" class="btn btn-primary btn-lg mt-5">${icon('play', 'h-5 w-5')}${esc(t('room_start'))}</button>`);
+      <button type="button" id="btn-start" class="btn btn-primary btn-lg mt-5" ${state.plan.length ? '' : 'disabled'}>${icon('play', 'h-5 w-5')}${esc(t(state.plan.length ? 'iv_start' : 'iv_loadingBank'))}</button>`, true);
   } else if (state.phase === 'ended') {
     el.innerHTML = card(`
-      <span class="tile-icon mx-auto h-12 w-12 bg-pink">${icon('door-closed', 'h-6 w-6')}</span>
-      <h2 class="subheading mt-3">${esc(t('room_endedTitle'))}</h2>
-      <p class="mt-1 text-meta leading-relaxed text-ink/80">${esc(t('room_endedBody'))}</p>
-      <button type="button" id="btn-see-review" class="btn btn-primary mt-5">${esc(t('room_endedCta'))}${icon('arrow-right', 'h-5 w-5')}</button>`);
+      <span class="tile-icon mx-auto h-12 w-12 bg-mint">${icon('loader', 'h-6 w-6 animate-spin')}</span>
+      <h2 class="subheading mt-3">${esc(t('iv_status_closing'))}</h2>`);
   }
   refreshIcons();
   el.querySelector('button')?.focus({ preventScroll: true });
-}
-
-function renderControls() {
-  $('live-controls').hidden = state.phase !== 'live';
-  $('pause-label').textContent = state.paused ? t('room_resume') : t('room_pause');
-  $('pause-icon').innerHTML = icon(state.paused ? 'play' : 'pause', 'h-5 w-5');
-  $('btn-mic').setAttribute('aria-pressed', String(state.micOn));
-  $('btn-mic').classList.toggle('!bg-rule', !state.micOn);
-  refreshIcons();
-}
-
-function renderTime() {
-  $('timer').textContent = fmtTime(state.elapsed);
-  $('progress').style.width = `${Math.min((state.elapsed / timeLimit) * 100, 100)}%`;
-}
-
-function renderAll() {
-  renderChips();
-  renderStatus();
-  renderSignals();
-  renderLog();
-  renderCue();
-  renderSay();
-  renderQuestion();
-  renderOverlay();
-  renderControls();
-  renderTime();
 }
 
 /* ---------- session control ---------- */
@@ -520,34 +561,46 @@ function startRecording() {
   }
 }
 
-function begin() {
+async function begin() {
   state.phase = 'live';
-  state.elapsed = 0;
-  state.paused = false;
+  state.step = 'intro';
+  state.remaining = DURATION;
+  liveT = 0;
   renderOverlay();
-  renderControls();
-  renderLog();
+  renderHud();
   tickTimer = setInterval(tick, TICK * 1000);
   secTimer = setInterval(second, 1000);
   startRecording();
-  $('btn-pause').focus({ preventScroll: true });
+  await wait(900);
+  nextQuestion();
 }
 
-function handlePause() {
-  state.paused = !state.paused;
+function handlePause(paused = !state.paused) {
+  state.paused = paused;
   state.stage?.pause(state.paused);
+  if (state.paused) window.speechSynthesis?.pause?.();
+  else window.speechSynthesis?.resume?.();
   if (state.recorder) {
     if (state.paused && state.recorder.state === 'recording') state.recorder.pause();
     if (!state.paused && state.recorder.state === 'paused') state.recorder.resume();
   }
-  renderControls();
 }
 
 function summary() {
   const tot = M.bins.reduce((a, b) => a + b, 0) || 1;
-  const r = state.room;
+  const regardEnd = Math.round(((state.regard + 1) / 2) * 100);
   return {
-    venue: venue.id,
+    // Interview fields
+    format: FORMAT,
+    personality: PERSONA,
+    field: FIELD,
+    durationSec: DURATION,
+    questions: M.answers,
+    asked: state.plan.slice(0, Math.max(0, state.qi + 1)).map((q) => ({ id: q.id, type: q.type, text: q.text })),
+    handsPct: pctOf(M.hands),
+    regard: M.regard,
+    // Shared with the review page (eye contact and gestures over answer time)
+    venue: FORMAT === 'panel' ? 'meeting' : 'office',
     simulated: state.tracker?.status !== 'ready',
     hasPose: Boolean(state.tracker?.hasPose?.()),
     seconds: Math.round(M.time),
@@ -557,11 +610,11 @@ function summary() {
     gesturePct: pctOf(M.gesture),
     speakingPct: pctOf(M.speaking),
     coverage: M.bins.map((b) => Math.round((b / tot) * 100)),
-    attentionEnd: Math.round(r.avg * 100),
-    attention: M.attention,
-    left: r.left,
-    total: r.total,
-    endedByRoom: r.ended,
+    attentionEnd: regardEnd,
+    attention: M.regard.map((r) => Math.round(((r + 1) / 2) * 100)),
+    left: 0,
+    total: state.stage?.count || 1,
+    endedByRoom: false,
     events: M.events,
   };
 }
@@ -577,8 +630,8 @@ async function finish(blob) {
     origin: config.origin || 'setup',
     situation: config.situation || null,
     goalId: config.goalId || null,
-    prompt: config.keyMessages || '',
-    durationSec: state.elapsed,
+    prompt: current() ? questionText(current(), SPEAK_LANG) : '',
+    durationSec: Math.round(liveT),
     hasRecording: Boolean(blob) && stored,
     metrics: summary(),
   });
@@ -589,8 +642,11 @@ async function finish(blob) {
 function handleEnd() {
   if (state.ending) return;
   state.ending = true;
+  state.phase = 'ended';
+  renderOverlay();
   clearInterval(tickTimer);
   clearInterval(secTimer);
+  window.speechSynthesis?.cancel?.();
   const rec = state.recorder;
   const collect = () => (state.chunks.length ? new Blob(state.chunks, { type: rec?.mimeType || 'video/webm' }) : null);
   if (rec && rec.state !== 'inactive') {
@@ -605,14 +661,7 @@ function handleEnd() {
   finish(collect());
 }
 
-function toggleMic() {
-  const track = state.stream?.getAudioTracks()[0];
-  state.micOn = !state.micOn;
-  if (track) track.enabled = state.micOn;
-  renderControls();
-}
-
-/* ---------- slides ---------- */
+/* ---------- the user's own material ---------- */
 let renderSlideTimer = null;
 async function setupSlides() {
   if (!config.deck) return;
@@ -622,8 +671,7 @@ async function setupSlides() {
     const { openPdf } = await import('./deck.js');
     state.deck = await openPdf(blob);
     state.slides = state.deck.numPages;
-    $('screen-placeholder').classList.add('hidden');
-    $('slide-viewer').classList.remove('hidden');
+    $('deck').hidden = false;
     $('slide-total').textContent = String(state.slides);
     await showSlide(1);
     new ResizeObserver(() => {
@@ -631,7 +679,7 @@ async function setupSlides() {
       renderSlideTimer = setTimeout(() => showSlide(state.slide), 120);
     }).observe($('slide-stage'));
   } catch {
-    $('deck-error').classList.remove('hidden');
+    $('deck').hidden = true;
   }
 }
 
@@ -645,16 +693,23 @@ async function showSlide(n) {
   const canvas = $('slide-canvas');
   canvas.setAttribute('aria-label', `${t('room_slide')} ${state.slide} / ${state.slides}`);
   const { renderPage } = await import('./deck.js');
-  await renderPage(state.deck, state.slide, canvas, stage.clientWidth - 6, stage.clientHeight - 6);
+  await renderPage(state.deck, state.slide, canvas, stage.clientWidth - 4, stage.clientHeight - 4);
+}
+
+function toggleDeck(show) {
+  $('deck-body').hidden = !show;
+  $('btn-deck-show').hidden = show;
+  if (show) showSlide(state.slide);
 }
 
 /* ---------- leaving ---------- */
 const sessionActive = () => state.phase === 'live' && !state.ending;
 let resumeOnStay = false;
-function leaveToSetup() {
+function leaveRoom() {
   state.leaving = true;
   clearInterval(tickTimer);
   clearInterval(secTimer);
+  window.speechSynthesis?.cancel?.();
   try {
     if (state.recorder && state.recorder.state !== 'inactive') state.recorder.stop();
   } catch {
@@ -671,29 +726,43 @@ function leaveToSetup() {
   }
 }
 function askToLeave() {
-  if (!sessionActive()) return leaveToSetup();
+  if (!sessionActive()) return leaveRoom();
   resumeOnStay = !state.paused;
-  if (resumeOnStay) handlePause();
+  if (resumeOnStay) handlePause(true);
   $('leave-paused').classList.toggle('hidden', !resumeOnStay);
   $('leave-dialog').showModal();
 }
 function stayInRoom() {
   if ($('leave-dialog').open) $('leave-dialog').close();
-  if (resumeOnStay && state.paused) handlePause();
+  if (resumeOnStay && state.paused) handlePause(false);
   resumeOnStay = false;
-  $('btn-back-setup').focus();
+  $('btn-leave').focus();
 }
 
 /* ---------- wiring ---------- */
-$('btn-back-setup').addEventListener('click', askToLeave);
+$('btn-leave').addEventListener('click', askToLeave);
 $('btn-leave-stay').addEventListener('click', stayInRoom);
 $('btn-leave-go').addEventListener('click', () => {
   $('leave-dialog').close();
-  leaveToSetup();
+  leaveRoom();
 });
 $('leave-dialog').addEventListener('cancel', (e) => {
   e.preventDefault();
   stayInRoom();
+});
+$('btn-voice').addEventListener('click', () => {
+  state.voice = !state.voice;
+  try {
+    localStorage.setItem('prep:voice', state.voice ? 'on' : 'off');
+  } catch {
+    /* session only */
+  }
+  if (!state.voice) window.speechSynthesis?.cancel?.();
+  renderVoice();
+});
+$('btn-answer').addEventListener('click', () => {
+  if (state.step === 'waiting') startAnswer();
+  else if (state.step === 'answering') endAnswer('tap');
 });
 $('overlay').addEventListener('click', (e) => {
   if (e.target.closest('#btn-enable-cam')) enableCamera();
@@ -705,30 +774,21 @@ $('overlay').addEventListener('click', (e) => {
     renderOverlay();
   }
   if (e.target.closest('#btn-start')) begin();
-  if (e.target.closest('#btn-see-review')) handleEnd();
 });
-$('tracking-note').addEventListener('click', (e) => {
-  if (!e.target.closest('#btn-recal') || state.phase === 'live') return;
-  state.phase = 'calibrate';
-  state.calibStep = 0;
-  state.calibWarn = false;
-  renderOverlay();
-});
-$('btn-pause').addEventListener('click', handlePause);
-$('btn-mic').addEventListener('click', toggleMic);
-$('btn-end').addEventListener('click', handleEnd);
 $('btn-prev-slide').addEventListener('click', () => showSlide(state.slide - 1));
 $('btn-next-slide').addEventListener('click', () => showSlide(state.slide + 1));
-$('question').addEventListener('click', (e) => {
-  if (e.target.closest('#btn-take') || e.target.closest('#btn-later')) {
-    addLog('question');
-    state.question = null;
-    renderQuestion();
-  }
-});
+$('btn-deck-hide').addEventListener('click', () => toggleDeck(false));
+$('btn-deck-show').addEventListener('click', () => toggleDeck(true));
 document.addEventListener('keydown', (e) => {
-  if (!state.deck || $('leave-dialog').open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if ($('leave-dialog').open || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  // Space answers / finishes, like the mouth button.
+  if (e.key === ' ' && state.phase === 'live' && !e.target.closest?.('button')) {
+    e.preventDefault();
+    $('btn-answer').click();
+    return;
+  }
+  if (!state.deck) return;
   if (['ArrowRight', 'PageDown'].includes(e.key)) {
     e.preventDefault();
     showSlide(state.slide + 1);
@@ -744,16 +804,20 @@ window.addEventListener('beforeunload', (e) => {
   }
 });
 window.addEventListener('pagehide', () => {
+  window.speechSynthesis?.cancel?.();
   state.tracker?.stop();
   state.stream?.getTracks().forEach((tr) => tr.stop());
 });
 
-bootPage(renderAll);
+bootPage(() => {
+  renderHud();
+  renderOverlay();
+});
 buildStage();
 setupSlides();
+loadPlan().then(() => state.phase === 'ready' && renderOverlay());
 
 // Permission already granted (e.g. during onboarding): turn the camera on right away.
-// Chose "no camera" during onboarding: do not ask again.
 (async () => {
   if (config.noCamera) return startTracking();
   try {

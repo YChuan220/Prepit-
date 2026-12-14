@@ -378,6 +378,79 @@
   to { opacity: 1; transform: none; }
 }
 
+/* ---------- Interview room (full screen) ---------- */
+.iv-room { position: fixed; inset: 0; overflow: hidden; background: #1f2636; }
+.iv-pill {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  border: 2px solid var(--dp-color-outline); border-radius: 9999px;
+  background: rgb(255 255 255 / 0.94); padding: 0.3rem 0.75rem 0.3rem 0.45rem;
+  font-size: 13px; font-weight: 700; line-height: 1.2;
+  box-shadow: 3px 3px 0 0 var(--dp-color-outline);
+}
+.iv-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 9999px;
+  border: 2px solid var(--dp-color-outline); background: rgb(255 255 255 / 0.94);
+  box-shadow: 3px 3px 0 0 var(--dp-color-outline);
+}
+.iv-icon-btn:focus-visible, .iv-answer:focus-visible { outline: 3px solid var(--dp-color-accent); outline-offset: 3px; }
+.iv-dot { width: 12px; height: 12px; border-radius: 9999px; border: 2px solid var(--dp-color-outline); flex-shrink: 0; }
+
+/* The mouth button: a pie that empties as the answer time runs out (--p from 1 to 0). */
+.iv-answer {
+  --p: 1;
+  position: relative; display: grid; place-items: center;
+  width: 84px; height: 84px; border-radius: 9999px;
+  border: 3px solid var(--dp-color-outline);
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 4px 4px 0 0 var(--dp-color-outline);
+  transition: transform 120ms ease, background-color 160ms ease;
+  touch-action: manipulation;
+}
+.iv-answer:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 0 var(--dp-color-outline); }
+.iv-answer:disabled { background: #d9d9de; cursor: not-allowed; opacity: 0.9; }
+.iv-answer[data-state='ready'] { animation: iv-ready 1.4s ease-in-out infinite; }
+.iv-answer[data-state='answering'] {
+  background: conic-gradient(var(--dp-color-accent) calc(var(--p) * 360deg), rgb(255 255 255 / 0.96) 0);
+}
+.iv-answer[data-state='answering'][data-warn='1'] {
+  background: conic-gradient(var(--dp-color-accent-secondary) calc(var(--p) * 360deg), rgb(255 255 255 / 0.96) 0);
+}
+.iv-answer[data-state='open'] { background: var(--dp-color-accent-fresh); }
+.iv-answer-face {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 9999px;
+  background: rgb(255 255 255 / 0.96); border: 2px solid var(--dp-color-outline);
+}
+@keyframes iv-ready {
+  0%, 100% { box-shadow: 4px 4px 0 0 var(--dp-color-outline), 0 0 0 0 rgb(100 52 223 / 0.55); }
+  50% { box-shadow: 4px 4px 0 0 var(--dp-color-outline), 0 0 0 14px rgb(100 52 223 / 0); }
+}
+.iv-time[data-warn='1'] { background: var(--dp-color-accent-warm); }
+.iv-time[data-warn='2'] { background: var(--dp-color-accent-secondary); color: #fff; animation: iv-blink 1s steps(2) infinite; }
+@keyframes iv-blink { 50% { filter: brightness(1.15); } }
+
+/* Portrait phones: ask to turn the phone sideways. iOS Safari cannot lock the orientation. */
+.iv-rotate { display: none; }
+@media (orientation: portrait) and (max-width: 900px) {
+  .iv-rotate { display: flex; }
+}
+.iv-rotate-phone { animation: iv-rotate 2.2s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes iv-rotate {
+  0%, 20% { transform: rotate(0deg); }
+  55%, 85% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+/* Short landscape phones: tighter HUD. */
+@media (max-height: 460px) {
+  .iv-answer { width: 66px; height: 66px; }
+  .iv-answer-face { width: 42px; height: 42px; }
+  .iv-pill { font-size: 12px; padding: 0.2rem 0.6rem 0.2rem 0.35rem; }
+  .iv-icon-btn { width: 32px; height: 32px; }
+  .iv-short-hide { display: none; }
+  .iv-card { padding: 1rem 1.1rem; }
+  .iv-card h2 { margin-top: 0; }
+}
+
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

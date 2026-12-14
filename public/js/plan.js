@@ -1,7 +1,7 @@
 // Plan: the form that builds the practice plan (?setup=1 after the first interview, ?edit=1 later)
 // and the overview (plan summary, progress, recordings and results, prep list, the locked aha report).
 import { t, getLang } from './i18n.js';
-import { getPlan, savePlan, getProfile, saveProfile, getHistory, markOnboarded, saveCv } from './store.js';
+import { getPlan, savePlan, getProfile, saveProfile, getHistory, markOnboarded, saveCv, addPastPlan } from './store.js';
 import { bootPage, esc, icon, refreshIcons } from './ui.js';
 import { makePlan, buildPath, daysLeft, suggestedPerWeek, isoDay, FORMATS, PER_WEEK, SESSION_MINUTES } from './plan-core.js';
 import { FIELDS } from './questions.js';
@@ -84,7 +84,7 @@ function renderForm() {
         ${group(t('pl_field'), `<div class="flex flex-wrap gap-2">${fields.map((f) => radio('field', f, draft.field === f, t(`iv_field_${f}`))).join('')}</div>`)}
         ${group(
           t('pl_formats'),
-          `<div class="grid gap-2 sm:grid-cols-3">${FORMATS.map((f) => check('formats', f, draft.formats.includes(f), t(`fmt_${f}`), f === 'group' ? t('fmt_groupSoon') : '')).join('')}</div>`,
+          `<div class="grid gap-2 sm:grid-cols-3">${FORMATS.map((f) => check('formats', f, draft.formats.includes(f), t(`fmt_${f}`), f === 'group' ? t('fmt_groupNote') : '')).join('')}</div>`,
           { id: 'g-formats', help: t('pl_formatsHelp'), err: errors.formats },
         )}
         ${group(t('pl_persona'), `<div class="flex flex-wrap gap-2">${['mixed', 'warm', 'strict'].map((p) => radio('personality', p, draft.personality === p, t(`pl_persona_${p}`))).join('')}</div>`)}
@@ -147,7 +147,12 @@ async function submit() {
     document.querySelector('[role="alert"]')?.closest('fieldset')?.scrollIntoView({ block: 'center' });
     return;
   }
-  const old = getPlan();
+  let old = getPlan();
+  // A finished plan is kept for the profile, and the new one starts a fresh path.
+  if (old && buildPath(old, getHistory()).every((n) => n.status === 'done')) {
+    addPastPlan(old);
+    old = null;
+  }
   // Editing keeps the start of the path, so finished sessions stay finished.
   const plan = { ...makePlan({ ...draft, createdAt: old?.createdAt, detailed: true }), prepDone: old?.prepDone || [] };
   savePlan(plan);

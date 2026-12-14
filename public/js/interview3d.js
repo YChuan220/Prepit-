@@ -64,6 +64,13 @@ const LOOKS = {
   ],
 };
 
+/* Other candidates in a group interview: smart-casual, no ties. Order matches group-core CANDIDATES. */
+const CANDIDATE_LOOKS = [
+  { skin: '#d9a27e', hair: '#1d1714', suit: '#c2533f', shirt: '#f5efe6', tie: null, glasses: false, bun: false, iris: '#2b1d15' }, // bold
+  { skin: '#f0c9a8', hair: '#6b4a32', suit: '#5f7fb8', shirt: '#fbf7f0', tie: null, glasses: false, bun: true, iris: '#3d2b1f' }, // steady
+  { skin: '#b97c58', hair: '#2b211b', suit: '#6d8a55', shirt: '#f2eee5', tie: null, glasses: true, bun: false, iris: '#2a1c14' }, // slow
+];
+
 function makeInterviewer(look) {
   const skin = mat(look.skin);
   const root = new THREE.Group();
@@ -277,7 +284,7 @@ function applyFace(parts, f, blink) {
   parts.cheekMat.color.copy(parts.cheekBase).lerp(FLUSH, (f.flush || 0) * 0.55);
 }
 
-/* Rooms. Each returns seats [{x, z, yaw}] for interviewers and the camera. */
+/* Rooms. Each returns seats [{x, z, yaw}] for interviewers, optional candidate seats, and the camera. */
 const ROOMS = {
   oneOnOne(scene) {
     shell(scene, { w: 4.4, d: 3.6, h: 2.7, wall: '#e7e1d6', floor: '#8c7a66' });
@@ -311,6 +318,21 @@ const ROOMS = {
       seats: [{ x: -1, z: -1.65, yaw: 0.18 }, { x: 0, z: -1.72 }, { x: 1, z: -1.65, yaw: -0.18 }],
       cam: { pos: [0, 1.2, 0.35], look: [0, 1.0, -1.7], fov: 52 },
     };
+  },
+  // Group: the panel across the desk; three other candidates sit in a row with you, facing them.
+  group(scene) {
+    const layout = ROOMS.panel(scene);
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.6), mat('#a3958a'));
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.set(0, 0.002, -0.25);
+    scene.add(rug);
+    // Seats in a shallow arc; each candidate turns toward the middle interviewer.
+    const cands = [
+      { x: -1.12, z: -0.48 }, // bold: beside you on the left
+      { x: 1.55, z: -1.02 }, // steady: forward on the right, by the desk corner
+      { x: 1.12, z: -0.48 }, // slow: beside you on the right (the one to watch)
+    ].map((c) => ({ ...c, yaw: Math.atan2(0 - c.x, -1.7 - c.z) }));
+    return { ...layout, cands, cam: { pos: [0, 1.22, 0.5], look: [0, 1.02, -1.7], fov: 60 } };
   },
 };
 
@@ -411,6 +433,7 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     chair(scene, s.x, s.z);
     return {
       i,
+      role: 'interviewer',
       seat: s,
       parts,
       personality: pers,
@@ -423,6 +446,34 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
       face: faceTarget({ personality: pers }),
       look: 'you', // you | person index | down
     };
+  });
+
+  const interviewers = people.length;
+  // Group interviews: the other candidates are people too (indices after the interviewers), facing the panel.
+  (layout.cands || []).forEach((c, k) => {
+    const parts = makeInterviewer(CANDIDATE_LOOKS[k % CANDIDATE_LOOKS.length]);
+    parts.root.position.set(c.x, -0.04, c.z);
+    parts.root.rotation.y = c.yaw;
+    parts.root.scale.setScalar(0.96);
+    scene.add(parts.root);
+    const seatBox = box(0.46, 0.08, 0.44, '#3a3f4a');
+    seatBox.position.set(c.x, 0.44, c.z + 0.05 * Math.cos(c.yaw));
+    scene.add(seatBox);
+    people.push({
+      i: interviewers + k,
+      role: 'candidate',
+      seat: c,
+      parts,
+      personality: 'warm',
+      mode: 'listen',
+      regard: 0.2,
+      impatience: 0,
+      impressed: 0,
+      nodT: 0,
+      seed: seed * 17 + k * 11 + 3,
+      face: faceTarget({ personality: 'warm' }),
+      look: 1, // the middle interviewer
+    });
   });
 
   const camera = new THREE.PerspectiveCamera(layout.cam.fov, 16 / 9, 0.05, 60);
@@ -446,6 +497,8 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
   resize();
 
   const head = { x: 0, y: 0, tx: 0, ty: 0 };
+  // A glance: the view turns a little toward someone beside you while they talk.
+  const glance = { x: 0, tx: 0 };
   const world = new THREE.Vector3();
   let raf = 0;
   let last = performance.now();
@@ -477,7 +530,8 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     head.x = damp(head.x, head.tx, 6, dt);
     head.y = damp(head.y, head.ty, 6, dt);
     camera.position.set(camBase.x + head.x * 0.2, camBase.y + head.y * 0.08, camBase.z);
-    camera.lookAt(lookAt.x + head.x * 0.05, lookAt.y, lookAt.z);
+    glance.x = damp(glance.x, glance.tx, 2.5, dt);
+    camera.lookAt(lookAt.x + head.x * 0.05 + glance.x, lookAt.y, lookAt.z);
 
     for (const p of people) {
       p.impressed = Math.max(0, p.impressed - dt * 0.35);
@@ -500,7 +554,7 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
       hp.rotation.x = damp(hp.rotation.x, aim.pitch * 0.8 + p.face.headPitch + nod, 6, dt);
       hp.rotation.y = damp(hp.rotation.y, aim.yaw * 0.85 + p.face.headYaw, 5, dt);
       hp.rotation.z = p.face.headRoll;
-      p.parts.torsoPivot.rotation.x = p.face.lean + Math.sin(t * 0.9 + p.seed) * 0.006;
+      p.parts.torsoPivot.rotation.x = p.face.lean + Math.sin(t * 0.9 + p.seed) * 0.006 + (p.role === 'candidate' && p.mode === 'speak' ? 0.06 : 0);
       // Hands: a little movement while talking.
       const talk = p.mode === 'speak' ? Math.sin(t * 2.3 + p.seed) * 0.12 : 0;
       p.parts.arms[0].rotation.x = damp(p.parts.arms[0].rotation.x, -1.2 + talk, 4, dt);
@@ -511,7 +565,8 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
 
   return {
     people,
-    count: people.length,
+    /** Interviewers only; other candidates come after them in `people`. */
+    count: interviewers,
     /** listen | speak | think | idle */
     setMode(i, mode) {
       if (people[i]) people[i].mode = mode;
@@ -521,11 +576,16 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
       if (people[i]) people[i].look = target;
     },
     setRegard(value, i = null) {
-      for (const p of people) if (i === null || p.i === i) p.regard = value;
+      for (const p of people) if (p.role === 'interviewer' && (i === null || p.i === i)) p.regard = value;
     },
     /** 0 (patient) .. 1 (impatient), for one interviewer or all. */
     setImpatience(value, i = null) {
-      for (const p of people) if (i === null || p.i === i) p.impatience = value;
+      for (const p of people) if (p.role === 'interviewer' && (i === null || p.i === i)) p.impatience = value;
+    },
+    /** Index of the k-th other candidate in a group interview (null when there is none). */
+    candidate(k) {
+      const p = people[interviewers + k];
+      return p ? p.i : null;
     },
     impress(i) {
       if (people[i]) people[i].impressed = 1;
@@ -543,6 +603,11 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     step(seconds = 1) {
       for (let n = Math.round(seconds * 30); n > 0; n--) update(1 / 30);
       renderer.render(scene, camera);
+    },
+    /** Turn the view toward person i (a candidate beside you), or back to the panel with null. */
+    glanceAt(i) {
+      const p = i === null ? null : people[i];
+      glance.tx = p && p.role === 'candidate' ? p.seat.x * 0.3 : 0;
     },
     faceOf(i) {
       return people[i] ? { ...people[i].face } : null;

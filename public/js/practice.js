@@ -5,7 +5,7 @@ import { t, getLang } from './i18n.js';
 import { defaultConfig } from './data.js';
 import { getPlan, getHistory, getCheckins, addCheckin, getProfile, saveConfig } from './store.js';
 import { bootPage, esc, icon, refreshIcons } from './ui.js';
-import { buildPath, unitsOf, currentNode, daysLeft, streak, dailyTasks, isoDay } from './plan-core.js';
+import { buildPath, unitsOf, currentNode, daysLeft, streak, dailyTasks, isoDay, weekStrip } from './plan-core.js';
 import { runTour } from './spotlight.js';
 import { log } from './study.js';
 
@@ -106,12 +106,31 @@ function renderTasks(plan) {
       </li>`;
   };
   const doneN = tasks.filter((x) => x.done).length;
+  const allDone = doneN === tasks.length;
+  const letters = t('pr_weekDays').split(',');
+  const week = weekStrip(getCheckins(), getHistory());
+  const strip = `
+    <div class="mt-4 border-t-2 border-dashed border-rule pt-3">
+      <p class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/65">${esc(t('pr_week'))}</p>
+      <ol class="mt-2 grid grid-cols-7 gap-1.5">
+        ${week
+          .map(
+            (d) => `<li class="flex flex-col items-center gap-1">
+              <span class="text-[11px] font-bold ${d.today ? 'text-accent' : 'text-ink/60'}">${esc(letters[d.dow])}</span>
+              <span class="flex h-7 w-7 items-center justify-center rounded-full border-2 ${d.done ? 'border-outline bg-amber' : d.today ? 'border-accent bg-panel' : d.future ? 'border-dashed border-rule bg-panel' : 'border-rule bg-field'}" aria-label="${esc(d.iso)}${d.done ? ' ✓' : ''}">${d.done ? icon('flame', 'h-3.5 w-3.5') : ''}</span>
+            </li>`,
+          )
+          .join('')}
+      </ol>
+    </div>`;
   $('tasks').innerHTML = `
     <div class="flex items-center justify-between gap-2">
       <h2 id="tasks-title" class="subheading">${esc(t('pr_tasks'))}</h2>
       <span class="rounded-full border-2 border-outline ${doneN === tasks.length ? 'bg-mint' : 'bg-ground'} px-2 py-0.5 text-[12px] font-bold tabular-nums">${doneN}/${tasks.length}</span>
     </div>
-    <ul class="mt-4 space-y-2.5">${tasks.map(row).join('')}</ul>`;
+    ${allDone ? `<div class="mt-4 flex items-center gap-3 rounded-corner border-detail border-outline bg-mint p-3"><span class="tile-icon h-9 w-9 bg-panel">${icon('party-popper', 'h-4 w-4')}</span><span class="min-w-0"><span class="block font-semibold">${esc(t('pr_allDone'))}</span><span class="block text-[12px] text-ink/75">${esc(t('pr_allDoneMore'))}</span></span></div>` : ''}
+    <ul class="mt-4 space-y-2.5">${tasks.map(row).join('')}</ul>
+    ${strip}`;
 }
 
 /* ---------- the path ---------- */
@@ -187,7 +206,6 @@ function openNodeDialog(index) {
         <p class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/65">${esc(fmtDate(n.date, { month: 'short', day: 'numeric', weekday: 'short' }))}</p>
         <h2 id="node-title" class="font-display text-2xl font-extrabold">${esc(t(`pr_kind_${n.kind}`))} ${n.index + 1}</h2>
         <p class="mt-1 font-semibold text-ink/85">${esc(meta)}</p>
-        ${n.format === 'group' ? `<p class="mt-1 text-meta text-ink/70">${esc(t('fmt_groupSoon'))}</p>` : ''}
         ${note ? `<p class="mt-2 text-meta text-ink/75">${esc(note)}</p>` : ''}
       </div>
     </div>
@@ -223,11 +241,11 @@ function renderFree() {
         <p class="mt-0.5 text-meta text-ink/75">${esc(t('pr_freeLead'))}</p>
       </div>
     </div>
-    <form id="free-form" class="mt-5 grid gap-5 md:grid-cols-[auto_auto_auto_1fr] md:items-end">
-      ${seg('format', [['oneOnOne', t('fmt_oneOnOne')], ['panel', t('fmt_panel')]], free.format, t('pr_freeFormat'))}
+    <form id="free-form" class="mt-5 grid gap-5 md:grid-cols-[auto_auto_1fr] md:items-start">
+      ${seg('format', [['oneOnOne', t('fmt_oneOnOne')], ['panel', t('fmt_panel')], ['group', t('fmt_group')]], free.format, t('pr_freeFormat'))}
       ${seg('personality', [['warm', t('pers_warm')], ['strict', t('pers_strict')]], free.personality, t('pr_freePersona'))}
       ${seg('min', [1, 3, 5, 10].map((m) => [m, t('pr_min').replace('{n}', m)]), free.min, t('pr_freeLength'))}
-      <div class="md:text-right"><button type="submit" class="btn btn-primary">${icon('play', 'h-5 w-5')}${esc(t('pr_freeStart'))}</button></div>
+      <div class="flex justify-end border-t-2 border-dashed border-rule pt-4 md:col-span-3"><button type="submit" class="btn btn-primary">${icon('play', 'h-5 w-5')}${esc(t('pr_freeStart'))}</button></div>
     </form>`;
 }
 

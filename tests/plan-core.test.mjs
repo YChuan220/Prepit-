@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makePlan, buildPath, unitsOf, currentNode, daysLeft, streak, dailyTasks, suggestedPerWeek, isoDay, parseDate } from '../public/js/plan-core.js';
+import { makePlan, buildPath, unitsOf, currentNode, daysLeft, streak, dailyTasks, suggestedPerWeek, isoDay, parseDate, weekStrip, profileStats } from '../public/js/plan-core.js';
 
 const NOW = new Date(2026, 11, 14, 10, 0).getTime(); // Mon 14 Dec 2026, 10:00
 const DAY = 864e5;
@@ -37,10 +37,11 @@ test('the path fits before the interview, climbs in difficulty and ends with the
   for (let i = 1; i < path.length; i++) assert.ok(path[i].stage >= path[i - 1].stage);
 });
 
-test('a warm-only plan stays warm; groups are practised as panels for now', () => {
+test('a warm-only plan stays warm; group plans practise group interviews after the warm-up', () => {
   const path = buildPath(plan({ personality: 'warm', formats: ['group'] }), [], NOW);
   assert.ok(path.every((n) => n.personality === 'warm'));
-  assert.ok(path.every((n) => n.playFormat !== 'group'));
+  assert.equal(path[0].playFormat, 'oneOnOne');
+  assert.ok(path.slice(3).every((n) => n.playFormat === 'group'));
 });
 
 test('no date gives four weeks of sessions', () => {
@@ -72,4 +73,29 @@ test('daily tasks: check in, the planned session, a drill on the weaker signal',
   assert.equal(tasks[0].done, true);
   assert.equal(tasks[1].done, false);
   assert.equal(tasks[2].focus, 'gesture');
+});
+
+test('the week strip runs Monday to Sunday and marks practice days', () => {
+  const wed = new Date(2026, 11, 16, 9).getTime();
+  const week = weekStrip(['2026-12-14'], [{ at: new Date(2026, 11, 15, 20).getTime() }], wed);
+  assert.equal(week.length, 7);
+  assert.equal(week[0].iso, '2026-12-14');
+  assert.equal(week[6].iso, '2026-12-20');
+  assert.deepEqual(week.map((d) => d.done), [true, true, false, false, false, false, false]);
+  assert.equal(week[2].today, true);
+  assert.deepEqual(week.map((d) => d.future), [false, false, false, true, true, true, true]);
+  // A Sunday belongs to the week that started on Monday before it.
+  assert.equal(weekStrip([], [], new Date(2026, 11, 20, 12).getTime())[0].iso, '2026-12-14');
+});
+
+test('profile stats count sessions, minutes and completed plans', () => {
+  const p = plan({ date: '2026-12-20', perWeek: 2 });
+  const path = buildPath(p, [], NOW);
+  const history = path.map((_, i) => ({ at: NOW + i * 1000, planned: true, seconds: 300 }));
+  const done = profileStats(p, history, [], NOW);
+  assert.equal(done.sessions, path.length);
+  assert.equal(done.minutes, path.length * 5);
+  assert.equal(done.completedPlans, 1);
+  assert.equal(profileStats(p, history.slice(1), [{}], NOW).completedPlans, 1);
+  assert.deepEqual(profileStats(null, [], [], NOW), { sessions: 0, minutes: 0, completedPlans: 0 });
 });

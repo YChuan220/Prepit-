@@ -26,9 +26,10 @@ npm run dev      # Tailwind 監看 + 伺服器，開 http://localhost:5173
 | `/onboarding` | `public/onboarding.html` | 3 張介紹頁 → 一題一頁（目的、稱呼、面試語言、產業）→「你的第一場面試」→ 練習室（第一次先跑聚光燈導覽、再開鏡頭）→ 1 分鐘一對一 → 結果 → 計畫表單 |
 | `/practice` | `public/practice.html` | 首頁：面試倒數、連續天數、今日任務（簽到、今天的練習、1 分鐘小練習）、依週分單元的練習路線（Duolingo 式，點節點開始）、自由練習；`?welcome=1` 會跑一次聚光燈導覽 |
 | `/plan` | `public/plan.html` | 計畫總覽（內容、進度、錄影與結果、前後對比（鎖住）、準備清單）；`?setup=1` 第一次填、`?edit=1` 編輯表單 |
-| `/profile` | `public/profile.html` | 個人：稱呼、練習次數、連續天數、產業；設定：語言、鏡頭與麥克風、深色模式（即將推出）、刪除所有資料 |
+| `/profile` | `public/profile.html` | 個人（格狀）：稱呼、產業、完成的計畫、累積練習、練習次數、連續天數；右上齒輪到設定 |
+| `/settings` | `public/settings.html` | 設定：介面語言、鏡頭與麥克風（權限狀態、即時預覽與音量測試）、深色模式（即將推出）、刪除所有資料 |
 | `/study` | `public/study.html` | 研究團隊用：訪談場次的開始／結束、每人一列的彙整、匯出 CSV 與 JSON（資料只在這台電腦） |
-| `/room` | `public/room.html` | 滿版 3D 面試室（一對一或三位面試官）：語音提問＋字幕、嘴巴按鈕與回答倒數環、整場倒數；鏡頭追蹤眼神與手勢（MediaPipe，只在本機運算），面試官表情依此反應。參數見 `docs/DECISIONS.md` |
+| `/room` | `public/room.html` | 滿版 3D 面試室（一對一、三位面試官，或團體面試：三位面試官＋三位會搶話／中規中矩／慢但驚豔的其他面試者）：語音提問＋字幕、嘴巴按鈕與回答倒數環、整場倒數；鏡頭追蹤眼神與手勢（MediaPipe，只在本機運算），面試官表情依此反應。參數見 `docs/DECISIONS.md` |
 | `/review` | `public/review.html` | 結果（目前還是舊版回顧，P3 改）：回放、分數、時間軸回饋 |
 | `/today`、`/progress`、`/setup` | — | 已停用，轉址到 `/practice`、`/plan`、`/practice` |
 | `/prep-note` | `public/prep-note.html` | 上場前小卡：複製、儲存、再練一次、完成 |
@@ -43,10 +44,12 @@ public/js/i18n.js      中英文文案（沿用原版）
 public/js/data.js      模擬資料（沿用原版）
 public/js/store.js     頁面間狀態：設定存 sessionStorage，onboarding 回答存 localStorage，PDF 與錄影存 IndexedDB
 public/js/onboarding.js  onboarding：介紹頁、一題一頁、進入第一場面試
-public/js/plan-core.js  計畫的純函式：路線、單元、今日任務、連續天數（tests/plan-core.test.mjs）
+public/js/plan-core.js  計畫的純函式：路線、單元、今日任務、連續天數、本週七天、個人數字（tests/plan-core.test.mjs）
+public/js/group-core.js 團體面試的純函式：其他面試者、發言順序、台詞、搶話判斷（tests/group-core.test.mjs）
 public/js/practice.js  練習首頁
 public/js/plan.js      計畫總覽與表單
-public/js/profile.js   個人與設定
+public/js/profile.js   個人
+public/js/settings.js  設定
 public/js/spotlight.js 聚光燈導覽（練習室與練習首頁共用）
 public/js/room.js      面試室流程
 public/js/questions.js 題庫正規化與排題（tests/questions.test.mjs）

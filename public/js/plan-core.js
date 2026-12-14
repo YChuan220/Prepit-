@@ -10,8 +10,8 @@ const DAY = 864e5;
 export const FORMATS = ['oneOnOne', 'panel', 'group'];
 export const SESSION_MINUTES = [3, 5, 10];
 export const PER_WEEK = [2, 3, 4, 5, 7];
-/** Formats the room can run today; group interviews arrive in P2. */
-export const PLAYABLE_FORMATS = ['oneOnOne', 'panel'];
+/** Formats the room can run (group interviews since P2). */
+export const PLAYABLE_FORMATS = ['oneOnOne', 'panel', 'group'];
 
 export function parseDate(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
@@ -93,7 +93,6 @@ export function buildPath(plan, history = [], now = Date.now()) {
       stage,
       kind: last ? 'final' : (i + 1) % 4 === 0 ? 'checkpoint' : 'session',
       format,
-      // Groups are not playable yet: a group node is practised as a panel until P2 adds candidates.
       playFormat: PLAYABLE_FORMATS.includes(format) ? format : 'panel',
       personality,
       sec: stage === 1 && !last ? Math.min(sec, 180) : sec,
@@ -149,4 +148,38 @@ export function dailyTasks(plan, history = [], checkins = [], now = Date.now()) 
   if (node) tasks.push({ id: 'session', node, done: todays.some((h) => h.planned) });
   tasks.push({ id: 'drill', focus, done: todays.some((h) => h.drill) });
   return tasks;
+}
+
+/**
+ * This week, Monday to Sunday: which days you practised or checked in.
+ * Each day: { iso, dow (0 = Monday), done, today, future }.
+ */
+export function weekStrip(checkins = [], history = [], now = Date.now()) {
+  const days = new Set([...checkins, ...history.map((h) => isoDay(h.at || 0))]);
+  const today = midnight(now);
+  const dow = (new Date(today).getDay() + 6) % 7;
+  const monday = today - dow * DAY;
+  return Array.from({ length: 7 }, (_, i) => {
+    // Step by calendar day (not 24 h) so daylight-saving weeks stay aligned.
+    const d = new Date(monday);
+    d.setDate(d.getDate() + i);
+    const at = midnight(d.getTime());
+    const iso = isoDay(at);
+    return { iso, dow: i, done: days.has(iso), today: at === today, future: at > today };
+  });
+}
+
+/**
+ * Profile numbers: sessions, minutes practised, plans completed.
+ * A plan counts as completed when every session on its path is done; earlier completed plans
+ * are kept in `pastPlans`.
+ */
+export function profileStats(plan, history = [], pastPlans = [], now = Date.now()) {
+  const seconds = history.reduce((s, h) => s + (Number(h.seconds) || Number(h.metrics?.durationSec) || 0), 0);
+  let completed = pastPlans.length;
+  if (plan) {
+    const path = buildPath(plan, history, now);
+    if (path.length && path.every((n) => n.status === 'done')) completed += 1;
+  }
+  return { sessions: history.length, minutes: Math.round(seconds / 60), completedPlans: completed };
 }

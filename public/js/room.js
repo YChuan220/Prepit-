@@ -8,6 +8,7 @@ import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
 import { normalizeBank, planInterview, planRound, bankRules, randomIdsOf, questionText, FIELDS } from './questions.js';
 import { updateRegard, updateImpatience, PERSONALITY } from './face-model.js';
 import { runTour } from './spotlight.js';
+import { CANDIDATES, turnOrder, candidateLine, shouldInterrupt, INTERRUPT, HAND_BACK, GROUP_TIME_FACTOR } from './group-core.js';
 
 const config = getConfig();
 // First visit from onboarding: a spotlight tour of the room before the camera is asked for.
@@ -23,7 +24,7 @@ const params = new URLSearchParams(location.search);
 /* ---------- what kind of interview ---------- */
 const FORMAT = (() => {
   const f = params.get('format') || config.format;
-  if (f === 'oneOnOne' || f === 'panel') return f;
+  if (f === 'oneOnOne' || f === 'panel' || f === 'group') return f;
   return config.venue === 'meeting' ? 'panel' : 'oneOnOne';
 })();
 const PERSONA = params.get('personality') || config.personality || 'warm';
@@ -36,6 +37,7 @@ const DURATION = Number(params.get('sec')) || Number(config.interviewSec) || Num
 // Questions are asked in the interface language.
 const SPEAK_LANG = getLang();
 const LAST_ROUND_KEY = `prep:lastRound:${FIELD}`;
+const GROUP = FORMAT === 'group';
 
 const state = {
   phase: 'camera', // camera | loading | calibrate | ready | live | ended
@@ -72,6 +74,12 @@ const state = {
   slide: 1,
   slides: 0,
   touring: false,
+  // Group interviews: who is talking now (a candidate id), their line, and the turn you are waiting on.
+  speaker: null,
+  speakerLine: '',
+  waitingFor: 0,
+  interrupted: false,
+  turnDone: null,
 };
 const showHud = () => state.phase === 'live' || state.touring;
 
@@ -99,9 +107,10 @@ async function loadPlan() {
       // The whole round is drawn, so the next one avoids all of it even when time cuts this one short.
       const full = planRound(bank, rules, { seed, previous });
       state.roundRandomIds = randomIdsOf(full);
-      state.plan = planRound(bank, rules, { seed, previous, durationSec: DURATION });
+      // In a group round the others answer too, so fewer questions fit in the same time.
+      state.plan = planRound(bank, rules, { seed, previous, durationSec: GROUP ? DURATION * GROUP_TIME_FACTOR : DURATION });
     } else {
-      state.plan = planInterview(bank, { durationSec: DURATION, seed });
+      state.plan = planInterview(bank, { durationSec: GROUP ? DURATION * GROUP_TIME_FACTOR : DURATION, seed });
     }
   } catch (err) {
     console.error('[room] question bank', err);
@@ -196,9 +205,20 @@ function pickVoice(lang) {
   return null;
 }
 
+/** Other candidates get other voices in the same language when the device has them. */
+function candidateVoice(cand) {
+  const re = SPEAK_LANG === 'zh' ? /zh/i : /en/i;
+  const pool = voices.filter((x) => re.test(x.lang));
+  const main = pickVoice(SPEAK_LANG);
+  const rest = pool.filter((x) => x !== main);
+  const k = CANDIDATES.indexOf(cand);
+  return rest.length ? rest[k % rest.length] : main;
+}
+
 /** Speak a line; resolves when done (or after an estimate when speech is off or unavailable). */
-function say(text, { who = 0 } = {}) {
-  const estimate = Math.min(12000, Math.max(1600, text.length * (SPEAK_LANG === 'zh' ? 230 : 70)));
+function say(text, { who = 0, cand = null } = {}) {
+  const slow = cand?.rate ? 1 / cand.rate : 1;
+  const estimate = Math.min(16000, Math.max(1600, text.length * (SPEAK_LANG === 'zh' ? 230 : 70) * slow));
   state.stage?.setMode(who, 'speak');
   return new Promise((resolve) => {
     let done = false;
@@ -216,11 +236,11 @@ function say(text, { who = 0 } = {}) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = SPEAK_LANG === 'zh' ? 'zh-TW' : 'en-US';
-      const v = pickVoice(SPEAK_LANG);
+      const v = cand ? candidateVoice(cand) : pickVoice(SPEAK_LANG);
       if (v) u.voice = v;
       const P = PERSONALITY[state.stage?.people?.[who]?.personality || PERSONA];
-      u.rate = P === PERSONALITY.strict ? 1.08 : 0.98;
-      u.pitch = P === PERSONALITY.strict ? 0.9 : 1.05;
+      u.rate = cand ? cand.rate : P === PERSONALITY.strict ? 1.08 : 0.98;
+      u.pitch = cand ? cand.pitch : P === PERSONALITY.strict ? 0.9 : 1.05;
       u.onend = finish;
       u.onerror = finish;
       window.speechSynthesis.speak(u);
@@ -243,16 +263,127 @@ async function nextQuestion() {
   const count = state.stage?.count || 1;
   state.asker = count === 1 ? 0 : [1, 0, 2][state.qi % 3];
   for (let i = 0; i < count; i++) state.stage?.setLook(i, i === state.asker ? 'you' : state.asker);
+  // Other candidates watch the interviewer who asks.
+  for (const p of state.stage?.people || []) if (p.role === 'candidate') state.stage.setLook(p.i, state.asker);
   state.step = 'asking';
   addEvent('question', { id: q.id });
   renderHud();
   await say(questionText(q, SPEAK_LANG), { who: state.asker });
   if (state.ending) return;
+  if (GROUP) return groupTurns();
   for (let i = 0; i < count; i++) state.stage?.setLook(i, 'you');
   state.step = 'waiting';
   state.silentFor = 0;
   renderHud();
   $('btn-answer').focus({ preventScroll: true });
+}
+
+/* ---------- group interview: everyone answers in turn ---------- */
+const candIndex = (id) => state.stage?.candidate(CANDIDATES.findIndex((c) => c.id === id)) ?? null;
+
+/** Everyone looks at whoever is talking: a candidate index, or 'you'. */
+function lookAtSpeaker(target) {
+  const people = state.stage?.people || [];
+  for (const p of people) {
+    if (p.i === target) continue;
+    // Candidates watch the speaker, or the asking interviewer when you are the one talking.
+    state.stage.setLook(p.i, p.role === 'candidate' && target === 'you' ? state.asker : target);
+  }
+}
+
+async function candidateSpeaks(id, text, { pause = 0 } = {}) {
+  const cand = CANDIDATES.find((c) => c.id === id);
+  const idx = candIndex(id);
+  state.speaker = id;
+  state.speakerLine = text;
+  state.step = 'others';
+  lookAtSpeaker(idx);
+  renderHud();
+  if (pause) {
+    state.stage?.glanceAt(idx);
+    state.stage?.setMode(idx, 'think');
+    await wait(pause);
+    if (state.ending) return;
+  }
+  addEvent('other', { who: id });
+  state.stage?.glanceAt(idx);
+  await say(text, { who: idx, cand });
+  state.stage?.glanceAt(null);
+  state.speaker = null;
+  state.speakerLine = '';
+}
+
+/** Your turn: resolves when your answer is over (or the bold one took it and handed it back). */
+function yourTurn() {
+  state.step = 'waiting';
+  state.silentFor = 0;
+  state.waitingFor = 0;
+  lookAtSpeaker('you');
+  for (let i = 0; i < (state.stage?.count || 0); i++) state.stage.setLook(i, 'you');
+  renderHud();
+  $('btn-answer').focus({ preventScroll: true });
+  return new Promise((resolve) => (state.turnDone = resolve));
+}
+
+async function groupTurns() {
+  const qi = state.qi;
+  const order = turnOrder(qi, Number(params.get('seed')) || 7);
+  state.interrupted = false;
+  for (const who of order) {
+    if (state.ending || state.step === 'closing' || state.qi !== qi) return;
+    if (who === 'you') {
+      await yourTurn();
+      continue;
+    }
+    const line = candidateLine(who, qi, SPEAK_LANG);
+    await candidateSpeaks(who, line, { pause: who === 'slow' ? 1400 : 0 });
+    if (state.ending) return;
+    // The slow one wins the room; the steady one gets a polite nod.
+    if (who === 'slow') {
+      for (let i = 0; i < (state.stage?.count || 0); i++) state.stage.impress(i);
+      state.stage?.nod(state.asker);
+    } else if (who === 'steady') state.stage?.nod(state.asker);
+    await wait(450);
+  }
+  if (state.ending || state.step === 'closing') return;
+  state.step = 'thinking';
+  renderHud();
+  await wait(900);
+  nextQuestion();
+}
+
+/** The bold candidate cuts in: before you start, or in a long pause. Your turn comes back after. */
+async function interrupt(kind) {
+  state.interrupted = true;
+  addEvent('interrupted', { kind });
+  if (kind === 'pause') {
+    // Your answer ends where you stopped.
+    const q = current();
+    M.answers.push({ id: q.id, type: q.type, seconds: Math.round(liveT - state.answerStarted), limit: q.answerSec, timeUp: false, cutOff: true });
+  }
+  const line = `${L(INTERRUPT[kind])} ${candidateLine('bold', state.qi + 1, SPEAK_LANG)}`;
+  await candidateSpeaks('bold', line);
+  if (state.ending) return;
+  if (kind === 'waiting') {
+    // The interviewer brings it back to you.
+    state.step = 'asking';
+    for (let i = 0; i < (state.stage?.count || 0); i++) state.stage.setLook(i, i === state.asker ? 'you' : state.asker);
+    renderHud();
+    await say(L(HAND_BACK), { who: state.asker });
+    if (state.ending) return;
+    state.step = 'waiting';
+    state.waitingFor = 0;
+    lookAtSpeaker('you');
+    renderHud();
+    return;
+  }
+  finishTurn();
+}
+
+function finishTurn() {
+  const done = state.turnDone;
+  state.turnDone = null;
+  done?.();
 }
 
 function startAnswer() {
@@ -285,6 +416,7 @@ async function endAnswer(reason = 'tap') {
     if (state.regard > 0.6) state.stage?.impress(who);
   }
   await wait(700);
+  if (GROUP) return finishTurn();
   nextQuestion();
 }
 
@@ -295,6 +427,7 @@ async function closeInterview() {
     M.answers.push({ id: q.id, type: q.type, seconds: Math.round(liveT - state.answerStarted), limit: q.answerSec, timeUp: true });
   }
   state.step = 'closing';
+  finishTurn(); // a group round waiting on your turn stops here
   renderHud();
   const lead = (state.stage?.count || 1) === 1 ? 0 : 1;
   await say(L({ en: "Thank you. That's all for today.", zh: '謝謝你，今天就到這裡。' }), { who: lead });
@@ -339,6 +472,17 @@ function tick() {
       if (answering && state.regard > 0.35 && Math.random() < rate * TICK) state.stage?.nod(state.asker);
     }
   }
+  if (GROUP && !state.interrupted && (state.step === 'waiting' || state.step === 'answering')) {
+    if (state.step === 'waiting') state.waitingFor += TICK;
+    const kind = shouldInterrupt({
+      step: state.step,
+      waitingFor: state.waitingFor,
+      silentFor: state.silentFor,
+      micReady: state.tracker?.status === 'ready' && Boolean(state.stream),
+      alreadyThisQuestion: state.interrupted,
+    });
+    if (kind) interrupt(kind);
+  }
   renderSignals();
 }
 
@@ -363,7 +507,7 @@ function eyeState(s) {
   if (!s?.face) return ['bg-pink', t('iv_eyeNoFace')];
   if (s.down) return ['bg-amber', t('iv_eyeDown')];
   if (!s.eyeOn) return ['bg-amber', t('iv_eyeAway')];
-  if (FORMAT === 'panel') return ['bg-mint', t(s.gazeX < -0.33 ? 'iv_eyeLeft' : s.gazeX > 0.33 ? 'iv_eyeRight' : 'iv_eyeMid')];
+  if (FORMAT !== 'oneOnOne') return ['bg-mint', t(s.gazeX < -0.33 ? 'iv_eyeLeft' : s.gazeX > 0.33 ? 'iv_eyeRight' : 'iv_eyeMid')];
   return ['bg-mint', t('iv_eyeYou')];
 }
 
@@ -426,9 +570,11 @@ function renderQuestion() {
     answering: 'iv_status_listening',
     thinking: 'iv_status_thinking',
     closing: 'iv_status_closing',
+    others: 'iv_status_others',
   }[state.step];
-  const statusDot = { asking: 'bg-accent', waiting: 'bg-amber', answering: 'bg-mint', thinking: 'bg-selection', closing: 'bg-rule', intro: 'bg-rule' }[state.step];
-  const who = (state.stage?.count || 1) === 1 ? t('iv_who_only') : t(`iv_who_${state.asker}`);
+  const statusDot = { asking: 'bg-accent', waiting: 'bg-amber', answering: 'bg-mint', thinking: 'bg-selection', closing: 'bg-rule', intro: 'bg-rule', others: 'bg-pink' }[state.step];
+  const speaker = state.speaker ? CANDIDATES.find((c) => c.id === state.speaker) : null;
+  const who = speaker ? L(speaker.name) : (state.stage?.count || 1) === 1 ? t('iv_who_only') : t(`iv_who_${state.asker}`);
   const typeTint = { fixed: 'bg-mint', field: 'bg-selection', unexpected: 'bg-pink', reverse: 'bg-amber' }[q?.type] || 'bg-selection';
   const category = q?.category ? L(q.category) : '';
   const text = state.step === 'closing' ? L({ en: "Thank you. That's all for today.", zh: '謝謝你，今天就到這裡。' }) : q ? questionText(q, SPEAK_LANG) : '';
@@ -442,7 +588,8 @@ function renderQuestion() {
     <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-dashed border-rule pt-2 text-[12px] font-semibold text-ink/80">
       <span class="inline-flex items-center gap-1.5"><span class="iv-dot ${statusDot} ${state.step === 'asking' || state.step === 'thinking' ? 'animate-pulse' : ''}"></span>${esc(who)} · ${esc(t(statusKey))}${state.step === 'asking' || state.step === 'thinking' ? '…' : ''}</span>
       <span class="inline-flex items-center gap-1">${icon('smile', 'h-3.5 w-3.5')}${esc(t('iv_mood'))}${getLang() === 'zh' ? '：' : ': '}${esc(t(moodKey()))}</span>
-    </div>`;
+    </div>
+    ${speaker && state.speakerLine ? `<p class="mt-2 rounded-[12px] border-2 border-outline bg-pink/25 px-2.5 py-1.5 text-[13px] leading-snug"><span class="font-bold">${esc(L(speaker.name))}</span>${getLang() === 'zh' ? '：' : ': '}${esc(state.speakerLine)}</p>` : ''}`;
   refreshIcons();
 }
 
@@ -484,6 +631,9 @@ function renderAnswer() {
     face = `<span class="font-display text-xl font-extrabold tabular-nums">${state.answerLeft}</span>`;
     btn.style.setProperty('--p', String(state.answerTotal ? state.answerLeft / state.answerTotal : 0));
     btn.dataset.warn = state.answerLeft <= 10 ? '1' : '0';
+  } else if (step === 'others') {
+    const sp = CANDIDATES.find((c) => c.id === state.speaker);
+    label = t('iv_ansOthers').replace('{name}', sp ? L(sp.name) : '');
   } else if (step === 'thinking') {
     label = t('iv_ansThinking');
   } else if (step === 'closing') {
@@ -563,18 +713,19 @@ function renderOverlay() {
     const sim = state.tracker?.status !== 'ready';
     const minutes = Math.max(1, Math.round(DURATION / 60));
     el.innerHTML = card(`
-      <span class="iv-short-hide tile-icon mx-auto h-12 w-12 bg-amber">${icon(FORMAT === 'panel' ? 'users' : 'user-round', 'h-6 w-6')}</span>
+      <span class="iv-short-hide tile-icon mx-auto h-12 w-12 bg-amber">${icon(FORMAT === 'oneOnOne' ? 'user-round' : FORMAT === 'group' ? 'users-round' : 'users', 'h-6 w-6')}</span>
       <h2 class="subheading mt-3">${esc(t(`iv_format_${FORMAT}`))}</h2>
       <p class="mt-1 flex flex-wrap justify-center gap-1.5 text-[12px] font-bold">
         <span class="chip">${esc(t(`iv_field_${FIELD}`))}</span>
         <span class="chip">${esc(t(`iv_pers_${PERSONA}`))}</span>
-        <span class="chip">${esc(t('iv_readyMeta').replace('{minutes}', minutes).replace('{n}', state.plan.length || '…'))}</span>
+        <span class="chip">${esc(t(state.plan.length === 1 ? 'iv_readyMetaOne' : 'iv_readyMeta').replace('{minutes}', minutes).replace('{n}', state.plan.length || '…'))}</span>
       </p>
       <ul class="mt-4 grid gap-x-5 gap-y-1.5 text-left sm:grid-cols-2 text-meta leading-relaxed text-ink/85">
         <li class="flex gap-2">${icon('mic', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip1'))}</span></li>
         <li class="flex gap-2">${icon('eye', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip2'))}</span></li>
         <li class="flex gap-2">${icon('hand', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyTip3'))}</span></li>
         <li class="flex gap-2">${icon('eye-off', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyNoScore'))}</span></li>
+        ${GROUP ? `<li class="flex gap-2 sm:col-span-2">${icon('users-round', 'h-4 w-4 shrink-0 text-accent')}<span>${esc(t('iv_readyGroup').replace('{names}', CANDIDATES.map((c) => L(c.name)).join(getLang() === 'zh' ? '、' : ', ')))}</span></li>` : ''}
       </ul>
       ${sim ? `<p class="mt-3 rounded-corner border-detail border-outline bg-selection p-2.5 text-meta">${esc(t('room_simNotice'))}</p>` : ''}
       <button type="button" id="btn-start" class="btn btn-primary btn-lg mt-5" ${state.plan.length ? '' : 'disabled'}>${icon('play', 'h-5 w-5')}${esc(t(state.plan.length ? 'iv_start' : 'iv_loadingBank'))}</button>`, true);

@@ -106,6 +106,14 @@ export function getPlan() {
 export function savePlan(plan) {
   writeJSON(localStorage, PLAN_KEY, plan);
 }
+/* Plans you finished before starting a new one (for the profile's "plans completed"). */
+const PAST_PLANS_KEY = 'prep:pastPlans';
+export function getPastPlans() {
+  return readJSON(localStorage, PAST_PLANS_KEY, []);
+}
+export function addPastPlan(plan) {
+  writeJSON(localStorage, PAST_PLANS_KEY, [...getPastPlans(), { ...plan, finishedAt: Date.now() }].slice(-20));
+}
 export function getCheckins() {
   return readJSON(localStorage, CHECKIN_KEY, []);
 }

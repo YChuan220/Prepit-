@@ -3,7 +3,7 @@
 import { clearMedia } from './store.js';
 
 const KEY = 'prep:testMode';
-/** Typing this code (in the test badge, or anywhere outside a text field) restarts from onboarding at once. */
+/** Typing this code on any page (no field needed) restarts from onboarding at once. */
 export const RESET_CODE = 'prepreset';
 
 const params = new URLSearchParams(location.search);
@@ -68,12 +68,10 @@ if (testMode && reloaded) {
   if (!onOnboarding || location.hash) location.replace('onboarding.html');
 }
 
-// Typing the code anywhere outside a text field also restarts (for whoever runs the test session).
+// Typing the code on any page restarts (for whoever runs the test session), even while a field has focus.
 if (testMode) {
   let typed = '';
   window.addEventListener('keydown', (e) => {
-    const el = e.target;
-    if (el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
     typed = (typed + e.key).slice(-32);
     if (endsWithCode(typed)) resetToStart();

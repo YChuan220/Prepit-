@@ -529,8 +529,7 @@
 /* Short screens (phones held sideways): the latest speaker's caption covers the question text,
    so the card stays small and the room stays visible. */
 @media (max-height: 520px) {
-  .iv-covered,
-  .test-badge-label {
+  .iv-covered {
     display: none;
   }
 }

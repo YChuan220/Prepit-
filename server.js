@@ -32,6 +32,8 @@ const ROUTES = {
   '/today': 'today.html',
   '/practice': 'practice.html',
   '/progress': 'progress.html',
+  '/plan': 'plan.html',
+  '/profile': 'profile.html',
   '/study': 'study.html',
   '/setup': 'setup.html',
   '/room': 'room.html',

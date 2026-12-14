@@ -7,6 +7,6 @@ bootPage(() => {
   if (!isOnboarded()) return;
   const cta = document.querySelector('a[href="onboarding.html"]');
   if (!cta) return;
-  cta.setAttribute('href', 'today.html');
+  cta.setAttribute('href', 'practice.html');
   cta.querySelector('[data-i18n]').textContent = t('home_toToday');
 });

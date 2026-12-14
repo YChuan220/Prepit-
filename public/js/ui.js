@@ -64,9 +64,9 @@ function renderHeader() {
 
 /* App shell for the product pages: a sidebar on wide screens, a top bar and bottom tabs on phones. */
 const APP_TABS = [
-  { id: 'today', href: 'today.html', icon: 'sun', key: 'nav_today' },
-  { id: 'practice', href: 'practice.html', icon: 'layout-grid', key: 'nav_practice' },
-  { id: 'progress', href: 'progress.html', icon: 'trending-up', key: 'nav_progress' },
+  { id: 'practice', href: 'practice.html', icon: 'house', key: 'nav_practice' },
+  { id: 'plan', href: 'plan.html', icon: 'map', key: 'nav_plan' },
+  { id: 'profile', href: 'profile.html', icon: 'user-round', key: 'nav_profile' },
 ];
 
 function renderAppNav() {
@@ -76,7 +76,7 @@ function renderAppNav() {
   const lang = getLang();
   const cur = (tab) => (tab.id === active ? 'aria-current="page"' : '');
   const logo = (size) => `
-    <a href="today.html" class="flex items-center gap-2.5 rounded-corner" aria-label="Prep! ${esc(t('nav_today'))}">
+    <a href="practice.html" class="flex items-center gap-2.5 rounded-corner" aria-label="Prep! ${esc(t('nav_practice'))}">
       <span class="flex ${size} items-center justify-center rounded-[11px] border-line border-outline bg-accent font-display text-lg font-extrabold text-white shadow-hard-sm" aria-hidden="true">P</span>
       <span class="font-display text-lg font-extrabold tracking-tight">Prep!</span>
     </a>`;

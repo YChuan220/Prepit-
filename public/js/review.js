@@ -241,7 +241,7 @@ function renderFirstFix() {
         </div>
         <div class="flex flex-col gap-3 md:items-end">
           ${videoUrl ? `<button type="button" id="btn-jump" data-at="${m.timestamp}" class="btn btn-secondary">${icon('play', 'h-5 w-5')}${esc(t('rv_jump'))}</button>` : ''}
-          ${fromOnboarding ? `<a href="onboarding.html#plan" class="btn btn-primary btn-lg">${icon('calendar-check', 'h-5 w-5')}${esc(t('review_buildPlan'))}</a>` : ''}
+          ${fromOnboarding ? `<a href="plan.html?setup=1" class="btn btn-primary btn-lg">${icon('calendar-check', 'h-5 w-5')}${esc(t('review_buildPlan'))}</a>` : ''}
           ${entry ? '' : `<a href="room.html" class="btn ${fromOnboarding ? 'btn-secondary' : 'btn-primary btn-lg'}">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>`}
         </div>
       </div>
@@ -338,22 +338,22 @@ function renderAttention() {
 /* Where this review sits in the product: the end of onboarding, or one rep among many. */
 const fromOnboarding = !entry && (session.origin || (isWarmup ? 'onboarding' : '')) === 'onboarding';
 function renderActions() {
-  const top = fromOnboarding ? ['onboarding.html#plan', 'review_buildPlan'] : entry ? ['progress.html', 'review_toProgress'] : ['today.html', 'review_toToday'];
+  const top = fromOnboarding ? ['plan.html?setup=1', 'review_buildPlan'] : entry ? ['plan.html', 'review_toProgress'] : ['practice.html', 'review_toToday'];
   $('top-link').setAttribute('href', top[0]);
   $('top-label').textContent = t(top[1]);
   if (fromOnboarding) {
     $('actions').innerHTML = `
-      <a href="onboarding.html#plan" class="btn btn-primary btn-lg">${icon('calendar-check', 'h-5 w-5')}${esc(t('review_buildPlan'))}</a>
+      <a href="plan.html?setup=1" class="btn btn-primary btn-lg">${icon('calendar-check', 'h-5 w-5')}${esc(t('review_buildPlan'))}</a>
       <a href="room.html" class="btn btn-secondary">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>`;
   } else if (entry) {
     $('actions').innerHTML = `
-      <a href="progress.html" class="btn btn-primary">${esc(t('review_toProgress'))}</a>
-      <a href="today.html" class="link-back">${esc(t('review_toToday'))}</a>`;
+      <a href="plan.html" class="btn btn-primary">${esc(t('review_toProgress'))}</a>
+      <a href="practice.html" class="link-back">${esc(t('review_toToday'))}</a>`;
   } else {
     $('actions').innerHTML = `
       <a href="room.html" class="btn btn-primary btn-lg">${icon('rotate-ccw', 'h-5 w-5')}${esc(t('rv_retryNow'))}</a>
       <a href="prep-note.html" class="btn btn-secondary">${icon('book-open', 'h-5 w-5')}${esc(t('review_prepNote'))}</a>
-      <a href="today.html" class="link-back">${esc(t('review_toToday'))}</a>`;
+      <a href="practice.html" class="link-back">${esc(t('review_toToday'))}</a>`;
   }
 }
 
@@ -370,6 +370,8 @@ function renderActions() {
     origin: session.origin,
     situation: session.situation,
     goalId: session.goalId || null,
+    planned: Boolean(session.planned),
+    drill: Boolean(session.drill),
     hasRecording: Boolean(session.hasRecording),
     metrics,
     venue: metrics.venue,

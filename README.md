@@ -1,6 +1,6 @@
 # Prep! — Playful Geometric 版
 
-依照精簡後的 sitemap 重做的前端原型：純 HTML + 原生 JavaScript + Tailwind CSS，用一個很小的 Node.js 伺服器在 localhost 提供網頁。頁面之間都用相對路徑連結，所以 `/setup` 與 `/setup.html` 兩種網址都能開。
+依照精簡後的 sitemap 重做的前端原型：純 HTML + 原生 JavaScript + Tailwind CSS，用一個很小的 Node.js 伺服器在 localhost 提供網頁。頁面之間都用相對路徑連結，所以 `/practice` 與 `/practice.html` 兩種網址都能開。
 
 ## 執行
 
@@ -23,14 +23,14 @@ npm run dev      # Tailwind 監看 + 伺服器，開 http://localhost:5173
 | 網址 | 檔案 | 內容 |
 | --- | --- | --- |
 | `/`（或 `/index.html`） | `public/index.html` | Home：只有主視覺與「開始練習」（進入 onboarding） |
-| `/onboarding` | `public/onboarding.html` | 先練再定計畫（腳本模擬，沒有接 LLM）：4 題一題一頁（場合、關卡或場地、語言、練前猜自己哪裡會出狀況）→ 鏡頭與麥克風檢查 → 60 秒暖身 → 回顧（「先改這一件」和猜測對照）→ `onboarding.html#plan`：日期、每週次數 → 用實測結果產生計畫 → 按住承諾 → 今天 |
-| `/today` | `public/today.html` | 產品首頁：主要目標的倒數、下一次練習（重點來自上一次的「先改這一件」）、本週進度、上一次練習與「看那一刻」 |
-| `/practice` | `public/practice.html` | 所有面試關卡與五種簡報場地，選長度或先加簡報；練習算進主要目標 |
-| `/progress` | `public/progress.html` | 目標（新增、設為主要、封存）與所有練習紀錄；點一筆會用 `review.html?id=` 重開回顧（最近 5 次有影片） |
+| `/onboarding` | `public/onboarding.html` | 3 張介紹頁 → 一題一頁（目的、稱呼、面試語言、產業）→「你的第一場面試」→ 練習室（第一次先跑聚光燈導覽、再開鏡頭）→ 1 分鐘一對一 → 結果 → 計畫表單 |
+| `/practice` | `public/practice.html` | 首頁：面試倒數、連續天數、今日任務（簽到、今天的練習、1 分鐘小練習）、依週分單元的練習路線（Duolingo 式，點節點開始）、自由練習；`?welcome=1` 會跑一次聚光燈導覽 |
+| `/plan` | `public/plan.html` | 計畫總覽（內容、進度、錄影與結果、前後對比（鎖住）、準備清單）；`?setup=1` 第一次填、`?edit=1` 編輯表單 |
+| `/profile` | `public/profile.html` | 個人：稱呼、練習次數、連續天數、產業；設定：語言、鏡頭與麥克風、深色模式（即將推出）、刪除所有資料 |
 | `/study` | `public/study.html` | 研究團隊用：訪談場次的開始／結束、每人一列的彙整、匯出 CSV 與 JSON（資料只在這台電腦） |
-| `/setup` | `public/setup.html` | 3 步驟設定：場合與觀眾 → 素材（PDF 簡報，可略過）→ 重點與時間；每一項都能自訂 |
-| `/room` | `public/room.html` | 3D 練習室（three.js）：辦公室、會議室、教室、學校講堂、會議廳五種場地，以發表者視角看觀眾。鏡頭追蹤眼神、頭部、手勢與聲音（MediaPipe，只在本機運算），觀眾會點頭、困惑、滑手機；小場合對方會結束對話，大場合有人離席。筆記與簡報在畫面下方，低頭看就算沒看觀眾。開始前有 4 秒校正 |
-| `/review` | `public/review.html` | 分析中 → 報告（同一頁）：回放、分數、時間軸回饋、觀眾理解度；從 onboarding 暖身過來時，最上面多一張「先改這一件」與「現在再試一次」，下方有邀請練習夥伴 |
+| `/room` | `public/room.html` | 滿版 3D 面試室（一對一或三位面試官）：語音提問＋字幕、嘴巴按鈕與回答倒數環、整場倒數；鏡頭追蹤眼神與手勢（MediaPipe，只在本機運算），面試官表情依此反應。參數見 `docs/DECISIONS.md` |
+| `/review` | `public/review.html` | 結果（目前還是舊版回顧，P3 改）：回放、分數、時間軸回饋 |
+| `/today`、`/progress`、`/setup` | — | 已停用，轉址到 `/practice`、`/plan`、`/practice` |
 | `/prep-note` | `public/prep-note.html` | 上場前小卡：複製、儲存、再練一次、完成 |
 
 ## 結構
@@ -42,25 +42,26 @@ src/input.css          Playful Geometric tokens、字型、元件樣式
 public/js/i18n.js      中英文文案（沿用原版）
 public/js/data.js      模擬資料（沿用原版）
 public/js/store.js     頁面間狀態：設定存 sessionStorage，onboarding 回答存 localStorage，PDF 與錄影存 IndexedDB
-public/js/onboarding.js  onboarding 對話腳本、回答轉成練習設定、按住承諾、裝置與眼神追蹤檢查
-public/js/venues.js    五種練習場地
-public/js/presets.js   所有練習情境（面試關卡、簡報場地）與題目，onboarding 和練習中心共用
-public/js/goals.js     目標的純函式：倒數、每週次數、主要目標、練前猜測對照（tests/goals.test.mjs）
-public/js/app-common.js  產品頁共用：目標名稱、倒數文字、走進練習室
-public/js/today.js     今天
-public/js/practice.js  練習（所有情境）
-public/js/progress.js  進度（目標與紀錄）
+public/js/onboarding.js  onboarding：介紹頁、一題一頁、進入第一場面試
+public/js/plan-core.js  計畫的純函式：路線、單元、今日任務、連續天數（tests/plan-core.test.mjs）
+public/js/practice.js  練習首頁
+public/js/plan.js      計畫總覽與表單
+public/js/profile.js   個人與設定
+public/js/spotlight.js 聚光燈導覽（練習室與練習首頁共用）
+public/js/room.js      面試室流程
+public/js/questions.js 題庫正規化與排題（tests/questions.test.mjs）
+public/js/face-model.js  面試官連續表情參數（tests/face-model.test.mjs）
+public/js/interview3d.js 幾何面試官 3D 場景
+public/js/presets.js   舊情境與重點（llm-input 仍在用）
+public/js/goals.js     舊目標純函式（回顧頁的練前猜測對照仍在用）
 public/js/study.js     訪談場次的紀錄（prepstudy:*，只在這台電腦）
 public/js/study-core.js  訪談資料彙整的純函式（tests/study-core.test.mjs）
 public/js/study-page.js  /study 頁
-public/js/scene3d.js   3D 場地與觀眾（表情、姿勢、點頭、滑手機、離席）
 public/js/tracker.js   眼神、頭部、手勢、聲音追蹤與校正；無法啟動時改用模擬訊號
-public/js/audience.js  觀眾專注度模型：看著誰、看稿、沉默、手勢如何影響每個人
 public/js/insights.js  把練習數據轉成回顧頁的分數、時間軸與「先改這一件」
 public/js/llm-input.js 決定 LLM 能讀哪些練習資料的白名單（純函式，還沒接上 LLM；見 docs/LLM_PIPELINE.md）
 public/js/package.json 讓 node --test 把 public/js 當 ES module 載入；瀏覽器不會讀
 public/js/deck.js      PDF.js 讀取與繪製簡報頁面
-public/js/labels.js    設定（含自訂值）轉成顯示文字
 public/js/ui.js        header、語言切換、圖示
 public/js/*.js         各頁邏輯
 tests/                 單元測試（npm test）

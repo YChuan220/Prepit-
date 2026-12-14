@@ -3,12 +3,18 @@
 // question's time, and the interviewer's face reacts to eye contact, hands and pauses as they go.
 // No scores on screen; eye contact and gestures are measured over answer time for the review.
 import { t, getLang } from './i18n.js';
-import { getConfig, getProfile, saveSession, saveRecording, loadDeck, setReturnStep } from './store.js';
+import { getConfig, saveConfig, getProfile, saveSession, saveRecording, loadDeck } from './store.js';
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
 import { normalizeBank, planInterview, planRound, bankRules, randomIdsOf, questionText, FIELDS } from './questions.js';
 import { updateRegard, updateImpatience, PERSONALITY } from './face-model.js';
+import { runTour } from './spotlight.js';
 
 const config = getConfig();
+// First visit from onboarding: a spotlight tour of the room before the camera is asked for.
+const TOUR = params0().get('tour') === '1' || (config.origin === 'onboarding' && !config.tourDone);
+function params0() {
+  return new URLSearchParams(location.search);
+}
 const $ = (id) => document.getElementById(id);
 const L = (pair) => (getLang() === 'en' ? pair.en : pair.zh);
 const DEBUG = /debug/.test(location.search + location.hash);
@@ -65,7 +71,9 @@ const state = {
   deck: null,
   slide: 1,
   slides: 0,
+  touring: false,
 };
+const showHud = () => state.phase === 'live' || state.touring;
 
 /* Measured over answer time only (the interviewer's turn does not count). */
 const M = { time: 0, face: 0, eyeOn: 0, down: 0, gesture: 0, hands: 0, speaking: 0, bins: [0, 0, 0], events: [], regard: [], answers: [] };
@@ -364,6 +372,13 @@ function renderSignals() {
   const tr = state.tracker;
   const e = eyeState(s);
   const dbg = DEBUG && s?.raw ? ` · gx ${s.raw.gx} dn ${s.raw.dn}/${s.raw.thr}` : '';
+  if (state.touring) {
+    $('eye-pill').hidden = false;
+    $('eye-pill').innerHTML = `${icon('eye', 'h-4 w-4')}<span class="iv-dot bg-mint"></span><span class="truncate">${esc(t('iv_eyeYou'))}</span>`;
+    $('hand-pill').hidden = false;
+    $('hand-pill').innerHTML = `${icon('hand', 'h-4 w-4')}<span class="iv-dot bg-mint"></span><span class="hidden lg:inline">${esc(t('iv_handOn'))}</span>`;
+    return refreshIcons();
+  }
   $('eye-pill').hidden = !e;
   if (e) {
     $('eye-pill').innerHTML = `${icon('eye', 'h-4 w-4')}<span class="iv-dot ${e[0]}"></span><span class="truncate"><span class="sr-only">${esc(t('iv_eyeLabel'))}: </span>${esc(e[1] + dbg)}</span>`;
@@ -385,7 +400,7 @@ function renderSignals() {
 
 function renderClock() {
   const box = $('time-box');
-  box.hidden = state.phase !== 'live';
+  box.hidden = !showHud();
   $('time-left').textContent = fmtTime(state.remaining);
   $('time-bar').style.width = `${(state.remaining / DURATION) * 100}%`;
   box.dataset.warn = state.remaining <= 10 ? '2' : state.remaining <= 60 && DURATION > 60 ? '1' : state.remaining <= 30 ? '1' : '0';
@@ -402,7 +417,7 @@ function moodKey() {
 function renderQuestion() {
   const card = $('q-card');
   const q = current();
-  card.hidden = state.phase !== 'live';
+  card.hidden = !showHud();
   if (card.hidden) return;
   const statusKey = {
     intro: 'iv_status_intro',
@@ -440,7 +455,7 @@ const MOUTH_SVG = (active) => `
 function renderAnswer() {
   const btn = $('btn-answer');
   const hint = $('answer-hint');
-  const live = state.phase === 'live';
+  const live = showHud();
   btn.hidden = !live;
   hint.hidden = !live;
   if (!live) return;
@@ -501,7 +516,7 @@ function renderHud() {
 function renderOverlay() {
   const el = $('overlay');
   const card = (inner, wide = false) => `<div class="iv-card m-auto w-full ${wide ? 'max-w-xl' : 'max-w-md'} rounded-[22px] border-line border-outline bg-panel p-5 text-center shadow-hard md:p-6">${inner}</div>`;
-  el.hidden = state.phase === 'live';
+  el.hidden = state.phase === 'live' || state.touring;
   const aiming = state.phase === 'calibrate' && state.calibStep > 0;
   el.classList.toggle('!bg-transparent', aiming);
   el.classList.toggle('!backdrop-blur-0', aiming);
@@ -666,6 +681,8 @@ async function finish(blob) {
     origin: config.origin || 'setup',
     situation: config.situation || null,
     goalId: config.goalId || null,
+    planned: Boolean(config.planned),
+    drill: Boolean(config.drill),
     prompt: current() ? questionText(current(), SPEAK_LANG) : '',
     durationSec: Math.round(liveT),
     hasRecording: Boolean(blob) && stored,
@@ -753,13 +770,9 @@ function leaveRoom() {
   }
   state.tracker?.stop();
   state.stream?.getTracks().forEach((tr) => tr.stop());
-  if (config.origin === 'today') location.href = 'today.html';
-  else if (config.origin === 'hub') location.href = 'practice.html';
-  else if (config.origin === 'onboarding') location.href = 'onboarding.html';
-  else {
-    setReturnStep(3);
-    location.href = 'setup.html';
-  }
+  if (config.origin === 'onboarding') location.href = 'onboarding.html#ready';
+  else if (config.origin === 'plan') location.href = 'plan.html';
+  else location.href = 'practice.html';
 }
 function askToLeave() {
   if (!sessionActive()) return leaveRoom();
@@ -851,10 +864,40 @@ bootPage(() => {
 });
 buildStage();
 setupSlides();
-loadPlan().then(() => state.phase === 'ready' && renderOverlay());
+const planReady = loadPlan().then(() => state.phase === 'ready' && renderOverlay());
+
+/* Onboarding tour: the room as it looks mid-interview, one part at a time, then the permission card. */
+async function tour() {
+  await planReady;
+  state.touring = true;
+  state.qi = 0;
+  state.step = 'waiting';
+  renderOverlay();
+  renderHud();
+  await new Promise((resolve) => {
+    runTour(
+      [
+        { target: null, title: t('rt_welcomeTitle'), body: t('rt_welcomeBody') },
+        { target: '#q-card', title: t('rt_qTitle'), body: t('rt_qBody') },
+        { target: '#btn-answer', title: t('rt_answerTitle'), body: t('rt_answerBody') },
+        { target: '#time-box', title: t('rt_timeTitle'), body: t('rt_timeBody') },
+        { target: '#eye-pill', title: t('rt_signalsTitle'), body: t('rt_signalsBody') },
+        { target: '#btn-leave', title: t('rt_leaveTitle'), body: t('rt_leaveBody') },
+      ],
+      { onDone: resolve, doneLabel: t('rt_done') },
+    );
+  });
+  state.touring = false;
+  state.qi = -1;
+  state.step = 'intro';
+  saveConfig({ ...getConfig(), tourDone: true });
+  renderOverlay();
+  renderHud();
+}
 
 // Permission already granted (e.g. during onboarding): turn the camera on right away.
 (async () => {
+  if (TOUR) await tour();
   if (config.noCamera) return startTracking();
   try {
     const [cam, mic] = await Promise.all(['camera', 'microphone'].map((name) => navigator.permissions?.query({ name })));

@@ -97,6 +97,23 @@ export function setPrimaryGoalId(id) {
   writeJSON(localStorage, PRIMARY_KEY, id);
 }
 
+/* The interview plan (one at a time) and daily check-ins. See plan-core.js for the shape. */
+const PLAN_KEY = 'prep:plan';
+const CHECKIN_KEY = 'prep:checkins';
+export function getPlan() {
+  return readJSON(localStorage, PLAN_KEY, null);
+}
+export function savePlan(plan) {
+  writeJSON(localStorage, PLAN_KEY, plan);
+}
+export function getCheckins() {
+  return readJSON(localStorage, CHECKIN_KEY, []);
+}
+export function addCheckin(iso) {
+  const list = getCheckins();
+  if (!list.includes(iso)) writeJSON(localStorage, CHECKIN_KEY, [...list, iso].slice(-120));
+}
+
 /* Entry intent from Home (?scenario= / ?drill=). Also kept in sessionStorage
    because some hosts drop query strings when the page navigates. */
 const INTENT_KEY = 'prep:intent';
@@ -197,6 +214,17 @@ export async function loadDeck() {
     return (await tx('readonly', (s) => s.get('deck'))) || null;
   } catch {
     return null;
+  }
+}
+
+/* The user's CV (PDF Blob), for tailoring questions later. Stays in this browser only. */
+export async function saveCv(blob) {
+  try {
+    if (blob) await tx('readwrite', (s) => s.put(blob, 'cv'));
+    else await tx('readwrite', (s) => s.delete('cv'));
+    return true;
+  } catch {
+    return false;
   }
 }
 

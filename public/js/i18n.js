@@ -326,6 +326,7 @@ const dict = {
   common_next: { en: 'Next', zh: '下一步' },
   test_badge: { en: 'Test mode: reloading restarts onboarding', zh: '測試模式：重新整理就從 onboarding 開始' },
   test_off: { en: 'Turn off', zh: '關閉' },
+  test_code: { en: 'Reset code', zh: '重來密碼' },
   // Onboarding: done screen
 
   hub_next: { en: 'Your next rep', zh: '下一次練習' },

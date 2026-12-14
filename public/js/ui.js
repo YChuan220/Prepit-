@@ -1,5 +1,5 @@
 // Shared UI helpers: header, language toggle, icons, formatting.
-import { testMode } from './testmode.js'; // first: may reset data before the page reads it
+import { testMode, resetToStart, endsWithCode } from './testmode.js'; // first: may reset data before the page reads it
 import { getLang, setLang, t } from './i18n.js';
 
 export const esc = (s) =>
@@ -110,7 +110,24 @@ function renderTestBadge() {
     el.className = (document.getElementById('app-nav') ? 'bottom-20 lg:bottom-3 ' : 'bottom-3 ') + 'fixed left-3 z-[70] flex items-center gap-2 rounded-full border-detail border-outline bg-amber px-3 py-1.5 text-[12px] font-bold shadow-hard-sm';
     document.body.appendChild(el);
   }
-  el.innerHTML = `${icon('flask-conical', 'h-3.5 w-3.5')}<span>${esc(t('test_badge'))}</span><a href="?test=0" class="underline">${esc(t('test_off'))}</a>`;
+  el.innerHTML = `${icon('flask-conical', 'h-3.5 w-3.5')}<span class="test-badge-label">${esc(t('test_badge'))}</span>
+    <form id="test-reset" class="flex items-center" novalidate>
+      <label class="sr-only" for="test-code">${esc(t('test_code'))}</label>
+      <input id="test-code" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(t('test_code'))}" class="w-24 rounded-full border-2 border-outline bg-panel px-2 py-0.5 text-[12px] font-semibold placeholder:text-ink/50 focus:outline-none focus:ring-2 focus:ring-accent" />
+    </form>
+    <a href="?test=0" class="underline">${esc(t('test_off'))}</a>`;
+  const input = el.querySelector('#test-code');
+  const tryCode = () => {
+    if (endsWithCode(input.value)) resetToStart();
+  };
+  input.addEventListener('input', tryCode);
+  el.querySelector('#test-reset').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (endsWithCode(input.value)) return resetToStart();
+    input.value = '';
+    input.style.borderColor = '#d33';
+    setTimeout(() => (input.style.borderColor = ''), 900);
+  });
 }
 
 export function bootPage(render = () => {}) {

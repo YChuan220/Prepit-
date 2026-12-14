@@ -307,9 +307,9 @@ const ROOMS = {
     desk(scene, { w: 3.2, d: 0.85, z: -1.1 });
     for (let i = 0; i < 3; i++) {
       const pad = box(0.22, 0.008, 0.3, '#f6f4ef');
-      pad.position.set(-1 + i, 0.775, -1.05);
+      pad.position.set(-1 + i, 0.775, -1.38);
       const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.1, 14), mat('#cfe3f2', { transparent: true, opacity: 0.7 }));
-      glass.position.set(-0.75 + i, 0.82, -0.98);
+      glass.position.set(-0.72 + i, 0.82, -1.5);
       scene.add(pad, glass);
     }
     windowWall(scene, -2.98, -2.4);
@@ -320,19 +320,44 @@ const ROOMS = {
     };
   },
   // Group: the panel across the desk; three other candidates sit in a row with you, facing them.
+  // Group: one long table. Three interviewers on the far side; you and three other candidates
+  // in one row on the near side, everyone the same distance from the panel.
   group(scene) {
-    const layout = ROOMS.panel(scene);
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.6), mat('#a3958a'));
-    rug.rotation.x = -Math.PI / 2;
-    rug.position.set(0, 0.002, -0.25);
-    scene.add(rug);
-    // Seats in a shallow arc; each candidate turns toward the middle interviewer.
+    shell(scene, { w: 6.4, d: 5.4, h: 2.8, wall: '#e6e4de', floor: '#7d8288' });
+    const front = -0.72; // the table edge in front of the candidates
+    const depth = 1.3;
+    desk(scene, { w: 4.8, d: depth, z: front });
+    const panelZ = front - depth - 0.32; // interviewers sit behind the far edge
+    const seats = [{ x: -1.15, z: panelZ + 0.04, yaw: 0.14 }, { x: 0, z: panelZ }, { x: 1.15, z: panelZ + 0.04, yaw: -0.14 }];
+    const paper = (x, z, rot = 0) => {
+      const pad = box(0.22, 0.008, 0.3, '#f6f4ef');
+      pad.position.set(x, 0.775, z);
+      pad.rotation.y = rot;
+      scene.add(pad);
+    };
+    const glass = (x, z) => {
+      const g = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.1, 14), mat('#cfe3f2', { transparent: true, opacity: 0.7 }));
+      g.position.set(x, 0.82, z);
+      scene.add(g);
+    };
+    for (const s of seats) {
+      paper(s.x, front - depth + 0.35, 0.05);
+      glass(s.x + 0.28, front - depth + 0.28);
+    }
+    // The candidates' row: you in the middle, two on your left, one on your right.
+    const rowZ = -0.36;
     const cands = [
-      { x: -1.12, z: -0.48 }, // bold: beside you on the left
-      { x: 1.55, z: -1.02 }, // steady: forward on the right, by the desk corner
-      { x: 1.12, z: -0.48 }, // slow: beside you on the right (the one to watch)
-    ].map((c) => ({ ...c, yaw: Math.atan2(0 - c.x, -1.7 - c.z) }));
-    return { ...layout, cands, cam: { pos: [0, 1.22, 0.5], look: [0, 1.02, -1.7], fov: 60 } };
+      { x: -0.95, z: rowZ }, // bold: right next to you on the left
+      { x: -1.9, z: rowZ }, // steady: further left
+      { x: 0.95, z: rowZ }, // slow: next to you on the right
+    ].map((c) => ({ ...c, yaw: Math.PI + Math.atan2(c.x, panelZ - c.z) * -0.15 }));
+    for (const x of [-1.9, -0.95, 0, 0.95]) {
+      paper(x, front - 0.22, x * -0.03);
+      glass(x + 0.3, front - 0.16);
+    }
+    windowWall(scene, -3.18, -2.6);
+    artwork(scene, 0.9, 1.75, -5.38);
+    return { seats, cands, cam: { pos: [0, 1.2, rowZ + 0.08], look: [0, 1.0, panelZ], fov: 56 } };
   },
 };
 
@@ -457,7 +482,7 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     parts.root.scale.setScalar(0.96);
     scene.add(parts.root);
     const seatBox = box(0.46, 0.08, 0.44, '#3a3f4a');
-    seatBox.position.set(c.x, 0.44, c.z + 0.05 * Math.cos(c.yaw));
+    seatBox.position.set(c.x, 0.44, c.z + 0.05);
     scene.add(seatBox);
     people.push({
       i: interviewers + k,
@@ -497,8 +522,11 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
   resize();
 
   const head = { x: 0, y: 0, tx: 0, ty: 0 };
-  // A glance: the view turns a little toward someone beside you while they talk.
-  const glance = { x: 0, tx: 0 };
+  // A glance: you turn your head toward someone in your row while they talk (and lean in a little
+  // for someone further along); whoever sits between you and them leans back.
+  const glance = { yaw: 0, tyaw: 0, lean: 0, tlean: 0 };
+  const UP = new THREE.Vector3(0, 1, 0);
+  const viewDir = new THREE.Vector3();
   const world = new THREE.Vector3();
   let raf = 0;
   let last = performance.now();
@@ -529,9 +557,11 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     const t = simT;
     head.x = damp(head.x, head.tx, 6, dt);
     head.y = damp(head.y, head.ty, 6, dt);
-    camera.position.set(camBase.x + head.x * 0.2, camBase.y + head.y * 0.08, camBase.z);
-    glance.x = damp(glance.x, glance.tx, 2.5, dt);
-    camera.lookAt(lookAt.x + head.x * 0.05 + glance.x, lookAt.y, lookAt.z);
+    glance.yaw = damp(glance.yaw, glance.tyaw, 3, dt);
+    glance.lean = damp(glance.lean, glance.tlean, 3, dt);
+    camera.position.set(camBase.x + head.x * 0.2, camBase.y + head.y * 0.08, camBase.z - glance.lean);
+    viewDir.set(lookAt.x + head.x * 0.05 - camBase.x, lookAt.y - camBase.y, lookAt.z - camBase.z).applyAxisAngle(UP, glance.yaw);
+    camera.lookAt(camera.position.x + viewDir.x, camera.position.y + viewDir.y, camera.position.z + viewDir.z);
 
     for (const p of people) {
       p.impressed = Math.max(0, p.impressed - dt * 0.35);
@@ -554,7 +584,8 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
       hp.rotation.x = damp(hp.rotation.x, aim.pitch * 0.8 + p.face.headPitch + nod, 6, dt);
       hp.rotation.y = damp(hp.rotation.y, aim.yaw * 0.85 + p.face.headYaw, 5, dt);
       hp.rotation.z = p.face.headRoll;
-      p.parts.torsoPivot.rotation.x = p.face.lean + Math.sin(t * 0.9 + p.seed) * 0.006 + (p.role === 'candidate' && p.mode === 'speak' ? 0.06 : 0);
+      p.yieldBack = damp(p.yieldBack || 0, p.yielding ? 1 : 0, 3, dt);
+      p.parts.torsoPivot.rotation.x = p.face.lean + Math.sin(t * 0.9 + p.seed) * 0.006 + (p.role === 'candidate' && p.mode === 'speak' ? 0.06 : 0) - p.yieldBack * 0.28;
       // Hands: a little movement while talking.
       const talk = p.mode === 'speak' ? Math.sin(t * 2.3 + p.seed) * 0.12 : 0;
       p.parts.arms[0].rotation.x = damp(p.parts.arms[0].rotation.x, -1.2 + talk, 4, dt);
@@ -607,7 +638,19 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     /** Turn the view toward person i (a candidate beside you), or back to the panel with null. */
     glanceAt(i) {
       const p = i === null ? null : people[i];
-      glance.tx = p && p.role === 'candidate' ? p.seat.x * 0.3 : 0;
+      const sp = p && p.role === 'candidate' ? p : null;
+      for (const q of people) q.yielding = Boolean(sp && q.role === 'candidate' && q !== sp && Math.sign(q.seat.x) === Math.sign(sp.seat.x) && Math.abs(q.seat.x) < Math.abs(sp.seat.x));
+      if (!sp) {
+        glance.tyaw = 0;
+        glance.tlean = 0;
+        return;
+      }
+      const far = people.some((q) => q.yielding);
+      glance.tlean = far ? 0.22 : 0.06;
+      // Angle from straight ahead (-z) to the speaker's head; turn nearly all the way so they land mid-screen.
+      const dx = sp.seat.x - camBase.x;
+      const dz = sp.seat.z - (camBase.z - glance.tlean);
+      glance.tyaw = -Math.atan2(dx, -dz) * 0.88;
     },
     faceOf(i) {
       return people[i] ? { ...people[i].face } : null;

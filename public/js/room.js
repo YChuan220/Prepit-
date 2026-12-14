@@ -584,7 +584,7 @@ function renderQuestion() {
       ${q ? `<span class="rounded-full border-2 border-outline ${typeTint} px-2 py-0.5">${esc(t(`iv_type_${q.type}`))}</span>` : ''}
       ${category && q.type !== 'unexpected' ? `<span class="truncate font-semibold text-ink/65">${esc(category)}</span>` : ''}
     </div>
-    <p class="mt-2 font-display text-[clamp(15px,1.7vw,21px)] font-bold leading-snug">${state.step === 'asking' || text ? (SPEAK_LANG === "zh" ? `「${esc(text)}」` : `“${esc(text)}”`) : ''}</p>
+    <p class="mt-2 font-display text-[clamp(15px,1.7vw,21px)] font-bold leading-snug ${speaker && state.speakerLine ? 'iv-covered' : ''}">${state.step === 'asking' || text ? (SPEAK_LANG === "zh" ? `「${esc(text)}」` : `“${esc(text)}”`) : ''}</p>
     <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-dashed border-rule pt-2 text-[12px] font-semibold text-ink/80">
       <span class="inline-flex items-center gap-1.5"><span class="iv-dot ${statusDot} ${state.step === 'asking' || state.step === 'thinking' ? 'animate-pulse' : ''}"></span>${esc(who)} · ${esc(t(statusKey))}${state.step === 'asking' || state.step === 'thinking' ? '…' : ''}</span>
       <span class="inline-flex items-center gap-1">${icon('smile', 'h-3.5 w-3.5')}${esc(t('iv_mood'))}${getLang() === 'zh' ? '：' : ': '}${esc(t(moodKey()))}</span>
@@ -998,7 +998,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('beforeunload', (e) => {
-  if (sessionActive() && !state.leaving) {
+  if (sessionActive() && !state.leaving && !window.__prepResetting) {
     e.preventDefault();
     e.returnValue = '';
   }

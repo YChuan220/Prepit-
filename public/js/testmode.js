@@ -1,10 +1,11 @@
 // Test mode: every page reload wipes this browser's Prep! data (including recordings) and restarts onboarding.
 // On by default on localhost. Turn it off with ?test=0 (or on elsewhere with ?test=1); the choice is remembered.
 import { clearMedia } from './store.js';
+import { RESET_CODES, keyChar, pushTyped, endsWithCode } from './reset-core.js';
 
 const KEY = 'prep:testMode';
 /** Typing this code on any page (no field needed) restarts from onboarding at once. */
-export const RESET_CODE = 'prepreset';
+export const RESET_CODE = RESET_CODES[0];
 
 const params = new URLSearchParams(location.search);
 try {
@@ -52,10 +53,6 @@ export async function resetToStart() {
   location.replace('onboarding.html');
 }
 
-/** True when the last characters typed spell the code (case-insensitive). */
-export function endsWithCode(typed, code = RESET_CODE) {
-  return typed.toLowerCase().endsWith(code.toLowerCase());
-}
 
 if (testMode && reloaded) {
   await wipeAll();
@@ -63,12 +60,21 @@ if (testMode && reloaded) {
   if (!onOnboarding || location.hash) location.replace('onboarding.html');
 }
 
-// Typing the code on any page restarts (for whoever runs the test session), even while a field has focus.
-if (testMode) {
+// Typing the code on any page restarts, test mode or not (so it also works on the deployed site),
+// even while a field has focus or a Chinese input method is on. Capture phase: nothing on the page can swallow it.
+{
   let typed = '';
-  window.addEventListener('keydown', (e) => {
-    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
-    typed = (typed + e.key).slice(-32);
-    if (endsWithCode(typed)) resetToStart();
-  });
+  let resetting = false;
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.repeat || resetting) return;
+      typed = pushTyped(typed, keyChar(e));
+      if (endsWithCode(typed)) {
+        resetting = true;
+        resetToStart();
+      }
+    },
+    true,
+  );
 }

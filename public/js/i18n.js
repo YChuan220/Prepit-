@@ -875,7 +875,7 @@ const dict = {
   rs_firstLead: { en: 'This is your starting point. Every practice from now on is compared with it.', zh: '這是你的起點，之後每次練習都會和它比較。' },
   rs_firstFix: { en: 'Fix this one first: {skill}', zh: '先改這一件：{skill}' },
   rs_prepItLead: { en: 'Next: a quick look around, then your practice plan.', zh: '接下來先帶你認識 Prep!，再一起排練習計畫。' },
-  rs_prepIt: { en: 'Prep it!', zh: 'Prep it!' },
+  rs_prepIt: { en: "Let's Prep It!", zh: "Let's Prep It!" },
   pr_introPracticeTitle: { en: 'Practice', zh: '練習' },
   pr_introPracticeBody: { en: "Your home: today's tasks, your path to interview day, and free practice whenever you like.", zh: '你的首頁：今日任務、到面試日的練習路線，想練就練的自由練習。' },
   pr_introPlanTitle: { en: 'Plan', zh: '計畫' },

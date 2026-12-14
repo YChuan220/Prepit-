@@ -1,0 +1,13 @@
+{
+  "field": "finance",
+  "placeholder": true,
+  "questions": [
+    { "id": "fin-f1", "type": "fixed", "text": { "en": "Please introduce yourself in one minute.", "zh": "請用一分鐘自我介紹。" } },
+    { "id": "fin-f2", "type": "fixed", "text": { "en": "Why do you want to work in finance?", "zh": "你為什麼想走金融業？" } },
+    { "id": "fin-f3", "type": "fixed", "text": { "en": "Walk me through a time you worked carefully with numbers.", "zh": "說一次你需要非常細心處理數字的經驗。" } },
+    { "id": "fin-u1", "type": "unexpected", "text": { "en": "If the market fell 20% tomorrow, what would you tell a nervous client?", "zh": "如果明天股市跌了兩成，你會怎麼跟一位很緊張的客戶說？" } },
+    { "id": "fin-u2", "type": "unexpected", "text": { "en": "Tell me about a mistake you made and how you found it.", "zh": "說一個你犯過的錯，你是怎麼發現的？" } },
+    { "id": "fin-u3", "type": "unexpected", "text": { "en": "How would you explain interest rates to a ten-year-old?", "zh": "你會怎麼跟十歲小孩解釋利率？" } },
+    { "id": "fin-r1", "type": "reverse", "text": { "en": "That's all from us. What would you like to ask?", "zh": "我們的問題差不多了，你有什麼想問我們的嗎？" } }
+  ]
+}

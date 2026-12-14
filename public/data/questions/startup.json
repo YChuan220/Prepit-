@@ -1,0 +1,13 @@
+{
+  "field": "startup",
+  "placeholder": true,
+  "questions": [
+    { "id": "stu-f1", "type": "fixed", "text": { "en": "Please introduce yourself in one minute.", "zh": "請用一分鐘自我介紹。" } },
+    { "id": "stu-f2", "type": "fixed", "text": { "en": "Why a startup, and why us?", "zh": "為什麼想來新創？為什麼是我們？" } },
+    { "id": "stu-f3", "type": "fixed", "text": { "en": "Tell me about something you built or started on your own.", "zh": "說一件你自己從零開始做出來的事。" } },
+    { "id": "stu-u1", "type": "unexpected", "text": { "en": "Our product has three days of runway on a feature. What do you cut?", "zh": "某個功能只剩三天就要上線，你會先砍掉什麼？" } },
+    { "id": "stu-u2", "type": "unexpected", "text": { "en": "What do you think is wrong with our product today?", "zh": "你覺得我們的產品現在哪裡有問題？" } },
+    { "id": "stu-u3", "type": "unexpected", "text": { "en": "Your manager is wrong in front of a client. What do you do?", "zh": "主管在客戶面前講錯了，你會怎麼做？" } },
+    { "id": "stu-r1", "type": "reverse", "text": { "en": "We're nearly out of time. Anything you want to ask me?", "zh": "時間差不多了，你有什麼想問我的嗎？" } }
+  ]
+}

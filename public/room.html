@@ -2,145 +2,91 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Practice room · Prep!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f2636" />
+  <title>Interview room · Prep!</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <header id="site-header" class="relative z-40" data-wide></header>
+  <main id="main" class="iv-room" aria-labelledby="iv-title">
+    <h1 id="iv-title" class="sr-only" data-i18n="iv_title"></h1>
+    <canvas id="stage3d" class="absolute inset-0 block h-full w-full" role="img"></canvas>
+    <!-- The camera feed is only for tracking; it is not shown during the interview. -->
+    <video id="self-video" class="hidden" autoplay muted playsinline></video>
 
-  <main id="main" class="mx-auto w-full max-w-[1480px] px-4 pb-16 md:px-6 lg:px-8">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <button type="button" id="btn-back-setup" class="link-back">
-        <i data-lucide="arrow-left" class="h-4 w-4" aria-hidden="true"></i>
-        <span id="back-label"></span>
-      </button>
-      <ul id="info-chips" class="flex flex-wrap gap-2" aria-label="Session settings"></ul>
+    <!-- Top left: leave, voice, what the camera sees, and the interview clock -->
+    <div class="absolute left-3 top-3 z-10 flex max-w-[52vw] flex-col items-start gap-2 md:left-5 md:top-5" style="padding-left: env(safe-area-inset-left)">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-leave" class="iv-icon-btn" data-i18n-attr="aria-label:iv_leave;title:iv_leave">
+          <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="btn-voice" class="iv-icon-btn" aria-pressed="true"></button>
+        <p id="eye-pill" class="iv-pill" aria-live="polite"></p>
+        <p id="hand-pill" class="iv-pill !pr-2" aria-live="polite"></p>
+      </div>
+      <p id="time-box" class="iv-pill iv-time tabular-nums" role="timer">
+        <i data-lucide="clock-3" class="h-4 w-4" aria-hidden="true"></i>
+        <span class="sr-only" data-i18n="iv_timeLeft"></span>
+        <span id="time-left" class="font-display text-[15px] font-extrabold">00:00</span>
+        <span class="relative h-2 w-16 overflow-hidden rounded-full border-2 border-outline bg-panel md:w-24" aria-hidden="true">
+          <span id="time-bar" class="absolute inset-y-0 left-0 bg-accent" style="width:100%"></span>
+        </span>
+      </p>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <!-- Rehearsal stage -->
-      <section class="min-w-0" aria-labelledby="room-title">
-        <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <div class="min-w-0">
-            <p class="eyebrow" data-i18n="room_simulated"></p>
-            <h1 id="room-title" class="mt-1 font-display text-2xl font-extrabold md:text-3xl"></h1>
+    <!-- Top right: the question, who asked it and how the interviewer seems -->
+    <section id="q-card" class="absolute right-3 top-3 z-10 w-[min(44vw,440px)] rounded-[18px] border-line border-outline bg-panel/95 p-3 shadow-hard md:right-5 md:top-5 md:p-4" style="padding-right: max(0.75rem, env(safe-area-inset-right))" aria-live="polite" hidden></section>
+
+    <!-- Bottom centre: the mouth button -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex flex-col items-center gap-1.5 md:bottom-5" style="padding-bottom: env(safe-area-inset-bottom)">
+      <button type="button" id="btn-answer" class="iv-answer pointer-events-auto" data-state="asking" disabled hidden>
+        <span class="iv-answer-face" id="answer-face"></span>
+      </button>
+      <p id="answer-hint" class="iv-pill !px-3 !py-1 !shadow-none" hidden></p>
+    </div>
+
+    <!-- Bottom right: the user's own material, only when they uploaded some -->
+    <aside id="deck" class="absolute bottom-3 right-3 z-10 w-[min(30vw,340px)] md:bottom-5 md:right-5" hidden aria-labelledby="deck-title">
+      <div id="deck-body" class="overflow-hidden rounded-[14px] border-line border-outline bg-panel shadow-hard">
+        <div class="flex items-center justify-between gap-2 border-b-2 border-outline px-2.5 py-1.5">
+          <p id="deck-title" class="truncate text-[12px] font-bold" data-i18n="iv_deck"></p>
+          <div class="flex items-center gap-1">
+            <button type="button" id="btn-prev-slide" class="rounded-full p-1 hover:bg-selection" data-i18n-attr="aria-label:room_prevSlide"><i data-lucide="chevron-left" class="h-4 w-4" aria-hidden="true"></i></button>
+            <span class="text-[12px] font-bold tabular-nums"><span id="slide-index">1</span>/<span id="slide-total">1</span></span>
+            <button type="button" id="btn-next-slide" class="rounded-full p-1 hover:bg-selection" data-i18n-attr="aria-label:room_nextSlide"><i data-lucide="chevron-right" class="h-4 w-4" aria-hidden="true"></i></button>
+            <button type="button" id="btn-deck-hide" class="rounded-full p-1 hover:bg-selection" data-i18n-attr="aria-label:iv_deckHide;title:iv_deckHide"><i data-lucide="minimize-2" class="h-4 w-4" aria-hidden="true"></i></button>
           </div>
-          <p class="chip !px-4 !py-2 !text-label">
-            <i data-lucide="clock" class="h-4 w-4 text-accent" aria-hidden="true"></i>
-            <span class="sr-only" data-i18n="room_elapsed"></span>
-            <span id="timer" class="font-display text-base font-extrabold tabular-nums">00:00</span>
-            <span class="text-ink/70">/ <span id="time-limit" class="tabular-nums">03:00</span></span>
-          </p>
         </div>
-
-        <!-- The room, seen from where you stand -->
-        <div id="stage-wrap" class="relative aspect-[4/5] overflow-hidden sm:aspect-[16/10] rounded-[26px] border-line border-outline bg-slate shadow-hard-lg md:aspect-video">
-          <canvas id="stage3d" class="block h-full w-full" role="img"></canvas>
-
-          <!-- Room status -->
-          <div class="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2 md:left-4 md:top-4">
-            <p id="venue-chip" class="chip !bg-panel/95"></p>
-          </div>
-          <div class="pointer-events-none absolute right-3 top-3 w-36 rounded-corner border-detail border-outline bg-panel/95 p-2.5 md:right-4 md:top-4 md:w-52">
-            <p class="flex items-center justify-between gap-2 text-[12px] font-bold uppercase tracking-[0.08em] text-ink/75"><span data-i18n="room_attention"></span><span id="present-chip" class="inline-flex items-center gap-1 normal-case tracking-normal tabular-nums"></span></p>
-            <div class="meter mt-1.5"><span id="attention-bar" class="bg-mint transition-[width] duration-500" style="width:60%"></span></div>
-          </div>
-
-          <!-- Self view, picture in picture -->
-          <figure class="absolute bottom-3 left-3 w-[30%] max-w-[220px] overflow-hidden rounded-[14px] border-detail border-outline bg-slate shadow-hard-sm md:bottom-4 md:left-4">
-            <div class="relative aspect-video">
-              <video id="self-video" class="hidden h-full w-full -scale-x-100 object-cover" autoplay muted playsinline></video>
-              <div id="cam-off" class="absolute inset-0 flex items-center justify-center text-ground/70">
-                <i data-lucide="camera-off" class="h-6 w-6" aria-hidden="true"></i>
-              </div>
-            </div>
-            <figcaption id="gaze-chip" class="flex items-center gap-1.5 border-t-2 border-outline bg-panel px-2 py-1 text-[12px] font-bold"></figcaption>
-          </figure>
-
-          <!-- What the room says (ending, questions) -->
-          <div id="room-say" class="pointer-events-none absolute inset-x-0 top-[8%] z-20 flex justify-center px-6" aria-live="assertive"></div>
-
-          <!-- Live cue -->
-          <div id="live-cue" class="pointer-events-none absolute bottom-3 right-3 max-w-[46%] md:bottom-4 md:right-4" aria-live="polite"></div>
-
-          <!-- Before you start: calibration and start -->
-          <div id="overlay" class="absolute inset-0 flex items-center justify-center overflow-y-auto bg-slate/55 p-3 backdrop-blur-[2px] md:p-4"></div>
+        <div id="slide-stage" class="flex aspect-video items-center justify-center bg-field">
+          <canvas id="slide-canvas" class="block" role="img"></canvas>
         </div>
+      </div>
+      <button type="button" id="btn-deck-show" class="iv-pill ml-auto" hidden>
+        <i data-lucide="presentation" class="h-4 w-4" aria-hidden="true"></i><span data-i18n="iv_deckShow"></span>
+      </button>
+    </aside>
 
-        <!-- Your notes: a confidence monitor below the room. Looking here counts as looking away. -->
-        <div class="mt-5 rounded-[22px] border-detail border-outline bg-field p-4 md:p-5">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p class="flex items-center gap-2 text-label font-bold">
-              <i data-lucide="monitor" class="h-4 w-4" aria-hidden="true"></i>
-              <span data-i18n="room_notesTitle"></span>
-            </p>
-            <p class="text-meta text-ink/75" data-i18n="room_notesHint"></p>
-          </div>
-          <div id="screen-placeholder" class="rounded-[16px] border-line border-outline bg-panel px-5 py-6 text-center shadow-hard-accent md:px-8">
-            <p class="eyebrow text-accent" data-i18n="room_yourPresentation"></p>
-            <p id="screen-message" class="mt-2 font-display text-xl font-extrabold md:text-2xl"></p>
-          </div>
-          <section id="slide-viewer" class="hidden" aria-label="Slides">
-            <div id="slide-stage" class="mx-auto flex aspect-video max-h-[320px] w-full items-center justify-center overflow-hidden rounded-[16px] border-line border-outline bg-panel shadow-hard-accent">
-              <canvas id="slide-canvas" class="block" role="img"></canvas>
-            </div>
-            <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
-              <button type="button" id="btn-prev-slide" class="btn btn-secondary btn-sm !px-3" data-i18n-attr="aria-label:room_prevSlide">
-                <i data-lucide="chevron-left" class="h-5 w-5" aria-hidden="true"></i>
-              </button>
-              <p class="chip !px-4 !py-2 !text-label tabular-nums" aria-live="polite">
-                <span data-i18n="room_slide"></span> <span id="slide-index" class="font-display font-extrabold">1</span> / <span id="slide-total">1</span>
-              </p>
-              <button type="button" id="btn-next-slide" class="btn btn-secondary btn-sm !px-3" data-i18n-attr="aria-label:room_nextSlide">
-                <i data-lucide="chevron-right" class="h-5 w-5" aria-hidden="true"></i>
-              </button>
-              <p class="hidden text-meta text-ink/75 md:block" data-i18n="room_slideKeys"></p>
-            </div>
-          </section>
-          <p id="deck-error" class="mt-3 hidden rounded-corner border-detail border-outline bg-amber p-3 text-meta font-semibold" role="alert" data-i18n="room_deckMissing"></p>
-        </div>
+    <!-- Before the interview: camera, calibration, start; after: ended -->
+    <div id="overlay" class="absolute inset-0 z-20 flex overflow-y-auto bg-slate/60 p-3 backdrop-blur-[2px] md:p-4"></div>
 
-        <!-- Question from the room -->
-        <div id="question" class="mt-5" aria-live="polite"></div>
-
-        <!-- Controls (shown once started) -->
-        <div id="live-controls" class="mt-5 flex flex-wrap items-center justify-center gap-3" hidden>
-          <button type="button" id="btn-pause" class="btn btn-secondary">
-            <span id="pause-icon" class="inline-flex"><i data-lucide="pause" class="h-5 w-5" aria-hidden="true"></i></span>
-            <span id="pause-label"></span>
-          </button>
-          <button type="button" id="btn-mic" class="btn btn-secondary" aria-pressed="true">
-            <i data-lucide="mic" class="h-5 w-5" aria-hidden="true"></i>
-            <span data-i18n="room_mic"></span>
-          </button>
-          <button type="button" id="btn-end" class="btn btn-pink">
-            <i data-lucide="square" class="h-5 w-5" aria-hidden="true"></i>
-            <span data-i18n="room_end"></span>
-          </button>
-        </div>
-        <div class="mt-4 h-3 w-full overflow-hidden rounded-full border-detail border-outline bg-selection" aria-hidden="true">
-          <div id="progress" class="h-full w-0 border-r-2 border-outline bg-amber"></div>
-        </div>
-      </section>
-
-      <!-- Live signals -->
-      <aside class="panel flex flex-col p-5" aria-labelledby="signals-title">
-        <p class="eyebrow" data-i18n="room_liveRoom"></p>
-        <h2 id="signals-title" class="mt-1 subheading" data-i18n="room_signals"></h2>
-        <p id="tracking-note" class="mt-3 rounded-corner border-detail border-outline bg-selection p-3 text-meta leading-relaxed"></p>
-        <ul id="signal-list" class="mt-4 space-y-3"></ul>
-
-        <h3 class="mt-6 text-label font-bold" data-i18n="room_liveReactions"></h3>
-        <ol id="reaction-log" class="mt-2 flex-1 space-y-2" aria-live="polite"></ol>
-      </aside>
+    <!-- Portrait phones -->
+    <div class="iv-rotate fixed inset-0 z-[80] flex-col items-center justify-center gap-5 bg-slate p-8 text-center text-white" role="alert">
+      <svg class="iv-rotate-phone h-24 w-24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="18" y="6" width="28" height="52" rx="5" fill="#fff" stroke="#252b3a" stroke-width="3" />
+        <rect x="22" y="12" width="20" height="36" rx="2" fill="#9bf1cd" />
+        <circle cx="32" cy="53" r="2" fill="#252b3a" />
+      </svg>
+      <div>
+        <p class="font-display text-2xl font-extrabold" data-i18n="iv_rotateTitle"></p>
+        <p class="mt-2 text-ground/85" data-i18n="iv_rotateBody"></p>
+      </div>
     </div>
   </main>
 
-  <!-- Leave confirmation: pauses the run first; Keep practicing returns to it -->
+  <!-- Leave confirmation: pauses the interview first; Keep practicing returns to it -->
   <dialog id="leave-dialog" class="dialog" aria-labelledby="leave-title" aria-describedby="leave-body">
     <div class="flex items-start gap-4">
       <span class="tile-icon h-12 w-12 bg-amber"><i data-lucide="triangle-alert" class="h-6 w-6" aria-hidden="true"></i></span>
@@ -151,12 +97,8 @@
       </div>
     </div>
     <div class="mt-7 flex flex-wrap justify-end gap-3">
-      <button type="button" id="btn-leave-go" class="btn btn-pink">
-        <span data-i18n="room_leaveGo"></span>
-      </button>
-      <button type="button" id="btn-leave-stay" class="btn btn-primary" autofocus>
-        <span data-i18n="room_leaveStay"></span>
-      </button>
+      <button type="button" id="btn-leave-go" class="btn btn-pink"><span data-i18n="room_leaveGo"></span></button>
+      <button type="button" id="btn-leave-stay" class="btn btn-primary" autofocus><span data-i18n="room_leaveStay"></span></button>
     </div>
   </dialog>
 

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Face lab (dev) · Prep!</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    body { margin: 0; }
+    #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+    #lab { position: fixed; right: 12px; bottom: 12px; width: 300px; }
+    #lab label { display: grid; grid-template-columns: 90px 1fr 44px; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <form id="lab" class="panel-flat space-y-2 p-4">
+    <p class="eyebrow">Face lab · dev only</p>
+    <label>Format <select name="format" class="col-span-2 rounded border px-2 py-1"><option>oneOnOne</option><option>panel</option></select></label>
+    <label>Personality <select name="personality" class="col-span-2 rounded border px-2 py-1"><option>warm</option><option>strict</option></select></label>
+    <label>Mode <select name="mode" class="col-span-2 rounded border px-2 py-1"><option>listen</option><option>speak</option><option>think</option><option>idle</option></select></label>
+    <label>Expression <select name="expression" class="col-span-2 rounded border px-2 py-1"><option value="">(sliders)</option><option>happy</option><option>neutral</option><option>frown</option><option>angry</option><option>impatient</option></select></label>
+    <label>Regard <input name="regard" type="range" min="-1" max="1" step="0.01" value="0" /><output id="o-regard">0</output></label>
+    <label>Impatience <input name="impatience" type="range" min="0" max="1" step="0.01" value="0" /><output id="o-imp">0</output></label>
+    <button type="button" id="imp" class="btn btn-secondary btn-sm w-full">Impressed pulse</button>
+    <button type="button" id="nod" class="btn btn-secondary btn-sm w-full">Nod</button>
+  </form>
+  <script type="module">
+    import { createInterviewStage } from './js/interview3d.js';
+    import { EXPRESSIONS } from './js/face-model.js';
+    const form = document.getElementById('lab');
+    let stage = null;
+    let cfg = '';
+    function build() {
+      const f = new FormData(form);
+      const key = `${f.get('format')}|${f.get('personality')}`;
+      if (key !== cfg) {
+        stage?.dispose();
+        const old = document.getElementById('stage');
+        const c = old.cloneNode();
+        old.replaceWith(c);
+        stage = createInterviewStage(c, { format: f.get('format'), personality: f.get('personality') });
+        window.__stage = stage;
+        cfg = key;
+      }
+      for (let i = 0; i < stage.count; i++) stage.setMode(i, i === 0 || stage.count === 1 ? f.get('mode') : 'listen');
+      const preset = EXPRESSIONS[f.get('expression')];
+      if (preset) {
+        form.elements.regard.value = preset.regard;
+        form.elements.impatience.value = preset.impatience;
+      }
+      stage.setRegard(Number(form.elements.regard.value));
+      stage.setImpatience(Number(form.elements.impatience.value));
+      document.getElementById('o-regard').textContent = form.elements.regard.value;
+      document.getElementById('o-imp').textContent = form.elements.impatience.value;
+    }
+    const params = new URLSearchParams(location.search);
+    for (const [k, v] of params) if (form.elements[k]) form.elements[k].value = v;
+    form.addEventListener('input', (e) => {
+      // Moving a slider leaves the named expression.
+      if (e.target.type === 'range') form.elements.expression.value = '';
+      build();
+    });
+    document.getElementById('imp').onclick = () => stage.impress(stage.count === 1 ? 0 : 1);
+    document.getElementById('nod').onclick = () => stage.nod(0);
+    build();
+  </script>
+</body>
+</html>

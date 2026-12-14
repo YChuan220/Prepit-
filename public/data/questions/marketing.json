@@ -1,0 +1,2044 @@
+{
+  "field": "marketing",
+  "domain": {
+    "en": "Marketing",
+    "zh": "行銷"
+  },
+  "rules": {
+    "total": 10,
+    "baseOrder": [
+      "M01",
+      "M02",
+      {
+        "pool": "marketing-careers-and-work-habits"
+      },
+      "M13",
+      {
+        "pool": "project-management-and-teamwork"
+      },
+      {
+        "pool": "market-insights-and-marketing-strategy"
+      },
+      {
+        "pool": "creative-content-and-external-communication"
+      },
+      {
+        "pool": "ad-performance-and-digital-tools"
+      },
+      "M33"
+    ],
+    "insertPool": "unexpected",
+    "insertPositions": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "avoidPreviousRandom": true,
+    "followUps": false
+  },
+  "pools": {
+    "marketing-careers-and-work-habits": {
+      "en": "Marketing Careers and Work Habits",
+      "zh": "行銷職涯與工作習慣"
+    },
+    "project-management-and-teamwork": {
+      "en": "Project Management and Teamwork",
+      "zh": "專案執行與團隊合作"
+    },
+    "market-insights-and-marketing-strategy": {
+      "en": "Market Insights and Marketing Strategy",
+      "zh": "市場洞察與行銷策略"
+    },
+    "creative-content-and-external-communication": {
+      "en": "Creative Content and External Communication",
+      "zh": "內容創意與對外溝通"
+    },
+    "ad-performance-and-digital-tools": {
+      "en": "Ad Performance and Digital Tools",
+      "zh": "廣告成效與數位工具"
+    },
+    "unexpected": {
+      "en": "Unexpected",
+      "zh": "臨場"
+    }
+  },
+  "questions": [
+    {
+      "id": "M01",
+      "type": "fixed",
+      "pool": null,
+      "category": {
+        "en": "Introductions and Motivation",
+        "zh": "自我介紹與求職動機"
+      },
+      "text": {
+        "en": "Take a minute to introduce yourself and tell me about one experience related to marketing.",
+        "zh": "請用一分鐘介紹自己，並分享一段和行銷有關的經歷。"
+      },
+      "followUp": {
+        "en": "What did you do that best shows what you can bring to the role?",
+        "zh": "這段經歷裡，哪件事最能看出你的能力？"
+      },
+      "sourceIds": [
+        "P103",
+        "P155",
+        "P179",
+        "P218"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M02",
+      "type": "fixed",
+      "pool": null,
+      "category": {
+        "en": "Introductions and Motivation",
+        "zh": "自我介紹與求職動機"
+      },
+      "text": {
+        "en": "What drew you to marketing, and which area interests you most?",
+        "zh": "你為什麼想做行銷？其中哪一類工作最吸引你？"
+      },
+      "followUp": {
+        "en": "Was there a particular experience that made you realize you enjoyed that kind of work?",
+        "zh": "哪一次經驗讓你確定自己喜歡這類工作？"
+      },
+      "sourceIds": [
+        "P001",
+        "P110",
+        "P154",
+        "P167",
+        "P173"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M03",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Introductions and Motivation",
+        "zh": "自我介紹與求職動機"
+      },
+      "text": {
+        "en": "Pick a company you’d like to work for. What appeals to you about its products or services?",
+        "zh": "請選一間你想加入的公司，說說它的產品或服務為什麼吸引你。"
+      },
+      "followUp": {
+        "en": "Who do you think the company serves, and what problem does it solve for them?",
+        "zh": "你認為這家公司主要在解決哪一群人的問題？"
+      },
+      "sourceIds": [
+        "P038",
+        "P175",
+        "P188"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M04",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Introductions and Motivation",
+        "zh": "自我介紹與求職動機"
+      },
+      "text": {
+        "en": "Think of the marketing role you’d most like to try. What would a typical day look like?",
+        "zh": "你最想嘗試的行銷職位，日常要負責哪些工作？"
+      },
+      "followUp": {
+        "en": "Which task could you handle on your own from day one?",
+        "zh": "如果今天就到職，哪項任務你可以獨立完成？"
+      },
+      "sourceIds": [
+        "P026",
+        "P041",
+        "P200"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M05",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Introductions and Motivation",
+        "zh": "自我介紹與求職動機"
+      },
+      "text": {
+        "en": "Which of your skills could you put to use right away in a marketing role?",
+        "zh": "你有哪些能力可以直接用在行銷工作上？"
+      },
+      "followUp": {
+        "en": "Can you give me an example of how you used one of those skills to help a team solve a problem?",
+        "zh": "請舉一次你用這項能力幫團隊解決問題的例子。"
+      },
+      "sourceIds": [
+        "P062",
+        "P087",
+        "P111",
+        "P151"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M06",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Introductions and Motivation",
+        "zh": "自我介紹與求職動機"
+      },
+      "text": {
+        "en": "What experience do you hope to gain in your next marketing job or internship?",
+        "zh": "你希望從下一段行銷工作或實習中累積哪些經驗？"
+      },
+      "followUp": {
+        "en": "A year from now, what would you like to be able to handle on your own?",
+        "zh": "一年後，你希望能獨立負責什麼任務？"
+      },
+      "sourceIds": [
+        "P002",
+        "P028",
+        "P187",
+        "P216"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M07",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Work Habits and Personal Growth",
+        "zh": "工作習慣與自我成長"
+      },
+      "text": {
+        "en": "When you’re planning a campaign, which work habits help you, and which sometimes get in the way?",
+        "zh": "做行銷企劃時，你的工作習慣有哪些優點，又有哪些容易讓你遇到困難的地方？"
+      },
+      "followUp": {
+        "en": "When might one of your strengths work against you?",
+        "zh": "在哪種情況下，你的優點反而會造成困擾？"
+      },
+      "sourceIds": [
+        "P060",
+        "P086",
+        "P099",
+        "P138",
+        "P169",
+        "P199"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M08",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Work Habits and Personal Growth",
+        "zh": "工作習慣與自我成長"
+      },
+      "text": {
+        "en": "How would people you’ve planned a project with describe your working style?",
+        "zh": "和你一起做過企劃的人，通常怎麼形容你的工作方式？"
+      },
+      "followUp": {
+        "en": "What piece of feedback actually changed how you work?",
+        "zh": "哪一則回饋讓你真的改變了做事方式？"
+      },
+      "sourceIds": [
+        "P074"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M09",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Work Habits and Personal Growth",
+        "zh": "工作習慣與自我成長"
+      },
+      "text": {
+        "en": "For the marketing role you want, which skill would you most like to improve?",
+        "zh": "對照你想做的行銷工作，你最想補強哪項能力？"
+      },
+      "followUp": {
+        "en": "How will you practice it and track your progress?",
+        "zh": "你打算怎麼練習，又怎麼確認自己有進步？"
+      },
+      "sourceIds": [
+        "P063",
+        "P151"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M10",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Work Habits and Personal Growth",
+        "zh": "工作習慣與自我成長"
+      },
+      "text": {
+        "en": "Something goes wrong just before an event starts. With very little time left, what would you do?",
+        "zh": "活動開始前突然出狀況，剩下的時間又很少，你會怎麼處理？"
+      },
+      "followUp": {
+        "en": "How would you decide when to ask for help?",
+        "zh": "你怎麼判斷何時需要找人支援？"
+      },
+      "sourceIds": [
+        "P061",
+        "P082"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M11",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Work Habits and Personal Growth",
+        "zh": "工作習慣與自我成長"
+      },
+      "text": {
+        "en": "An event proposal, a revised social post, and a performance report are all due today. How would you prioritize them?",
+        "zh": "今天要交活動提案、修改貼文，還要整理成效報告。你會怎麼安排順序？"
+      },
+      "followUp": {
+        "en": "If you knew you couldn’t finish everything, how would you discuss that with the people involved?",
+        "zh": "確定做不完時，你會怎麼和相關的人協調？"
+      },
+      "sourceIds": [
+        "P104",
+        "P132"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M12",
+      "type": "field",
+      "pool": "marketing-careers-and-work-habits",
+      "category": {
+        "en": "Work Habits and Personal Growth",
+        "zh": "工作習慣與自我成長"
+      },
+      "text": {
+        "en": "Tell me about a frustrating experience you had while organizing an event or creating content with others.",
+        "zh": "請談一次你和別人一起籌辦活動或製作內容時，感到挫折的經驗。"
+      },
+      "followUp": {
+        "en": "If it happened again, what’s the first thing you’d do differently?",
+        "zh": "如果再遇到同樣的狀況，你會先改變哪個做法？"
+      },
+      "sourceIds": [
+        "P149",
+        "P150",
+        "P211"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M13",
+      "type": "fixed",
+      "pool": null,
+      "category": {
+        "en": "Projects and Portfolios",
+        "zh": "專案經驗與作品集"
+      },
+      "text": {
+        "en": "Tell me about a project or event you worked on. What problem were you trying to solve, and what did you do?",
+        "zh": "請選一個你參與過的企劃或活動，說明當時想解決什麼問題，以及你做了什麼。"
+      },
+      "followUp": {
+        "en": "How did you know the problem was worth spending time on?",
+        "zh": "你怎麼確認這個問題值得投入時間？"
+      },
+      "sourceIds": [
+        "P053",
+        "P091",
+        "P108",
+        "P135",
+        "P153",
+        "P180",
+        "P184"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M14",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Projects and Portfolios",
+        "zh": "專案經驗與作品集"
+      },
+      "text": {
+        "en": "Think of a project you planned with a team. How did you divide up the work?",
+        "zh": "請以一次團隊企劃為例，說明你和其他成員怎麼分工。"
+      },
+      "followUp": {
+        "en": "What was one decision you made yourself, and what other options did you consider?",
+        "zh": "其中哪個決定是你做的？當時有什麼其他選項？"
+      },
+      "sourceIds": [
+        "P005",
+        "P029",
+        "P064",
+        "P093",
+        "P164"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M15",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Projects and Portfolios",
+        "zh": "專案經驗與作品集"
+      },
+      "text": {
+        "en": "Tell me about a project you worked on. How did the results compare with your original goals?",
+        "zh": "請舉一個你參與的專案，比較原本的目標和最後的成果。"
+      },
+      "followUp": {
+        "en": "What evidence did you use, and what did you compare the results against?",
+        "zh": "你用什麼資料判斷成果？比較的基準是什麼？"
+      },
+      "sourceIds": [
+        "P071",
+        "P092",
+        "P166",
+        "P207"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M16",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Projects and Portfolios",
+        "zh": "專案經驗與作品集"
+      },
+      "text": {
+        "en": "Choose a piece of work you’ve created. What was the toughest problem you faced while making it?",
+        "zh": "請挑一件作品，說明製作過程中最難解決的問題。"
+      },
+      "followUp": {
+        "en": "What did you try before finding a solution that worked?",
+        "zh": "在找到可行方法前，你試過哪些做法？"
+      },
+      "sourceIds": [
+        "P088",
+        "P089",
+        "P165"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M17",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Projects and Portfolios",
+        "zh": "專案經驗與作品集"
+      },
+      "text": {
+        "en": "What’s one improvement you’ve made to the way a team plans campaigns or creates content? How did you make it happen?",
+        "zh": "你曾經改善過企劃或內容製作的哪個工作流程？當時怎麼做？"
+      },
+      "followUp": {
+        "en": "How did you know the change saved time or reduced mistakes?",
+        "zh": "改完後，你怎麼知道團隊真的省下時間或減少錯誤？"
+      },
+      "sourceIds": [
+        "P073",
+        "P084"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M18",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Projects and Portfolios",
+        "zh": "專案經驗與作品集"
+      },
+      "text": {
+        "en": "Tell me about an event or campaign where you applied something you learned in class, during an internship, or at work.",
+        "zh": "你曾把課堂、實習或工作中學到的方法，用在哪一次活動或行銷企劃裡？"
+      },
+      "followUp": {
+        "en": "What did you have to adapt to make it work in that setting?",
+        "zh": "換了情境之後，你調整了哪些做法？"
+      },
+      "sourceIds": [
+        "P007",
+        "P157",
+        "P206"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M19",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Teamwork and Project Delivery",
+        "zh": "團隊合作與專案執行"
+      },
+      "text": {
+        "en": "Tell me about a time you worked with people in different roles or departments.",
+        "zh": "請分享一次和不同分工或部門的夥伴合作的經驗。"
+      },
+      "followUp": {
+        "en": "How did your understanding of the goal differ at the start?",
+        "zh": "你們一開始對目標的理解有什麼不同？"
+      },
+      "sourceIds": [
+        "P158",
+        "P160"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M20",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Teamwork and Project Delivery",
+        "zh": "團隊合作與專案執行"
+      },
+      "text": {
+        "en": "A teammate is set on an approach you disagree with. How would you talk it through?",
+        "zh": "當合作夥伴很堅持自己的做法，而你有不同意見時，你會怎麼溝通？"
+      },
+      "followUp": {
+        "en": "If you still couldn’t agree, how would you keep the work moving?",
+        "zh": "如果討論後仍然沒有共識，你會怎麼推進工作？"
+      },
+      "sourceIds": [
+        "P075",
+        "P076",
+        "P203"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M21",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Teamwork and Project Delivery",
+        "zh": "團隊合作與專案執行"
+      },
+      "text": {
+        "en": "What’s the biggest challenge you’ve faced when leading a team or coordinating tasks?",
+        "zh": "你在帶領團隊或協調分工時，遇過最大的困難是什麼？"
+      },
+      "followUp": {
+        "en": "What did you change, and how did the team respond?",
+        "zh": "你做了什麼調整？團隊後來有什麼變化？"
+      },
+      "sourceIds": [
+        "P072",
+        "P182"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M22",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Teamwork and Project Delivery",
+        "zh": "團隊合作與專案執行"
+      },
+      "text": {
+        "en": "You need help from colleagues on a project, but everyone says they’re too busy. What would you do?",
+        "zh": "你負責的專案需要其他同事支援，但他們都說抽不出時間，你會怎麼辦？"
+      },
+      "followUp": {
+        "en": "If they could spare only a little time, what would you ask them to do first?",
+        "zh": "如果只能爭取到一小部分時間，你會請對方先做什麼？"
+      },
+      "sourceIds": [
+        "P192",
+        "P193"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M23",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Teamwork and Project Delivery",
+        "zh": "團隊合作與專案執行"
+      },
+      "text": {
+        "en": "How would you respond if a proposal you’d spent a lot of time on was turned down?",
+        "zh": "你準備很久的提案沒有被採納，你會怎麼回應？"
+      },
+      "followUp": {
+        "en": "How would you decide whether to revise it or start over?",
+        "zh": "你怎麼判斷該修改提案，還是重新發想？"
+      },
+      "sourceIds": [
+        "P065"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M24",
+      "type": "field",
+      "pool": "project-management-and-teamwork",
+      "category": {
+        "en": "Teamwork and Project Delivery",
+        "zh": "團隊合作與專案執行"
+      },
+      "text": {
+        "en": "Once a campaign is approved, how would you assign responsibilities and set a timeline?",
+        "zh": "一個行銷企劃確定執行後，你會怎麼安排分工和時程？"
+      },
+      "followUp": {
+        "en": "What needs to be confirmed early to avoid delays later?",
+        "zh": "哪些工作需要先確認，才不會拖到後面的進度？"
+      },
+      "sourceIds": [
+        "P123",
+        "P152"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M25",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Brand Positioning and Market Insights",
+        "zh": "品牌定位與市場洞察"
+      },
+      "text": {
+        "en": "Choose a brand you know well. How does its positioning differ from that of its main competitor?",
+        "zh": "請選一個熟悉的品牌，說明它的定位和主要競爭對手有什麼不同。"
+      },
+      "followUp": {
+        "en": "What evidence do you see in its products, pricing, or messaging?",
+        "zh": "哪些產品、價格或溝通方式支持你的判斷？"
+      },
+      "sourceIds": [
+        "P124",
+        "P161"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M26",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Brand Positioning and Market Insights",
+        "zh": "品牌定位與市場洞察"
+      },
+      "text": {
+        "en": "Pick a product you know well. Who’s most likely to use it, and when?",
+        "zh": "選一項你熟悉的產品，描述最可能使用它的人，以及他們會在什麼情況下使用。"
+      },
+      "followUp": {
+        "en": "How would you test your assumptions about those users?",
+        "zh": "你會怎麼驗證自己對這群人的想法？"
+      },
+      "sourceIds": [
+        "P020"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M27",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Brand Positioning and Market Insights",
+        "zh": "品牌定位與市場洞察"
+      },
+      "text": {
+        "en": "Give me an example of something you learned by studying a competitor. How would you use it in a campaign?",
+        "zh": "請舉一個從競品分析得到的發現，說明你會如何用在行銷企劃上。"
+      },
+      "followUp": {
+        "en": "Which part of the competitor’s approach wouldn’t work for you, and why?",
+        "zh": "對方有哪些做法不適合直接採用？為什麼？"
+      },
+      "sourceIds": [
+        "P006",
+        "P008"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M28",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Brand Positioning and Market Insights",
+        "zh": "品牌定位與市場洞察"
+      },
+      "text": {
+        "en": "What changes have you noticed lately in how people shop or use media?",
+        "zh": "你最近注意到哪些消費習慣或媒體使用方式的改變？"
+      },
+      "followUp": {
+        "en": "How would that change the way you communicate with customers?",
+        "zh": "這個變化會讓你怎麼調整品牌和消費者溝通的方式？"
+      },
+      "sourceIds": [
+        "P081",
+        "P196",
+        "P202"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M29",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Brand Positioning and Market Insights",
+        "zh": "品牌定位與市場洞察"
+      },
+      "text": {
+        "en": "What ad or line of copy has stayed with you recently? Why?",
+        "zh": "最近哪一則廣告或文案讓你印象最深刻？為什麼？"
+      },
+      "followUp": {
+        "en": "What do you remember most clearly, the brand, the product, or the story? How does that affect the ad’s impact?",
+        "zh": "看完後你記得的是品牌、產品還是故事？這對廣告效果有什麼影響？"
+      },
+      "sourceIds": [
+        "P100",
+        "P102"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M30",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Brand Positioning and Market Insights",
+        "zh": "品牌定位與市場洞察"
+      },
+      "text": {
+        "en": "Think of a product you’ve used. What are its strengths and weaknesses from a customer’s point of view?",
+        "zh": "請從消費者的角度，分析一項你用過的產品有哪些優缺點。"
+      },
+      "followUp": {
+        "en": "If you could highlight just one benefit in an ad, which would you choose?",
+        "zh": "如果只能挑一個優點做廣告主軸，你會選哪個？"
+      },
+      "sourceIds": [
+        "P046"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M31",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Campaign Planning and Channel Strategy",
+        "zh": "行銷企劃與通路策略"
+      },
+      "text": {
+        "en": "Imagine a product you know well is about to launch. How would you promote it in the first few weeks?",
+        "zh": "選一款你熟悉的產品，假設它即將上市，你會如何規劃第一波推廣？"
+      },
+      "followUp": {
+        "en": "If your budget were cut in half, which activity would you keep?",
+        "zh": "如果預算減半，你會保留哪項活動？"
+      },
+      "sourceIds": [
+        "P141",
+        "P159"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M32",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Campaign Planning and Channel Strategy",
+        "zh": "行銷企劃與通路策略"
+      },
+      "text": {
+        "en": "If you wanted more potential customers to know about a brand, which channel would you prioritize?",
+        "zh": "如果目標是讓更多潛在顧客認識品牌，你會優先選哪個曝光管道？"
+      },
+      "followUp": {
+        "en": "Why would you choose that channel over another viable option?",
+        "zh": "和另一個可行的管道相比，你選它的理由是什麼？"
+      },
+      "sourceIds": [
+        "P015",
+        "P090"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M33",
+      "type": "fixed",
+      "pool": null,
+      "category": {
+        "en": "Campaign Planning and Channel Strategy",
+        "zh": "行銷企劃與通路策略"
+      },
+      "text": {
+        "en": "If you were running a marketing campaign, how would you tell whether it was successful?",
+        "zh": "如果由你負責一場行銷活動，你會如何判斷它有沒有成功？"
+      },
+      "followUp": {
+        "en": "Which metrics might look impressive even if the campaign missed its goal?",
+        "zh": "哪些指標看起來很亮眼，卻未必代表達成目標？"
+      },
+      "sourceIds": [
+        "P040",
+        "P166"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M34",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Campaign Planning and Channel Strategy",
+        "zh": "行銷企劃與通路策略"
+      },
+      "text": {
+        "en": "A new product gets a weaker response than expected. What would you investigate first?",
+        "zh": "新品推出後，市場反應低於預期，你會先調查什麼？"
+      },
+      "followUp": {
+        "en": "How would you tell whether the issue was the product, the audience, or the promotion?",
+        "zh": "怎麼判斷問題出在產品、受眾還是宣傳方式？"
+      },
+      "sourceIds": [
+        "P083"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M35",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Campaign Planning and Channel Strategy",
+        "zh": "行銷企劃與通路策略"
+      },
+      "text": {
+        "en": "Where would you start if you wanted to increase sales for an online store?",
+        "zh": "如果要提高一家網路商店的銷售額，你會從哪裡著手？"
+      },
+      "followUp": {
+        "en": "If traffic had already increased but orders hadn’t, what would you check first?",
+        "zh": "如果流量已經增加，訂單卻沒有變多，你會先查看什麼？"
+      },
+      "sourceIds": [
+        "P172",
+        "P220"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M36",
+      "type": "field",
+      "pool": "market-insights-and-marketing-strategy",
+      "category": {
+        "en": "Campaign Planning and Channel Strategy",
+        "zh": "行銷企劃與通路策略"
+      },
+      "text": {
+        "en": "Pick a collaboration between two brands. How would you evaluate how well it worked?",
+        "zh": "請選一次品牌聯名活動，說明你怎麼評價它的效果。"
+      },
+      "followUp": {
+        "en": "If you could plan it again, what would you most want to change?",
+        "zh": "如果由你重新規劃，你最想改變哪個環節？"
+      },
+      "sourceIds": [
+        "P219"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M37",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Social Media and Creative Content",
+        "zh": "社群經營與內容創意"
+      },
+      "text": {
+        "en": "If you were launching a brand’s social media account from scratch, how would you plan the content and visual layout?",
+        "zh": "如果從零開始經營一個品牌社群帳號，你會怎麼規劃內容和版面？"
+      },
+      "followUp": {
+        "en": "What three posts would you publish in the first week, and what would each one achieve?",
+        "zh": "第一週你會安排哪三則貼文？各自有什麼目的？"
+      },
+      "sourceIds": [
+        "P016",
+        "P019",
+        "P134"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M38",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Social Media and Creative Content",
+        "zh": "社群經營與內容創意"
+      },
+      "text": {
+        "en": "How would you adapt the same marketing message for different social platforms?",
+        "zh": "同一個行銷訊息要發布在不同社群平台，你會如何改寫？"
+      },
+      "followUp": {
+        "en": "Pick two platforms and give me an opening line for each.",
+        "zh": "請選兩個平台，分別示範第一句怎麼寫。"
+      },
+      "sourceIds": [
+        "P022",
+        "P133"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M39",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Social Media and Creative Content",
+        "zh": "社群經營與內容創意"
+      },
+      "text": {
+        "en": "Tell me about a recent social media campaign you admired. Why do you think it connected with its audience?",
+        "zh": "請分享一個你最近欣賞的社群行銷案例，你認為它為什麼能吸引受眾？"
+      },
+      "followUp": {
+        "en": "Where do you usually find examples like that?",
+        "zh": "你平常從哪裡找到這類案例？"
+      },
+      "sourceIds": [
+        "P010",
+        "P011",
+        "P014",
+        "P035",
+        "P036"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M40",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Social Media and Creative Content",
+        "zh": "社群經營與內容創意"
+      },
+      "text": {
+        "en": "Your favorite post gets little response, while another one takes off. How would you compare the two?",
+        "zh": "假設你最喜歡的貼文反應平平，另一篇卻大受歡迎，你會怎麼比較兩篇內容？"
+      },
+      "followUp": {
+        "en": "How would you use what you learned to choose your next topic?",
+        "zh": "下一次選題時，你會怎麼運用這個發現？"
+      },
+      "sourceIds": [
+        "P017",
+        "P033",
+        "P125"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M41",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Social Media and Creative Content",
+        "zh": "社群經營與內容創意"
+      },
+      "text": {
+        "en": "If I handed you a product, how would you develop a script for a short video about it?",
+        "zh": "拿到一款產品後，你會怎麼構思一支短影音的腳本？"
+      },
+      "followUp": {
+        "en": "What would viewers see or hear in the opening seconds?",
+        "zh": "你會用什麼畫面或台詞作為開頭？"
+      },
+      "sourceIds": [
+        "P057",
+        "P198"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M42",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Social Media and Creative Content",
+        "zh": "社群經營與內容創意"
+      },
+      "text": {
+        "en": "Pick an everyday item and give me two social media captions for it in different styles.",
+        "zh": "請選一件日常用品，口頭示範兩句風格不同的社群文案。"
+      },
+      "followUp": {
+        "en": "Who is each caption aimed at, and how would you compare their performance?",
+        "zh": "這兩版分別想吸引誰？你會怎麼比較成效？"
+      },
+      "sourceIds": [
+        "P018"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M43",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Clients, Public Relations, and Creator Partnerships",
+        "zh": "客戶溝通、公關與創作者合作"
+      },
+      "text": {
+        "en": "When a brand’s in-house team and an agency work on the same campaign, what should each be responsible for?",
+        "zh": "把同一個行銷案交給品牌內部和代理商執行，兩邊各自要負責什麼？"
+      },
+      "followUp": {
+        "en": "What information is most likely to get lost when work changes hands?",
+        "zh": "哪些資訊最容易在交接時被漏掉？"
+      },
+      "sourceIds": [
+        "P041",
+        "P119"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M44",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Clients, Public Relations, and Creator Partnerships",
+        "zh": "客戶溝通、公關與創作者合作"
+      },
+      "text": {
+        "en": "A client wants to promote a new product online and collect contact details from potential customers. You can ask just five questions before pitching. What would you ask?",
+        "zh": "客戶想在線上推廣新品並取得潛在顧客的聯絡資料。提案前只能問五個問題，你會問什麼？"
+      },
+      "followUp": {
+        "en": "Which answer would be most likely to change your proposal?",
+        "zh": "哪一個答案最可能讓你改變提案方向？"
+      },
+      "sourceIds": [
+        "P042"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M45",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Clients, Public Relations, and Creator Partnerships",
+        "zh": "客戶溝通、公關與創作者合作"
+      },
+      "text": {
+        "en": "The first event in a series falls short of expectations. The client questions whether to go ahead with the rest. How would you respond?",
+        "zh": "第一場活動成效不佳，客戶質疑後續活動是否值得繼續，你會怎麼回應？"
+      },
+      "followUp": {
+        "en": "What evidence or proposed changes would you bring to the next meeting?",
+        "zh": "下次開會前，你會準備哪些資料或調整方案？"
+      },
+      "sourceIds": [
+        "P095",
+        "P107"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M46",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Clients, Public Relations, and Creator Partnerships",
+        "zh": "客戶溝通、公關與創作者合作"
+      },
+      "text": {
+        "en": "If an event depends on an outside partner, how would you make sure you both agree on what they’ll deliver?",
+        "zh": "如果活動需要外部夥伴協助，你會怎麼確認雙方對交付內容的理解一致？"
+      },
+      "followUp": {
+        "en": "What would you do if the partner told you at the last minute that they couldn’t deliver?",
+        "zh": "如果對方臨時無法交付，你會如何協調？"
+      },
+      "sourceIds": [
+        "P049",
+        "P131",
+        "P205"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M47",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Clients, Public Relations, and Creator Partnerships",
+        "zh": "客戶溝通、公關與創作者合作"
+      },
+      "text": {
+        "en": "You have a limited budget for a product launch. How would you choose creators to work with and decide what content to produce together?",
+        "zh": "新品上市的創作者合作預算有限，你會怎麼挑選 KOL 並安排合作內容？"
+      },
+      "followUp": {
+        "en": "How would you choose between a creator with greater reach and one whose audience is a better fit?",
+        "zh": "如果一位觸及高、另一位受眾更符合產品，你怎麼選？"
+      },
+      "sourceIds": [
+        "P003",
+        "P004",
+        "P012",
+        "P013",
+        "P163"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M48",
+      "type": "field",
+      "pool": "creative-content-and-external-communication",
+      "category": {
+        "en": "Clients, Public Relations, and Creator Partnerships",
+        "zh": "客戶溝通、公關與創作者合作"
+      },
+      "text": {
+        "en": "Negative comments on a brand’s post are starting to attract attention. How would you handle the situation?",
+        "zh": "品牌貼文下出現負面留言，開始引發討論，你會怎麼處理？"
+      },
+      "followUp": {
+        "en": "How would you decide whether to reply publicly, reach out privately, or involve a manager?",
+        "zh": "你怎麼判斷該公開回覆、私下聯繫或交由主管處理？"
+      },
+      "sourceIds": [
+        "P126",
+        "P130",
+        "P140"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M49",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Paid Advertising and Performance",
+        "zh": "廣告投放與成效分析"
+      },
+      "text": {
+        "en": "How would you define the target audience for an ad campaign designed to generate leads?",
+        "zh": "如果目標是取得潛在顧客名單，你會如何設定廣告受眾？"
+      },
+      "followUp": {
+        "en": "How would you assess the quality of those leads?",
+        "zh": "你怎麼判斷收到的名單是否有價值？"
+      },
+      "sourceIds": [
+        "P109",
+        "P114",
+        "P115"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M50",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Paid Advertising and Performance",
+        "zh": "廣告投放與成效分析"
+      },
+      "text": {
+        "en": "Which metrics would you check first when reviewing daily ad performance?",
+        "zh": "日常檢查廣告成效時，你會優先看哪些指標？"
+      },
+      "followUp": {
+        "en": "What would you track differently if the goal shifted from awareness to purchases?",
+        "zh": "如果目標從提高曝光改成促成購買，你會換看哪些數字？"
+      },
+      "sourceIds": [
+        "P117",
+        "P121"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M51",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Paid Advertising and Performance",
+        "zh": "廣告投放與成效分析"
+      },
+      "text": {
+        "en": "An ad campaign suddenly starts performing worse. How would you find out why?",
+        "zh": "一組廣告的表現突然變差，你會怎麼找原因？"
+      },
+      "followUp": {
+        "en": "If you could change just one setting at a time, which would you try first?",
+        "zh": "如果一次只能改一個設定，你會先改什麼？"
+      },
+      "sourceIds": [
+        "P112",
+        "P120"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M52",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Paid Advertising and Performance",
+        "zh": "廣告投放與成效分析"
+      },
+      "text": {
+        "en": "Sales went up after you changed the ad creative. How would you check whether the new creative caused the increase?",
+        "zh": "一組廣告換了素材後，銷售額上升。你會怎麼確認是素材帶來的效果？"
+      },
+      "followUp": {
+        "en": "How would you make that comparison if the ad budget also increased at the same time?",
+        "zh": "如果同一時間也增加了廣告預算，你會怎麼比較？"
+      },
+      "sourceIds": [
+        "P118"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M53",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Paid Advertising and Performance",
+        "zh": "廣告投放與成效分析"
+      },
+      "text": {
+        "en": "How would you assess whether a return on ad spend (ROAS) target is realistic?",
+        "zh": "接到廣告投資報酬率（ROAS）目標時，你會怎麼評估是否能達成？"
+      },
+      "followUp": {
+        "en": "Without historical campaign data, how would you set a target for an initial test?",
+        "zh": "如果沒有過去的投放紀錄，你會怎麼訂出第一個測試目標？"
+      },
+      "sourceIds": [
+        "P171"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M54",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Paid Advertising and Performance",
+        "zh": "廣告投放與成效分析"
+      },
+      "text": {
+        "en": "How would you check whether the conversions reported by an ad platform are reliable?",
+        "zh": "你會如何判斷廣告平台回報的轉換數據是否可信？"
+      },
+      "followUp": {
+        "en": "If the platform’s figures didn’t match actual orders, where would you start looking?",
+        "zh": "如果廣告後台和實際訂單數對不上，你會從哪裡查起？"
+      },
+      "sourceIds": [
+        "P174"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M55",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Data Analysis and Digital Tools",
+        "zh": "數據判讀與數位工具"
+      },
+      "text": {
+        "en": "Traffic from social media suddenly drops. What data would you check first to find out why?",
+        "zh": "社群流量突然下降，你會先看哪些資料來找出原因？"
+      },
+      "followUp": {
+        "en": "Which time period would you use for comparison, and why?",
+        "zh": "你會選哪一段時間當作比較基準？為什麼？"
+      },
+      "sourceIds": [
+        "P021",
+        "P032",
+        "P034",
+        "P127"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M56",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Data Analysis and Digital Tools",
+        "zh": "數據判讀與數位工具"
+      },
+      "text": {
+        "en": "Tell me about a time you used an analytics tool and spotted an unusual result or an unexpected trend.",
+        "zh": "請分享一次你用分析工具發現數據異常或意外趨勢的經驗。"
+      },
+      "followUp": {
+        "en": "How did you decide whether it was worth acting on?",
+        "zh": "你怎麼確認這個現象值得採取行動？"
+      },
+      "sourceIds": [
+        "P096",
+        "P185",
+        "P208"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M57",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Data Analysis and Digital Tools",
+        "zh": "數據判讀與數位工具"
+      },
+      "text": {
+        "en": "Given a collection of product reviews, how would you organize the feedback and recommend what the marketing team should do next?",
+        "zh": "如果拿到一批商品評論，你會怎麼整理消費者的意見，提出下一步行銷建議？"
+      },
+      "followUp": {
+        "en": "How would you keep a few strongly worded opinions from skewing your judgment?",
+        "zh": "如何避免少數特別強烈的意見影響整體判斷？"
+      },
+      "sourceIds": [
+        "P183"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M58",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Data Analysis and Digital Tools",
+        "zh": "數據判讀與數位工具"
+      },
+      "text": {
+        "en": "How would you plan an article so potential customers could find it more easily through search engines?",
+        "zh": "如果希望消費者更容易從搜尋引擎找到一篇文章，你會怎麼規劃內容？"
+      },
+      "followUp": {
+        "en": "After publication, how would you measure the impact of your search engine optimization (SEO) efforts?",
+        "zh": "文章發布後，你會如何檢查搜尋引擎最佳化（SEO）的效果？"
+      },
+      "sourceIds": [
+        "P144",
+        "P147",
+        "P213"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M59",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Data Analysis and Digital Tools",
+        "zh": "數據判讀與數位工具"
+      },
+      "text": {
+        "en": "Which AI tools have you used in marketing? Walk me through one task you used them for.",
+        "zh": "你用過哪些 AI 工具協助行銷工作？請選一項任務說明實際做法。"
+      },
+      "followUp": {
+        "en": "How did you check the output for accuracy and make sure it matched the brand’s voice?",
+        "zh": "你怎麼檢查產出的內容是否正確，也符合品牌語氣？"
+      },
+      "sourceIds": [
+        "P058",
+        "P094"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "M60",
+      "type": "field",
+      "pool": "ad-performance-and-digital-tools",
+      "category": {
+        "en": "Data Analysis and Digital Tools",
+        "zh": "數據判讀與數位工具"
+      },
+      "text": {
+        "en": "If you had to create a promotional graphic or a short video on your own, which tools would you use? Walk me through the steps.",
+        "zh": "如果要自己完成一張宣傳圖或一支短片，你會用哪些工具？製作步驟是什麼？"
+      },
+      "followUp": {
+        "en": "If you had half as much time, which steps would you keep?",
+        "zh": "如果製作時間只剩一半，你會保留哪些步驟？"
+      },
+      "sourceIds": [
+        "P031",
+        "P037",
+        "P057"
+      ],
+      "origin": {
+        "en": "Adapted from candidate interview accounts",
+        "zh": "面試心得整理改寫"
+      }
+    },
+    {
+      "id": "X01",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Personal Metaphors",
+        "zh": "自我比喻"
+      },
+      "text": {
+        "en": "If you had to describe yourself as an animal, which one would you choose and why?",
+        "zh": "如果用一種動物形容自己，你會選什麼？為什麼？"
+      },
+      "followUp": {
+        "en": "Can you think of a small moment recently when you felt like that animal?",
+        "zh": "最近哪件小事讓你覺得自己很像牠？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X02",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "What do you most enjoy doing in your free time?",
+        "zh": "你休閒時最喜歡做什麼？"
+      },
+      "followUp": {
+        "en": "How did you first get into it?",
+        "zh": "你是怎麼開始喜歡上這件事的？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X03",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "If you unexpectedly had tomorrow off, how would you spend it?",
+        "zh": "如果明天突然多了一天假，你會怎麼過？"
+      },
+      "followUp": {
+        "en": "Would your plans change if it rained all day?",
+        "zh": "如果那天一直下雨，你會改變計畫嗎？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X04",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If you could have a conversation with one everyday object, which would you choose?",
+        "zh": "如果能和一件日常用品聊天，你會選哪一件？"
+      },
+      "followUp": {
+        "en": "What would you most want to ask it?",
+        "zh": "你最想問它什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X05",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Personal Metaphors",
+        "zh": "自我比喻"
+      },
+      "text": {
+        "en": "What kind of weather best describes how you’ve been feeling lately?",
+        "zh": "如果用一種天氣形容最近的自己，會是什麼天氣？"
+      },
+      "followUp": {
+        "en": "When do you notice that feeling most?",
+        "zh": "什麼時候這種感覺最明顯？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X06",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "What’s something small that made you laugh recently?",
+        "zh": "最近有哪件小事讓你忍不住笑出來？"
+      },
+      "followUp": {
+        "en": "What was the funniest detail?",
+        "zh": "當時最有趣的細節是什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X07",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "If you had to eat the same breakfast every day for a week, what would you choose?",
+        "zh": "如果一週只能吃同一種早餐，你會選什麼？"
+      },
+      "followUp": {
+        "en": "How would you keep it interesting?",
+        "zh": "你會怎麼吃才不容易膩？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X08",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If you could instantly learn a skill just for fun, what would it be?",
+        "zh": "如果可以瞬間學會一項純粹為了好玩的技能，你想學什麼？"
+      },
+      "followUp": {
+        "en": "What’s the first thing you’d do with that skill?",
+        "zh": "學會後你第一件想做的事是什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X09",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "What’s the last thing you looked up just out of curiosity?",
+        "zh": "你最近一次因為好奇而查了什麼事情？"
+      },
+      "followUp": {
+        "en": "Was the answer what you expected?",
+        "zh": "查到的答案跟你想的一樣嗎？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X10",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Personal Metaphors",
+        "zh": "自我比喻"
+      },
+      "text": {
+        "en": "If the past week of your life were a movie, what would you call it?",
+        "zh": "如果把你最近一週拍成一部電影，你會取什麼片名？"
+      },
+      "followUp": {
+        "en": "Which moment would you use as the opening scene?",
+        "zh": "你會選哪一幕當開場？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X11",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "When you travel, do you prefer to plan ahead or decide what to do once you arrive?",
+        "zh": "旅行時，你喜歡先排好行程，還是到了再決定？"
+      },
+      "followUp": {
+        "en": "Has a trip ever changed the way you plan your travels?",
+        "zh": "有沒有哪次經驗讓你改變原本的習慣？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X12",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If a door could take you anywhere in the world, where would you go?",
+        "zh": "如果有一扇門可以通往世界上的任何地方，你想去哪裡？"
+      },
+      "followUp": {
+        "en": "What would you most want to do when you got there?",
+        "zh": "到了之後你最想做什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X13",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "What’s a habit that feels completely normal to you but strikes your friends as unusual?",
+        "zh": "你有哪些自己覺得很平常，朋友卻覺得很特別的小習慣？"
+      },
+      "followUp": {
+        "en": "Do you remember how it started?",
+        "zh": "你還記得這個習慣怎麼開始的嗎？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X14",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "Do you prefer early mornings or late nights?",
+        "zh": "你比較喜歡清晨還是深夜？"
+      },
+      "followUp": {
+        "en": "What’s your favorite thing to do at that time of day?",
+        "zh": "那個時段你最享受的事情是什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X15",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If you could invent a holiday, what would you celebrate?",
+        "zh": "如果可以發明一個節日，你想慶祝什麼？"
+      },
+      "followUp": {
+        "en": "What’s one tradition that holiday would have to include?",
+        "zh": "這個節日一定要有什麼活動？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X16",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Personal Metaphors",
+        "zh": "自我比喻"
+      },
+      "text": {
+        "en": "If you had to describe your personality as a dish, what would you pick?",
+        "zh": "如果用一道料理形容你的個性，你會選哪一道？"
+      },
+      "followUp": {
+        "en": "Which ingredient best represents you?",
+        "zh": "哪一種食材最能代表你？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X17",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "Is there a song you’ve had on repeat lately?",
+        "zh": "最近有沒有一首歌讓你一聽再聽？"
+      },
+      "followUp": {
+        "en": "When do you usually listen to it?",
+        "zh": "你通常在什麼情況下聽它？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X18",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Everyday Choices",
+        "zh": "生活選擇"
+      },
+      "text": {
+        "en": "If you could add an extra hour to any part of your day, when would you add it?",
+        "zh": "如果你能把一天中的某個時刻延長一小時，你會選什麼時候？"
+      },
+      "followUp": {
+        "en": "How would you use that extra hour?",
+        "zh": "你會怎麼用多出來的時間？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X19",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Imagination",
+        "zh": "想像力"
+      },
+      "text": {
+        "en": "If you could understand one kind of animal, which would you choose?",
+        "zh": "如果能聽懂一種動物的語言，你想聽懂哪一種？"
+      },
+      "followUp": {
+        "en": "What do you think they talk about most often?",
+        "zh": "你猜牠們平常最常聊什麼？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    },
+    {
+      "id": "X20",
+      "type": "unexpected",
+      "pool": "unexpected",
+      "category": {
+        "en": "Daily Life",
+        "zh": "日常生活"
+      },
+      "text": {
+        "en": "A friend is visiting a place you know well for the first time. Where would you take them first?",
+        "zh": "如果朋友第一次來你熟悉的地方玩，你會先帶他去哪裡？"
+      },
+      "followUp": {
+        "en": "What makes that place special to you?",
+        "zh": "這個地方對你有什麼特別的意義？"
+      },
+      "sourceIds": [],
+      "origin": {
+        "en": "PREP! original",
+        "zh": "PREP! 原創"
+      }
+    }
+  ]
+}

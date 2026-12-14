@@ -2,6 +2,7 @@
 // Config + session meta live in sessionStorage; the recording Blob lives in IndexedDB
 // so it survives the page change from the room to the review.
 import { defaultConfig } from './data.js';
+import { keepRecordings, trimHistory } from './result-core.js';
 
 const CONFIG_KEY = 'prep:config';
 const SESSION_KEY = 'prep:session';
@@ -71,7 +72,7 @@ export function getHistory() {
 }
 export function addHistory(entry) {
   const list = getHistory().filter((e) => e.id !== entry.id);
-  writeJSON(localStorage, HISTORY_KEY, [entry, ...list].slice(0, 30));
+  writeJSON(localStorage, HISTORY_KEY, trimHistory([entry, ...list], 30));
 }
 export function updateHistory(fn) {
   writeJSON(localStorage, HISTORY_KEY, getHistory().map(fn));
@@ -95,6 +96,31 @@ export function getPrimaryGoalId() {
 }
 export function setPrimaryGoalId(id) {
   writeJSON(localStorage, PRIMARY_KEY, id);
+}
+
+/* The interview plan (one at a time) and daily check-ins. See plan-core.js for the shape. */
+const PLAN_KEY = 'prep:plan';
+const CHECKIN_KEY = 'prep:checkins';
+export function getPlan() {
+  return readJSON(localStorage, PLAN_KEY, null);
+}
+export function savePlan(plan) {
+  writeJSON(localStorage, PLAN_KEY, plan);
+}
+/* Plans you finished before starting a new one (for the profile's "plans completed"). */
+const PAST_PLANS_KEY = 'prep:pastPlans';
+export function getPastPlans() {
+  return readJSON(localStorage, PAST_PLANS_KEY, []);
+}
+export function addPastPlan(plan) {
+  writeJSON(localStorage, PAST_PLANS_KEY, [...getPastPlans(), { ...plan, finishedAt: Date.now() }].slice(-20));
+}
+export function getCheckins() {
+  return readJSON(localStorage, CHECKIN_KEY, []);
+}
+export function addCheckin(iso) {
+  const list = getCheckins();
+  if (!list.includes(iso)) writeJSON(localStorage, CHECKIN_KEY, [...list, iso].slice(-120));
 }
 
 /* Entry intent from Home (?scenario= / ?drill=). Also kept in sessionStorage
@@ -143,8 +169,8 @@ async function tx(mode, fn) {
   });
 }
 
-/* Recordings are kept for the last few reps only, keyed by session id. */
-export const KEEP_RECORDINGS = 5;
+/* Recordings: the first one and the latest three are kept (the aha report compares first and latest), keyed by session id. */
+export const KEEP_RECORDINGS = 3;
 const recKey = (id) => `rec:${id}`;
 
 export async function saveRecording(blob, id) {
@@ -152,10 +178,8 @@ export async function saveRecording(blob, id) {
     if (!blob) return false;
     await tx('readwrite', (s) => s.put(blob, recKey(id)));
     const keys = (await tx('readonly', (s) => s.getAllKeys())) || [];
-    const old = keys
-      .filter((k) => typeof k === 'string' && k.startsWith('rec:'))
-      .sort((a, b) => Number(b.slice(4)) - Number(a.slice(4)))
-      .slice(KEEP_RECORDINGS);
+    const ids = keys.filter((k) => typeof k === 'string' && k.startsWith('rec:')).map((k) => Number(k.slice(4)));
+    const old = keepRecordings(ids, KEEP_RECORDINGS).drop.map(recKey);
     if (old.length || keys.includes('last')) await tx('readwrite', (s) => [...old, 'last'].forEach((k) => s.delete(k)));
     return true;
   } catch {
@@ -197,6 +221,17 @@ export async function loadDeck() {
     return (await tx('readonly', (s) => s.get('deck'))) || null;
   } catch {
     return null;
+  }
+}
+
+/* The user's CV (PDF Blob), for tailoring questions later. Stays in this browser only. */
+export async function saveCv(blob) {
+  try {
+    if (blob) await tx('readwrite', (s) => s.put(blob, 'cv'));
+    else await tx('readwrite', (s) => s.delete('cv'));
+    return true;
+  } catch {
+    return false;
   }
 }
 

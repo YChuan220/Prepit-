@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Practice · Prep!</title>
-  <meta name="description" content="Every interview round and every room size." />
+  <meta name="description" content="Your path to interview day: today's tasks, your next session and free practice." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -14,40 +14,18 @@
   <nav id="app-nav" data-active="practice" data-i18n-attr="aria-label:nav_main"></nav>
 
   <main id="main" class="app-main">
-    <h1 class="app-h1" data-i18n="nav_practice"></h1>
-    <p class="mt-2 max-w-2xl text-ink/80" data-i18n="practice_lead"></p>
+    <header id="pr-head" class="flex flex-wrap items-center justify-between gap-3"></header>
 
-    <section class="mt-8" aria-labelledby="int-title">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="int-title" class="subheading" data-i18n="hub_interviews"></h2>
-        <p class="text-meta text-ink/75" data-i18n="hub_intLead"></p>
-      </div>
-      <ul id="interviews" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5"></ul>
-    </section>
+    <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <section id="path" class="min-w-0" data-i18n-attr="aria-label:pr_tour1Title"></section>
+      <aside id="tasks" class="app-card order-first lg:sticky lg:top-6 lg:order-none" aria-labelledby="tasks-title"></aside>
+    </div>
 
-    <section class="mt-10" aria-labelledby="pres-title">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="pres-title" class="subheading" data-i18n="hub_presentations"></h2>
-        <p class="text-meta text-ink/75" data-i18n="hub_presLead"></p>
-      </div>
-      <ul id="presentations" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5"></ul>
-    </section>
-
-    <section class="mt-10" aria-labelledby="custom-title">
-      <a href="setup.html" id="custom-title" class="app-card flex items-center gap-4 !p-4 hover:bg-selection">
-        <span class="tile-icon h-11 w-11 bg-amber"><i data-lucide="file-up" class="h-5 w-5" aria-hidden="true"></i></span>
-        <span class="min-w-0 flex-1">
-          <span class="block font-semibold" data-i18n="hub_custom"></span>
-          <span class="block text-meta text-ink/75" data-i18n="practice_customLead"></span>
-        </span>
-        <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
-      </a>
-    </section>
+    <section id="free" class="app-card mt-10" aria-labelledby="free-title"></section>
   </main>
 
-  <!-- Choose length, then walk in -->
-  <dialog id="start-dialog" class="dialog" aria-labelledby="start-title">
-    <form method="dialog" id="start-form"></form>
+  <dialog id="node-dialog" class="dialog" aria-labelledby="node-title">
+    <div id="node-body"></div>
   </dialog>
 
   <script src="vendor/lucide.min.js"></script>

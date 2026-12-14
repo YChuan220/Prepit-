@@ -1,5 +1,5 @@
 // Shared UI helpers: header, language toggle, icons, formatting.
-import { testMode } from './testmode.js'; // first: may reset data before the page reads it
+import './testmode.js'; // first: may reset data before the page reads it
 import { getLang, setLang, t } from './i18n.js';
 
 export const esc = (s) =>
@@ -64,9 +64,9 @@ function renderHeader() {
 
 /* App shell for the product pages: a sidebar on wide screens, a top bar and bottom tabs on phones. */
 const APP_TABS = [
-  { id: 'today', href: 'today.html', icon: 'sun', key: 'nav_today' },
-  { id: 'practice', href: 'practice.html', icon: 'layout-grid', key: 'nav_practice' },
-  { id: 'progress', href: 'progress.html', icon: 'trending-up', key: 'nav_progress' },
+  { id: 'practice', href: 'practice.html', icon: 'house', key: 'nav_practice' },
+  { id: 'plan', href: 'plan.html', icon: 'map', key: 'nav_plan' },
+  { id: 'profile', href: 'profile.html', icon: 'user-round', key: 'nav_profile' },
 ];
 
 function renderAppNav() {
@@ -76,7 +76,7 @@ function renderAppNav() {
   const lang = getLang();
   const cur = (tab) => (tab.id === active ? 'aria-current="page"' : '');
   const logo = (size) => `
-    <a href="today.html" class="flex items-center gap-2.5 rounded-corner" aria-label="Prep! ${esc(t('nav_today'))}">
+    <a href="practice.html" class="flex items-center gap-2.5 rounded-corner" aria-label="Prep! ${esc(t('nav_practice'))}">
       <span class="flex ${size} items-center justify-center rounded-[11px] border-line border-outline bg-accent font-display text-lg font-extrabold text-white shadow-hard-sm" aria-hidden="true">P</span>
       <span class="font-display text-lg font-extrabold tracking-tight">Prep!</span>
     </a>`;
@@ -101,18 +101,6 @@ function renderAppNav() {
  * Boot a page: header (or the app shell), static copy, icons, and a re-render hook on language change.
  * @param {() => void} render page-specific render for dynamic parts
  */
-function renderTestBadge() {
-  if (!testMode) return;
-  let el = document.getElementById('test-badge');
-  if (!el) {
-    el = document.createElement('p');
-    el.id = 'test-badge';
-    el.className = (document.getElementById('app-nav') ? 'bottom-20 lg:bottom-3 ' : 'bottom-3 ') + 'fixed left-3 z-[70] flex items-center gap-2 rounded-full border-detail border-outline bg-amber px-3 py-1.5 text-[12px] font-bold shadow-hard-sm';
-    document.body.appendChild(el);
-  }
-  el.innerHTML = `${icon('flask-conical', 'h-3.5 w-3.5')}<span>${esc(t('test_badge'))}</span><a href="?test=0" class="underline">${esc(t('test_off'))}</a>`;
-}
-
 export function bootPage(render = () => {}) {
   document.documentElement.lang = getLang() === 'zh' ? 'zh-Hant' : 'en';
   const paint = () => {
@@ -120,7 +108,6 @@ export function bootPage(render = () => {}) {
     renderAppNav();
     applyStaticCopy();
     render();
-    renderTestBadge();
     refreshIcons();
   };
   window.addEventListener('prep:langchange', () => {

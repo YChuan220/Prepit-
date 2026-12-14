@@ -1,94 +1,319 @@
-// Practice: every interview round and every room size. Pick one, choose a length, walk in
-// (or add slides first). Reps count toward the main goal.
-import { t } from './i18n.js';
-import { getGoals, getPrimaryGoalId } from './store.js';
-import { primaryGoal } from './goals.js';
-import { SITUATIONS, situationById } from './presets.js';
-import { venueById } from './venues.js';
-import { L, goalTitle, goalSituation, promptText, startRep } from './app-common.js';
+// Practice (home): countdown and streak, today's tasks, the Duolingo-like path of planned sessions
+// to interview day, and free practice at the bottom. ?welcome=1 (right after the plan is saved)
+// runs a spotlight tour of the page.
+import { t, getLang } from './i18n.js';
+import { defaultConfig } from './data.js';
+import { getPlan, getHistory, getCheckins, addCheckin, getProfile, saveConfig } from './store.js';
 import { bootPage, esc, icon, refreshIcons } from './ui.js';
+import { scoreSession, goalStatus } from './result-core.js';
+import { buildPath, unitsOf, currentNode, daysLeft, streak, dailyTasks, isoDay, weekStrip } from './plan-core.js';
+import { runTour } from './spotlight.js';
+import { log } from './study.js';
 
 const $ = (id) => document.getElementById(id);
-const goal = primaryGoal(getGoals(), getPrimaryGoalId());
-let chosen = null;
-/** A rep counts toward the main goal only when it is the same type (custom goals take any rep). */
-const linkedGoal = (s) => (goal && (goal.customLabel || goalSituation(goal).kind === s.kind) ? goal : null);
-let length = 180;
+const params = new URLSearchParams(location.search);
 
-function tile(s) {
-  const v = venueById(s.venue);
-  const mine = goal?.situation === s.id;
-  return `
-    <li>
-      <button type="button" class="option h-full w-full !items-start text-left" data-situation="${s.id}">
-        <span class="tile-icon h-10 w-10 shrink-0 ${mine ? 'bg-accent text-white' : 'bg-selection'}">${icon(s.icon, 'h-5 w-5')}</span>
-        <span class="min-w-0">
-          <span class="block">${esc(L(s.label))}</span>
-          <span class="mt-1 block text-meta font-medium text-ink/70">${esc(mine ? t('practice_yourGoal') : L(s.kind === 'interview' ? v.label : v.size))}</span>
-        </span>
-      </button>
-    </li>`;
+const free = { format: 'oneOnOne', personality: 'warm', min: 3 };
+let openNode = null;
+
+const fmtDate = (iso, opts = { month: 'short', day: 'numeric' }) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(getLang() === 'en' ? 'en-US' : 'zh-TW', opts);
+};
+const minutes = (sec) => Math.max(1, Math.round(sec / 60));
+
+/* ---------- starting a session ---------- */
+function startSession({ format, personality, sec, planned = false, drill = false, origin = 'practice', stage = null }) {
+  const plan = getPlan();
+  log('practice_start', { format, personality, sec, planned, drill });
+  saveConfig({
+    ...defaultConfig,
+    origin,
+    format,
+    personality,
+    field: plan?.field || getProfile()?.answers?.field || 'marketing',
+    interviewSec: sec,
+    timeLimit: sec,
+    planned,
+    drill,
+    stage,
+  });
+  location.href = 'room.html';
 }
+const startNode = (n) => startSession({ format: n.playFormat, personality: n.personality, sec: n.sec, planned: n.status === 'current', stage: n.stage });
 
-function renderSituations() {
-  $('interviews').innerHTML = SITUATIONS.filter((s) => s.kind === 'interview').map(tile).join('');
-  $('presentations').innerHTML = SITUATIONS.filter((s) => s.kind === 'presentation').map(tile).join('');
-}
-
-function renderDialog() {
-  if (!chosen) return;
-  const v = venueById(chosen.venue);
-  const opt = (secs) => `
-    <label class="option">
-      <input type="radio" class="sr-only" name="length" value="${secs}" ${length === secs ? 'checked' : ''} />
-      <span>${secs / 60} ${esc(t('common_min'))}</span>
-      <span class="check-mark" aria-hidden="true">${icon('check', 'h-3.5 w-3.5')}</span>
-    </label>`;
-  $('start-form').innerHTML = `
-    <div class="flex items-start gap-4">
-      <span class="tile-icon h-12 w-12 shrink-0 bg-amber">${icon(chosen.icon, 'h-6 w-6')}</span>
-      <div class="min-w-0">
-        <h2 id="start-title" class="font-display text-2xl font-extrabold">${esc(L(chosen.label))}</h2>
-        <p class="mt-1 text-meta font-semibold text-ink/75">${esc(L(v.label))} · ${esc(L(v.size))}</p>
-      </div>
+/* ---------- header ---------- */
+function renderHead(plan) {
+  const name = getProfile()?.name || getProfile()?.answers?.name;
+  const d = daysLeft(plan);
+  // The number of days is set larger than the words around it.
+  const count =
+    !plan || d == null
+      ? esc(t('pr_noDate'))
+      : d < 0
+        ? esc(t('pr_past'))
+        : d === 0
+          ? esc(t('pr_today'))
+          : d === 1
+            ? esc(t('pr_dayLeft'))
+            : t('pr_daysLeft').split('{n}').map(esc).join(`<span class="mx-0.5 font-display text-xl leading-none tabular-nums">${d}</span>`);
+  const s = streak(getCheckins(), getHistory());
+  $('pr-head').innerHTML = `
+    <div class="min-w-0">
+      <h1 class="app-h1">${esc(name ? t('pr_hello').replace('{name}', name) : t('pr_helloAnon'))}</h1>
+      ${plan && (plan.role || plan.company) ? `<p class="mt-1 text-ink/70">${esc([plan.role, plan.company].filter(Boolean).join(' · '))}</p>` : ''}
     </div>
-    <fieldset class="mt-6">
-      <legend class="mb-3 text-label font-bold">${esc(t('hub_length'))}</legend>
-      <div class="grid grid-cols-3 gap-3">${[60, 180, 300].map(opt).join('')}</div>
-    </fieldset>
-    <p class="mt-5 rounded-corner border-detail border-dashed border-outline bg-selection p-3 text-meta">“${esc(promptText(chosen, goal))}”</p>
-    ${goal ? `<p class="mt-3 text-meta text-ink/75">${icon('target', 'mr-1 inline h-3.5 w-3.5')}${esc(linkedGoal(chosen) ? t('practice_countsFor').replace('{goal}', goalTitle(goal)) : t('practice_notLinked'))}</p>` : ''}
-    <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
-      <button type="button" id="btn-cancel" class="link-back">${esc(t('hub_cancel'))}</button>
-      <button type="button" id="btn-setup" class="btn btn-secondary">${icon('file-up', 'h-5 w-5')}${esc(t('hub_addSlides'))}</button>
-      <button type="button" id="btn-go" class="btn btn-primary">${esc(t('hub_go'))}${icon('arrow-right', 'h-5 w-5')}</button>
+    <div id="countdown" class="flex flex-wrap items-center gap-2">
+      <span class="inline-flex items-center gap-2 rounded-full border-detail border-outline bg-amber px-3.5 py-1.5 text-label font-extrabold shadow-hard-sm">
+        ${icon('calendar-clock', 'h-4 w-4')}<span>${count}</span>
+      </span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border-detail border-outline ${s ? 'bg-pink' : 'bg-panel'} px-3 py-1.5 text-label font-bold shadow-hard-sm" title="${esc(t('pr_streak').replace('{n}', s))}">
+        ${icon('flame', 'h-4 w-4')}<span class="tabular-nums">${esc(t('pr_streak').replace('{n}', s))}</span>
+      </span>
     </div>`;
-  refreshIcons();
 }
 
-document.addEventListener('click', (e) => {
-  const tileBtn = e.target.closest('[data-situation]');
-  if (tileBtn) {
-    chosen = situationById(tileBtn.dataset.situation);
-    length = 180;
-    renderDialog();
-    $('start-dialog').showModal();
-    $('btn-go').focus();
+/* ---------- today's tasks ---------- */
+function renderTasks(plan) {
+  const tasks = dailyTasks(plan, getHistory(), getCheckins());
+  const row = (task) => {
+    let title = '';
+    let sub = '';
+    let ic = 'circle';
+    let action = '';
+    if (task.id === 'checkin') {
+      title = t('pr_task_checkin');
+      ic = 'calendar-check';
+      action = task.done ? '' : `<button type="button" class="btn btn-primary btn-sm" data-task="checkin">${esc(t('pr_task_checkinDo'))}</button>`;
+    } else if (task.id === 'session') {
+      const n = task.node;
+      title = t('pr_task_session');
+      sub = t('pr_nodeMeta').replace('{format}', t(`fmt_${n.playFormat}`)).replace('{persona}', t(`pers_${n.personality}`)).replace('{min}', minutes(n.sec));
+      ic = 'mic';
+      action = task.done ? '' : `<button type="button" class="btn btn-primary btn-sm" data-task="session">${esc(t('pr_go'))}</button>`;
+    } else {
+      title = t('pr_task_drill').replace('{focus}', t(`pr_focus_${task.focus}`));
+      sub = `${t('fmt_oneOnOne')} · ${t('pr_min').replace('{n}', 1)}`;
+      ic = task.focus === 'gesture' ? 'hand' : 'eye';
+      action = task.done ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-task="drill" data-focus="${task.focus}">${esc(t('pr_go'))}</button>`;
+    }
+    return `
+      <li class="flex items-center gap-3 rounded-corner border-detail border-outline ${task.done ? 'bg-field' : 'bg-panel'} p-3">
+        <span class="tile-icon h-9 w-9 ${task.done ? 'bg-mint' : 'bg-selection'}">${icon(task.done ? 'check' : ic, 'h-4 w-4')}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block font-semibold ${task.done ? 'text-ink/60 line-through decoration-2' : ''}">${esc(title)}</span>
+          ${sub ? `<span class="block truncate text-[12px] text-ink/65">${esc(sub)}</span>` : ''}
+        </span>
+        ${task.done ? `<span class="sr-only">${esc(t('pr_done'))}</span>` : action}
+      </li>`;
+  };
+  const doneN = tasks.filter((x) => x.done).length;
+  const allDone = doneN === tasks.length;
+  const letters = t('pr_weekDays').split(',');
+  const week = weekStrip(getCheckins(), getHistory());
+  const strip = `
+    <div class="mt-4 border-t-2 border-dashed border-rule pt-3">
+      <p class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/65">${esc(t('pr_week'))}</p>
+      <ol class="mt-2 grid grid-cols-7 gap-1.5">
+        ${week
+          .map(
+            (d) => `<li class="flex flex-col items-center gap-1">
+              <span class="text-[11px] font-bold ${d.today ? 'text-accent' : 'text-ink/60'}">${esc(letters[d.dow])}</span>
+              <span class="flex h-7 w-7 items-center justify-center rounded-full border-2 ${d.done ? 'border-outline bg-amber' : d.today ? 'border-accent bg-panel' : d.future ? 'border-dashed border-rule bg-panel' : 'border-rule bg-field'}" aria-label="${esc(d.iso)}${d.done ? ' ✓' : ''}">${d.done ? icon('flame', 'h-3.5 w-3.5') : ''}</span>
+            </li>`,
+          )
+          .join('')}
+      </ol>
+    </div>`;
+  $('tasks').innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="tasks-title" class="subheading">${esc(t('pr_tasks'))}</h2>
+      <span class="rounded-full border-2 border-outline ${doneN === tasks.length ? 'bg-mint' : 'bg-ground'} px-2 py-0.5 text-[12px] font-bold tabular-nums">${doneN}/${tasks.length}</span>
+    </div>
+    ${allDone ? `<div class="mt-4 flex items-center gap-3 rounded-corner border-detail border-outline bg-mint p-3"><span class="tile-icon h-9 w-9 bg-panel">${icon('party-popper', 'h-4 w-4')}</span><span class="min-w-0"><span class="block font-semibold">${esc(t('pr_allDone'))}</span><span class="block text-[12px] text-ink/75">${esc(t('pr_allDoneMore'))}</span></span></div>` : ''}
+    <ul class="mt-4 space-y-2.5">${tasks.map(row).join('')}</ul>
+    ${strip}`;
+}
+
+/* ---------- the path ---------- */
+const OFFSETS = [0, 52, 78, 52, 0, -52, -78, -52];
+const UNIT_TINT = { 1: 'bg-mint', 2: 'bg-selection', 3: 'bg-pink' };
+
+function nodeIcon(n) {
+  if (n.status === 'done') return 'check';
+  if (n.kind === 'final') return 'trophy';
+  if (n.kind === 'checkpoint') return 'flag';
+  return n.status === 'locked' ? 'lock' : 'mic';
+}
+
+function renderPath(plan) {
+  if (!plan) {
+    $('path').innerHTML = `
+      <div class="app-card text-center">
+        <span class="tile-icon mx-auto h-12 w-12 bg-amber">${icon('map', 'h-6 w-6')}</span>
+        <h2 class="subheading mt-3">${esc(t('pr_noPlanTitle'))}</h2>
+        <p class="mx-auto mt-1 max-w-sm text-ink/75">${esc(t('pr_noPlanBody'))}</p>
+        <a href="plan.html?edit=1" class="btn btn-primary mt-5">${icon('route', 'h-5 w-5')}${esc(t('pr_noPlanCta'))}</a>
+      </div>`;
     return;
   }
-  if (e.target.closest('#btn-cancel')) return $('start-dialog').close();
-  const start = (toSetup) => startRep({ situation: chosen, seconds: length, goal: linkedGoal(chosen), origin: 'hub', planned: goal?.situation === chosen.id, toSetup });
-  if (e.target.closest('#btn-go')) return start(false);
-  if (e.target.closest('#btn-setup')) return start(true);
+  const path = buildPath(plan, getHistory());
+  const units = unitsOf(path, plan);
+  let k = 0;
+  const hist = getHistory();
+  // Goal stages: a stage's goal is met once one of its sessions reaches every target.
+  const goalLine = (stage) => {
+    const items = goalStatus(stage, {}).items.map((i) => t(`rs_goal_${i.key}`).replace('{n}', i.target));
+    const met = hist.some((h) => h.stage === stage && h.metrics?.questions && goalStatus(stage, scoreSession(h.metrics)).met);
+    return `<p class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-full border-2 border-outline bg-panel px-2.5 py-0.5 text-[12px] font-bold">${icon(met ? 'circle-check' : 'target', 'h-3.5 w-3.5')}${esc(t('pr_goal'))}${getLang() === 'zh' ? '：' : ': '}${esc(items.join(getLang() === 'zh' ? '、' : ', '))}${met ? `<span class="ml-1 rounded-full bg-ink px-1.5 text-ground">${esc(t('pr_goalMet'))}</span>` : ''}</p>`;
+  };
+  const shown = new Set();
+  $('path').innerHTML = `
+    ${units
+      .map((u) => {
+        const stage = u.nodes[0].stage;
+        return `
+        <div class="path-unit ${UNIT_TINT[stage]} ${u.week > 1 ? 'mt-10' : ''}">
+          <p class="text-[12px] font-extrabold uppercase tracking-[0.1em] text-ink/70">${esc(t('pr_unit').replace('{n}', u.week))} · ${esc(fmtDate(u.nodes[0].date))}</p>
+          <p class="mt-0.5 font-display text-lg font-extrabold leading-snug">${esc(t(`pr_stage${stage}`))}</p>
+          ${shown.has(stage) ? '' : (shown.add(stage), goalLine(stage))}
+        </div>
+        <ol class="mt-8 flex flex-col items-center gap-7">
+          ${u.nodes
+            .map((n) => {
+              const x = OFFSETS[k++ % OFFSETS.length];
+              const label = `${t(`pr_kind_${n.kind}`)} ${n.index + 1} · ${fmtDate(n.date)}`;
+              return `
+              <li style="transform:translateX(${x}px)" class="relative">
+                ${n.status === 'current' ? `<span class="path-start" aria-hidden="true">${esc(t('pr_startHere'))}</span>` : ''}
+                <button type="button" class="path-node" ${n.status === 'current' ? 'id="path-current"' : ''} data-node="${n.index}" data-status="${n.status}" data-kind="${n.kind}"
+                  aria-label="${esc(`${label} · ${t(n.status === 'locked' ? 'pr_nodeLocked' : n.status === 'done' ? 'pr_nodeDone' : 'pr_nodeStart')}`)}">
+                  ${icon(nodeIcon(n), n.kind === 'final' ? 'h-8 w-8' : 'h-7 w-7')}
+                </button>
+              </li>`;
+            })
+            .join('')}
+        </ol>`;
+      })
+      .join('')}
+    <div class="mt-10 flex flex-col items-center gap-2 text-center">
+      <span class="flex h-[76px] w-[76px] items-center justify-center rounded-full border-line border-outline bg-amber shadow-hard">${icon('briefcase', 'h-8 w-8')}</span>
+      <p class="font-display text-lg font-extrabold">${esc(t('pr_interviewDay'))}</p>
+      <p class="text-meta font-semibold text-ink/70">${esc(plan.date ? fmtDate(plan.date, { month: 'long', day: 'numeric', weekday: 'short' }) : t('pr_noDate'))}</p>
+    </div>`;
+}
+
+function openNodeDialog(index) {
+  const plan = getPlan();
+  const n = buildPath(plan, getHistory())[index];
+  if (!n) return;
+  openNode = n;
+  const meta = t('pr_nodeMeta').replace('{format}', t(`fmt_${n.playFormat}`)).replace('{persona}', t(`pers_${n.personality}`)).replace('{min}', minutes(n.sec));
+  const note = n.status === 'locked' ? t('pr_nodeLocked') : n.status === 'done' ? t('pr_nodeDone') : '';
+  $('node-body').innerHTML = `
+    <div class="flex items-start gap-4">
+      <span class="tile-icon h-12 w-12 ${n.status === 'current' ? 'bg-accent text-white' : n.status === 'done' ? 'bg-amber' : 'bg-ground'}">${icon(nodeIcon(n), 'h-6 w-6')}</span>
+      <div class="min-w-0">
+        <p class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/65">${esc(fmtDate(n.date, { month: 'short', day: 'numeric', weekday: 'short' }))}</p>
+        <h2 id="node-title" class="font-display text-2xl font-extrabold">${esc(t(`pr_kind_${n.kind}`))} ${n.index + 1}</h2>
+        <p class="mt-1 font-semibold text-ink/85">${esc(meta)}</p>
+        ${note ? `<p class="mt-2 text-meta text-ink/75">${esc(note)}</p>` : ''}
+      </div>
+    </div>
+    <div class="mt-7 flex flex-wrap justify-end gap-3">
+      <button type="button" class="btn btn-secondary" data-dlg="close">${esc(t('pr_close'))}</button>
+      ${n.status !== 'locked' ? `<button type="button" class="btn btn-primary" data-dlg="start">${icon('play', 'h-5 w-5')}${esc(t(n.status === 'done' ? 'pr_nodeAgain' : 'pr_nodeStart'))}</button>` : ''}
+    </div>`;
+  refreshIcons();
+  $('node-dialog').showModal();
+}
+
+/* ---------- free practice ---------- */
+function seg(name, values, current, label) {
+  return `
+    <fieldset>
+      <legend class="text-[12px] font-bold uppercase tracking-[0.08em] text-ink/65">${esc(label)}</legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        ${values
+          .map(
+            ([v, text]) => `<label class="option !px-3.5 !py-2"><input type="radio" name="${name}" value="${v}" class="sr-only" ${String(current) === String(v) ? 'checked' : ''} /><span>${esc(text)}</span></label>`,
+          )
+          .join('')}
+      </div>
+    </fieldset>`;
+}
+
+function renderFree() {
+  $('free').innerHTML = `
+    <div class="flex flex-wrap items-start gap-4">
+      <span class="tile-icon h-11 w-11 bg-amber">${icon('dumbbell', 'h-5 w-5')}</span>
+      <div class="min-w-0 flex-1">
+        <h2 id="free-title" class="subheading">${esc(t('pr_free'))}</h2>
+        <p class="mt-0.5 text-meta text-ink/75">${esc(t('pr_freeLead'))}</p>
+      </div>
+    </div>
+    <form id="free-form" class="mt-5 grid gap-5 md:grid-cols-[auto_auto_1fr] md:items-start">
+      ${seg('format', [['oneOnOne', t('fmt_oneOnOne')], ['panel', t('fmt_panel')], ['group', t('fmt_group')]], free.format, t('pr_freeFormat'))}
+      ${seg('personality', [['warm', t('pers_warm')], ['strict', t('pers_strict')]], free.personality, t('pr_freePersona'))}
+      ${seg('min', [1, 3, 5, 10].map((m) => [m, t('pr_min').replace('{n}', m)]), free.min, t('pr_freeLength'))}
+      <div class="flex justify-end border-t-2 border-dashed border-rule pt-4 md:col-span-3"><button type="submit" class="btn btn-primary">${icon('play', 'h-5 w-5')}${esc(t('pr_freeStart'))}</button></div>
+    </form>`;
+}
+
+/* ---------- page ---------- */
+function render() {
+  const plan = getPlan();
+  renderHead(plan);
+  renderTasks(plan);
+  renderPath(plan);
+  renderFree();
+}
+
+$('path').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-node]');
+  if (b) openNodeDialog(Number(b.dataset.node));
 });
-document.addEventListener('change', (e) => {
-  if (e.target.name === 'length') length = Number(e.target.value);
+$('node-dialog').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dlg]');
+  if (e.target === $('node-dialog') || b?.dataset.dlg === 'close') $('node-dialog').close();
+  else if (b?.dataset.dlg === 'start' && openNode) startNode(openNode);
 });
-$('start-dialog').addEventListener('click', (e) => {
-  if (e.target === $('start-dialog')) $('start-dialog').close();
+$('tasks').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-task]');
+  if (!b) return;
+  if (b.dataset.task === 'checkin') {
+    addCheckin(isoDay(Date.now()));
+    log('checkin');
+    render();
+    refreshIcons();
+  } else if (b.dataset.task === 'session') {
+    const n = currentNode(buildPath(getPlan(), getHistory()));
+    if (n) startNode(n);
+  } else startSession({ format: 'oneOnOne', personality: 'warm', sec: 60, drill: true });
+});
+$('free').addEventListener('change', (e) => {
+  if (e.target.name in free) free[e.target.name] = e.target.name === 'min' ? Number(e.target.value) : e.target.value;
+});
+$('free').addEventListener('submit', (e) => {
+  e.preventDefault();
+  startSession({ format: free.format, personality: free.personality, sec: free.min * 60 });
 });
 
-bootPage(() => {
-  renderSituations();
-  if ($('start-dialog').open) renderDialog();
-});
+bootPage(render);
+
+/* First visit after the plan is saved: show the page around. */
+if (params.get('welcome') === '1') {
+  history.replaceState(null, '', location.pathname);
+  const navTarget = matchMedia('(min-width: 1024px)').matches ? '.app-sidebar ul' : '.app-tabbar';
+  setTimeout(
+    () =>
+      runTour([
+        { target: '#path-current', title: t('pr_tour1Title'), body: t('pr_tour1Body') },
+        { target: '#tasks', title: t('pr_tour2Title'), body: t('pr_tour2Body') },
+        { target: '#countdown', title: t('pr_tour3Title'), body: t('pr_tour3Body') },
+        { target: '#free', title: t('pr_tour4Title'), body: t('pr_tour4Body') },
+        { target: navTarget, title: t('pr_tour5Title'), body: t('pr_tour5Body') },
+      ], { onDone: () => scrollTo({ top: 0 }) }),
+    250,
+  );
+}

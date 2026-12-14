@@ -6,6 +6,7 @@ import { bootPage, esc, icon, refreshIcons } from './ui.js';
 import { makePlan, buildPath, daysLeft, suggestedPerWeek, isoDay, FORMATS, PER_WEEK, SESSION_MINUTES } from './plan-core.js';
 import { FIELDS } from './questions.js';
 import { log } from './study.js';
+import { scoreSession, compareFirstLatest, scoreTrend } from './result-core.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -187,6 +188,8 @@ function renderOverview() {
   const tag = (h) =>
     h === first ? ['bg-amber', t('pl_firstTag')] : h.planned ? ['bg-selection', t('pl_planned')] : ['bg-ground', t('pl_freeTag')];
   const prepDone = new Set(plan.prepDone || []);
+  const aha = compareFirstLatest(history);
+  const eve = d != null && d >= 0 && d <= 1;
 
   return `
     <div class="flex flex-wrap items-end justify-between gap-3">
@@ -228,7 +231,7 @@ function renderOverview() {
                       <span class="min-w-0 flex-1">
                         <span class="flex flex-wrap items-center gap-1.5"><span class="font-semibold">${esc(date)}</span><span class="rounded-full border-2 border-outline ${tint} px-1.5 text-[11px] font-bold">${esc(label)}</span>
                           <span class="text-meta text-ink/65">${esc(t(`fmt_${m.format || 'oneOnOne'}`))}</span></span>
-                        <span class="mt-0.5 block text-meta tabular-nums text-ink/75">${esc(t('pl_eye'))} ${m.eyePct ?? '–'}% · ${esc(t('pl_gesture'))} ${m.gesturePct ?? '–'}%</span>
+                        <span class="mt-0.5 block text-meta tabular-nums text-ink/75">${esc(t('rs_total'))} ${m.questions ? scoreSession(m).total : '–'} · ${esc(t('pl_gesture'))} ${m.gesturePct ?? '–'}% · ${esc(t('pl_eye'))} ${m.eyePct ?? '–'}%</span>
                       </span>
                       ${icon('chevron-right', 'h-5 w-5')}
                     </a></li>`;
@@ -237,17 +240,26 @@ function renderOverview() {
               : `<p class="mt-4 rounded-corner border-2 border-dashed border-rule p-4 text-center text-meta text-ink/70">${esc(t('pl_sessionsEmpty'))}</p>`
           }
         </section>
+        ${renderTrend(history)}
       </div>
 
       <div class="space-y-5">
-        <section class="app-card" aria-labelledby="aha-title">
+        <section class="app-card ${eve && aha ? '!bg-amber/30' : ''}" aria-labelledby="aha-title">
           <div class="flex items-center gap-3"><span class="tile-icon h-10 w-10 bg-pink">${icon('sparkles', 'h-5 w-5')}</span><h2 id="aha-title" class="subheading">${esc(t('pl_aha'))}</h2></div>
-          <p class="mt-2 text-meta leading-relaxed text-ink/80">${esc(t('pl_ahaBody'))}</p>
-          <div class="mt-4 grid grid-cols-2 gap-2" aria-hidden="true">
-            <div class="flex aspect-video items-center justify-center rounded-corner border-detail border-outline bg-field">${icon('video', 'h-5 w-5 text-ink/40')}</div>
-            <div class="flex aspect-video items-center justify-center rounded-corner border-detail border-outline bg-ground">${icon('lock', 'h-5 w-5 text-ink/40')}</div>
-          </div>
-          <p class="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-outline bg-ground px-2.5 py-0.5 text-[12px] font-bold">${icon('lock', 'h-3.5 w-3.5')}${esc(t('pl_ahaLocked'))}</p>
+          <p class="mt-2 text-meta leading-relaxed text-ink/80">${esc(t(aha ? (eve ? 'pl_ahaEve' : 'pl_ahaReady') : 'pl_ahaBody'))}</p>
+          ${
+            aha
+              ? `<div class="mt-4 grid grid-cols-2 gap-2 text-center">
+                  <div class="rounded-corner border-detail border-outline bg-field p-3"><p class="text-[12px] font-bold text-ink/65">${esc(t('ah_first'))}</p><p class="font-display text-2xl font-extrabold tabular-nums">${aha.before.total}</p></div>
+                  <div class="rounded-corner border-detail border-outline bg-mint/50 p-3"><p class="text-[12px] font-bold text-ink/65">${esc(t('ah_latest'))}</p><p class="font-display text-2xl font-extrabold tabular-nums">${aha.after.total}</p></div>
+                </div>
+                <a href="aha.html" class="btn btn-primary btn-sm mt-4">${icon('arrow-right', 'h-4 w-4')}${esc(t('rs_ahaGo'))}</a>`
+              : `<div class="mt-4 grid grid-cols-2 gap-2" aria-hidden="true">
+                  <div class="flex aspect-video items-center justify-center rounded-corner border-detail border-outline bg-field">${icon('video', 'h-5 w-5 text-ink/40')}</div>
+                  <div class="flex aspect-video items-center justify-center rounded-corner border-detail border-outline bg-ground">${icon('lock', 'h-5 w-5 text-ink/40')}</div>
+                </div>
+                <p class="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-outline bg-ground px-2.5 py-0.5 text-[12px] font-bold">${icon('lock', 'h-3.5 w-3.5')}${esc(t('pl_ahaLocked'))}</p>`
+          }
         </section>
 
         <section class="app-card" aria-labelledby="prep-title">
@@ -258,6 +270,41 @@ function renderOverview() {
         </section>
       </div>
     </div>`;
+}
+
+/* Score changes: one line of total scores over time (single series: no legend, last point labelled),
+   each point with a tooltip, and the same numbers as a list for screen readers. */
+function renderTrend(history) {
+  const pts = scoreTrend(history);
+  if (pts.length < 2) return '';
+  const W = 560;
+  const H = 180;
+  const pad = { l: 34, r: 40, t: 16, b: 26 };
+  const x = (i) => pad.l + (i * (W - pad.l - pad.r)) / (pts.length - 1);
+  const y = (v) => pad.t + ((100 - v) * (H - pad.t - pad.b)) / 100;
+  const date = (at) => new Date(at).toLocaleDateString(getLang() === 'en' ? 'en-US' : 'zh-TW', { month: 'numeric', day: 'numeric' });
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.total).toFixed(1)}`).join(' ');
+  const last = pts.at(-1);
+  return `
+    <section class="app-card" aria-labelledby="trend-title">
+      <h2 id="trend-title" class="subheading">${esc(t('pl_trend'))}</h2>
+      <p class="mt-1 text-meta text-ink/70">${esc(t('pl_trendLead'))}</p>
+      <svg viewBox="0 0 ${W} ${H}" class="mt-4 w-full" role="img" aria-label="${esc(t('pl_trend'))}">
+        ${[0, 50, 100].map((v) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" class="text-rule" stroke-width="1"/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" class="fill-ink/60">${v}</text>`).join('')}
+        <path d="${line}" fill="none" stroke="currentColor" class="text-accent" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        ${pts
+          .map(
+            (p, i) => `<g><title>${esc(date(p.at))} · ${esc(t('rs_total'))} ${p.total} (${esc(t('rs_gesture'))} ${p.gesture} · ${esc(t('rs_eye'))} ${p.eye})</title>
+              <circle cx="${x(i)}" cy="${y(p.total)}" r="12" fill="transparent"/>
+              <circle cx="${x(i)}" cy="${y(p.total)}" r="4.5" fill="currentColor" class="text-accent" stroke="#fff" stroke-width="2"/></g>`,
+          )
+          .join('')}
+        <text x="${x(pts.length - 1) + 10}" y="${y(last.total) + 4}" font-size="12" font-weight="700" class="fill-ink">${last.total}</text>
+        <text x="${pad.l}" y="${H - 6}" font-size="11" class="fill-ink/60">${esc(date(pts[0].at))}</text>
+        <text x="${W - pad.r}" y="${H - 6}" font-size="11" text-anchor="end" class="fill-ink/60">${esc(date(last.at))}</text>
+      </svg>
+      <ol class="sr-only">${pts.map((p) => `<li>${esc(date(p.at))}: ${p.total}</li>`).join('')}</ol>
+    </section>`;
 }
 
 function renderEmpty() {

@@ -35,6 +35,7 @@ const ROUTES = {
   '/plan': 'plan.html',
   '/profile': 'profile.html',
   '/settings': 'settings.html',
+  '/aha': 'aha.html',
   '/study': 'study.html',
   '/setup': 'setup.html',
   '/room': 'room.html',

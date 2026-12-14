@@ -5,6 +5,7 @@ import { t, getLang } from './i18n.js';
 import { defaultConfig } from './data.js';
 import { getPlan, getHistory, getCheckins, addCheckin, getProfile, saveConfig } from './store.js';
 import { bootPage, esc, icon, refreshIcons } from './ui.js';
+import { scoreSession, goalStatus } from './result-core.js';
 import { buildPath, unitsOf, currentNode, daysLeft, streak, dailyTasks, isoDay, weekStrip } from './plan-core.js';
 import { runTour } from './spotlight.js';
 import { log } from './study.js';
@@ -22,7 +23,7 @@ const fmtDate = (iso, opts = { month: 'short', day: 'numeric' }) => {
 const minutes = (sec) => Math.max(1, Math.round(sec / 60));
 
 /* ---------- starting a session ---------- */
-function startSession({ format, personality, sec, planned = false, drill = false, origin = 'practice' }) {
+function startSession({ format, personality, sec, planned = false, drill = false, origin = 'practice', stage = null }) {
   const plan = getPlan();
   log('practice_start', { format, personality, sec, planned, drill });
   saveConfig({
@@ -35,10 +36,11 @@ function startSession({ format, personality, sec, planned = false, drill = false
     timeLimit: sec,
     planned,
     drill,
+    stage,
   });
   location.href = 'room.html';
 }
-const startNode = (n) => startSession({ format: n.playFormat, personality: n.personality, sec: n.sec, planned: n.status === 'current' });
+const startNode = (n) => startSession({ format: n.playFormat, personality: n.personality, sec: n.sec, planned: n.status === 'current', stage: n.stage });
 
 /* ---------- header ---------- */
 function renderHead(plan) {
@@ -158,6 +160,14 @@ function renderPath(plan) {
   const path = buildPath(plan, getHistory());
   const units = unitsOf(path, plan);
   let k = 0;
+  const hist = getHistory();
+  // Goal stages: a stage's goal is met once one of its sessions reaches every target.
+  const goalLine = (stage) => {
+    const items = goalStatus(stage, {}).items.map((i) => t(`rs_goal_${i.key}`).replace('{n}', i.target));
+    const met = hist.some((h) => h.stage === stage && h.metrics?.questions && goalStatus(stage, scoreSession(h.metrics)).met);
+    return `<p class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-full border-2 border-outline bg-panel px-2.5 py-0.5 text-[12px] font-bold">${icon(met ? 'circle-check' : 'target', 'h-3.5 w-3.5')}${esc(t('pr_goal'))}${getLang() === 'zh' ? '：' : ': '}${esc(items.join(getLang() === 'zh' ? '、' : ', '))}${met ? `<span class="ml-1 rounded-full bg-ink px-1.5 text-ground">${esc(t('pr_goalMet'))}</span>` : ''}</p>`;
+  };
+  const shown = new Set();
   $('path').innerHTML = `
     ${units
       .map((u) => {
@@ -166,6 +176,7 @@ function renderPath(plan) {
         <div class="path-unit ${UNIT_TINT[stage]} ${u.week > 1 ? 'mt-10' : ''}">
           <p class="text-[12px] font-extrabold uppercase tracking-[0.1em] text-ink/70">${esc(t('pr_unit').replace('{n}', u.week))} · ${esc(fmtDate(u.nodes[0].date))}</p>
           <p class="mt-0.5 font-display text-lg font-extrabold leading-snug">${esc(t(`pr_stage${stage}`))}</p>
+          ${shown.has(stage) ? '' : (shown.add(stage), goalLine(stage))}
         </div>
         <ol class="mt-8 flex flex-col items-center gap-7">
           ${u.nodes

@@ -25,12 +25,13 @@ npm run dev      # Tailwind 監看 + 伺服器，開 http://localhost:5173
 | `/`（或 `/index.html`） | `public/index.html` | Home：只有主視覺與「開始練習」（進入 onboarding） |
 | `/onboarding` | `public/onboarding.html` | 3 張介紹頁 → 一題一頁（目的、稱呼、面試語言、產業）→「你的第一場面試」→ 練習室（第一次先跑聚光燈導覽、再開鏡頭）→ 1 分鐘一對一 → 結果 → 計畫表單 |
 | `/practice` | `public/practice.html` | 首頁：面試倒數、連續天數、今日任務（簽到、今天的練習、1 分鐘小練習）、依週分單元的練習路線（Duolingo 式，點節點開始）、自由練習；`?welcome=1` 會跑一次聚光燈導覽 |
-| `/plan` | `public/plan.html` | 計畫總覽（內容、進度、錄影與結果、前後對比（鎖住）、準備清單）；`?setup=1` 第一次填、`?edit=1` 編輯表單 |
+| `/plan` | `public/plan.html` | 計畫總覽（內容、進度、錄影與結果、分數變化圖、前後對比、準備清單）；`?setup=1` 第一次填、`?edit=1` 編輯表單 |
 | `/profile` | `public/profile.html` | 個人（格狀）：稱呼、產業、完成的計畫、累積練習、練習次數、連續天數；右上齒輪到設定 |
 | `/settings` | `public/settings.html` | 設定：介面語言、鏡頭與麥克風（權限狀態、即時預覽與音量測試）、深色模式（即將推出）、刪除所有資料 |
 | `/study` | `public/study.html` | 研究團隊用：訪談場次的開始／結束、每人一列的彙整、匯出 CSV 與 JSON（資料只在這台電腦） |
 | `/room` | `public/room.html` | 滿版 3D 面試室（一對一、三位面試官，或團體面試：三位面試官＋三位會搶話／中規中矩／慢但驚豔的其他面試者）：語音提問＋字幕、嘴巴按鈕與回答倒數環、整場倒數；鏡頭追蹤眼神與手勢（MediaPipe，只在本機運算），面試官表情依此反應。參數見 `docs/DECISIONS.md` |
-| `/review` | `public/review.html` | 結果（目前還是舊版回顧，P3 改）：回放、分數、時間軸回饋 |
+| `/review` | `public/review.html` | 結果：總分（內容 40%〔示意〕＋手勢 30%＋眼神 30%）、階段目標、錄影與逐題跳轉、逐題回顧（手勢、眼神、示意重點）、下一步；`?id=` 重開過去的結果 |
+| `/aha` | `public/aha.html` | 前後對比報告：第一次 vs. 最近一次面試（進步最多的項目、兩段錄影並排、分數表）；兩次面試後解鎖 |
 | `/today`、`/progress`、`/setup` | — | 已停用，轉址到 `/practice`、`/plan`、`/practice` |
 | `/prep-note` | `public/prep-note.html` | 上場前小卡：複製、儲存、再練一次、完成 |
 
@@ -46,6 +47,7 @@ public/js/store.js     頁面間狀態：設定存 sessionStorage，onboarding �
 public/js/onboarding.js  onboarding：介紹頁、一題一頁、進入第一場面試
 public/js/plan-core.js  計畫的純函式：路線、單元、今日任務、連續天數、本週七天、個人數字（tests/plan-core.test.mjs）
 public/js/group-core.js 團體面試的純函式：其他面試者、發言順序、台詞、搶話判斷（tests/group-core.test.mjs）
+public/js/result-core.js 結果的純函式：計分、示意重點、階段目標、錄影保留、前後對比、分數趨勢（tests/result-core.test.mjs）
 public/js/practice.js  練習首頁
 public/js/plan.js      計畫總覽與表單
 public/js/profile.js   個人
@@ -61,7 +63,7 @@ public/js/study.js     訪談場次的紀錄（prepstudy:*，只在這台電腦�
 public/js/study-core.js  訪談資料彙整的純函式（tests/study-core.test.mjs）
 public/js/study-page.js  /study 頁
 public/js/tracker.js   眼神、頭部、手勢、聲音追蹤與校正；無法啟動時改用模擬訊號
-public/js/insights.js  把練習數據轉成回顧頁的分數、時間軸與「先改這一件」
+public/js/insights.js  舊版回顧的分數與時間軸（新結果頁已不使用）
 public/js/llm-input.js 決定 LLM 能讀哪些練習資料的白名單（純函式，還沒接上 LLM；見 docs/LLM_PIPELINE.md）
 public/js/package.json 讓 node --test 把 public/js 當 ES module 載入；瀏覽器不會讀
 public/js/deck.js      PDF.js 讀取與繪製簡報頁面

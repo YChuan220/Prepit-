@@ -359,7 +359,7 @@ async function interrupt(kind) {
   if (kind === 'pause') {
     // Your answer ends where you stopped.
     const q = current();
-    M.answers.push({ id: q.id, type: q.type, seconds: Math.round(liveT - state.answerStarted), limit: q.answerSec, timeUp: false, cutOff: true });
+    M.answers.push(answerRecord(q, { timeUp: false, cutOff: true }));
   }
   const line = `${L(INTERRUPT[kind])} ${candidateLine('bold', state.qi + 1, SPEAK_LANG)}`;
   await candidateSpeaks('bold', line);
@@ -391,6 +391,7 @@ function startAnswer() {
   if (!q || state.step !== 'waiting') return;
   state.step = 'answering';
   state.answerStarted = liveT;
+  state.cur = { time: 0, eyeOn: 0, gesture: 0, speaking: 0 };
   // Never longer than what is left of the interview.
   state.answerLeft = q.open ? null : Math.min(q.answerSec, state.remaining);
   state.answerTotal = state.answerLeft;
@@ -400,7 +401,7 @@ function startAnswer() {
 async function endAnswer(reason = 'tap') {
   const q = current();
   if (state.step !== 'answering' || !q) return;
-  M.answers.push({ id: q.id, type: q.type, seconds: Math.round(liveT - state.answerStarted), limit: q.answerSec, timeUp: reason === 'time' });
+  M.answers.push(answerRecord(q, { timeUp: reason === 'time' }));
   if (reason === 'time') addEvent('timeup', { id: q.id });
   state.step = 'thinking';
   state.timeUpFlash = reason === 'time';
@@ -424,7 +425,7 @@ async function closeInterview() {
   if (state.step === 'closing' || state.ending) return;
   if (state.step === 'answering') {
     const q = current();
-    M.answers.push({ id: q.id, type: q.type, seconds: Math.round(liveT - state.answerStarted), limit: q.answerSec, timeUp: true });
+    M.answers.push(answerRecord(q, { timeUp: true }));
   }
   state.step = 'closing';
   finishTurn(); // a group round waiting on your turn stops here
@@ -448,6 +449,13 @@ function tick() {
     const gesturing = Boolean(s.handsVisible) && liveT - state.lastMoveAt < 1.2;
     const answering = state.step === 'answering';
     if (answering) {
+      const c = state.cur;
+      if (c) {
+        c.time += TICK;
+        if (s.eyeOn) c.eyeOn += TICK;
+        if (gesturing) c.gesture += TICK;
+        if (s.speaking) c.speaking += TICK;
+      }
       M.time += TICK;
       if (s.face) M.face += TICK;
       if (s.eyeOn) {
@@ -788,6 +796,24 @@ function handlePause(paused = !state.paused) {
   }
 }
 
+/** One answer for the result page: when it started (seconds into the recording), how long, and its own eye and gesture share. */
+function answerRecord(q, extra = {}) {
+  const c = state.cur || { time: 0, eyeOn: 0, gesture: 0, speaking: 0 };
+  const share = (x) => (c.time ? Math.round((x / c.time) * 100) : 0);
+  state.cur = null;
+  return {
+    id: q.id,
+    type: q.type,
+    start: Math.round(state.answerStarted || 0),
+    seconds: Math.round(liveT - state.answerStarted),
+    limit: q.answerSec,
+    eyePct: share(c.eyeOn),
+    gesturePct: share(c.gesture),
+    speakingPct: share(c.speaking),
+    ...extra,
+  };
+}
+
 function summary() {
   const tot = M.bins.reduce((a, b) => a + b, 0) || 1;
   const regardEnd = Math.round(((state.regard + 1) / 2) * 100);
@@ -798,7 +824,7 @@ function summary() {
     field: FIELD,
     durationSec: DURATION,
     questions: M.answers,
-    asked: state.plan.slice(0, Math.max(0, state.qi + 1)).map((q) => ({ id: q.id, type: q.type, text: q.text })),
+    asked: state.plan.slice(0, Math.max(0, state.qi + 1)).map((q) => ({ id: q.id, type: q.type, text: q.text, category: q.category || null })),
     handsPct: pctOf(M.hands),
     regard: M.regard,
     // Shared with the review page (eye contact and gestures over answer time)
@@ -834,6 +860,7 @@ async function finish(blob) {
     goalId: config.goalId || null,
     planned: Boolean(config.planned),
     drill: Boolean(config.drill),
+    stage: config.stage || null,
     prompt: current() ? questionText(current(), SPEAK_LANG) : '',
     durationSec: Math.round(liveT),
     hasRecording: Boolean(blob) && stored,

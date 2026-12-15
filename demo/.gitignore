@@ -1,0 +1,5 @@
+node_modules/
+out/
+# Captured from the local site by `npm run capture` (regenerate instead of committing ~40 MB of frames)
+public/room/
+public/shots/

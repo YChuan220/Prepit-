@@ -1,26 +1,54 @@
-# Prep! demo 動畫：分鏡 v0.1（Claude 草稿，等 Felix 精修）
+# Prep! demo 動畫：分鏡 v0.2
 
-- 規格：1920×1080、30 fps、66 秒、英文、無旁白（只有字卡；配樂之後加）
-- 主線：內容準備好了 → 面試時看不見自己的問題 → Prep! → 四個特色 → 行動呼籲
-- 產品畫面全是本機網站的真實畫面（`capture/capture.mjs` 照 first-run 流程錄），外面套一個瀏覽器外框
-- 每一幕一個檔：`src/scenes/*.tsx`；秒數在 `src/timeline.ts`（改一個數字，後面自動順延）
+- 規格：1920×1080、30 fps、約 87 秒（2610 格）、英文、無旁白（字卡；配樂之後加）
+- 四段：**開場（痛點）→ 臨場練習 → 計畫建立與完成 → 結尾**（Felix 2026-12-15 定）
+- 不做「一頁一頁跳」：整支是一條連續的鏡頭，用推近／拉遠、橫移、3D 傾斜的畫面、圓形展開（iris）、放大鏡、翻牌、游標點擊串起來
+- 產品畫面都是真實網站（`capture/capture.mjs` 照流程錄：first-run、一對一、多對一、團體、成果頁、每日任務、準備清單）；人物與痛點、錄取那一幕是插畫
+- 每一幕一個檔：`src/scenes/*.tsx`；時間軸在 `src/timeline.ts`
 
-| # | 時間 | 檔案 | 畫面 | 字卡 |
-|---|---|---|---|---|
-| 1 | 0:00–0:06 | `Prepared.tsx` | 三張筆記卡依序蓋上勾勾：Tell me about yourself／Why this company?／Your top 10 questions | **You've prepared every answer.** |
-| 2 | 0:06–0:15 | `Interview.tsx` | 幾何小人面試中，眼睛往下看稿、冒汗；右邊的練習夥伴說「Looked good!」；最後跳出 Eyes on the notes、Hands frozen 兩個標籤 | Then the interview starts. → Your practice partner says it looked good. → **But nobody tells you what they actually saw.** |
-| 3 | 0:15–0:20 | `Pains.tsx` | 三張卡砸進畫面 | Practice alone, and three things are missing.：No honest feedback／No real pressure／No idea what to fix first |
-| 4 | 0:20–0:24 | `Brand.tsx` | Prep! 標誌彈出、彩色幾何點 | **Prep!** From preparation to presentation. |
-| 5 | 0:24–0:36 | `Room.tsx` | 真實練習室錄影（1.3 倍速）：題目卡 → 按嘴巴回答 → 低頭看稿，HUD 顯示 Looking down、面試官皺眉 → 看鏡頭＋手勢，面試官微笑點頭；右側三張說明卡依時間出現 | **Practice with an interviewer who reacts.** |
-| 6 | 0:36–0:41 | `Privacy.tsx` | 開鏡頭卡（真實畫面）＋盾牌、Eye contact／Gestures／No uploads | **Read on your device. Nothing is uploaded.** |
-| 7 | 0:41–0:50 | `Result.tsx` | 第一次成果（真實畫面），鏡頭推近並框出「Fix this one first」 | **Then get the one thing to fix first.** |
-| 8 | 0:50–0:58 | `Plan.tsx` | 練習首頁（路線、今日任務、倒數 28 天）與計畫頁（真實畫面）疊在一起 | **A practice path to interview day.** |
-| 9 | 0:58–1:06 | `Brand.tsx`（cta） | 標誌＋網址按鈕 | **Practice before it matters.** prepit-xi.vercel.app |
+## 1. 開場（0:00–0:18）
+
+| 時間 | 畫面 | 字卡 |
+|---|---|---|
+| 0:00 | 日曆方塊翻到「7」，三張筆記卡飛進來打勾 | Your interview is in 7 days. You know what to say. |
+| 0:04 | 大問號從中間放大，穿過去進入一條橫向長畫面 | But how do you actually practice? |
+| 0:06 | 鏡頭往右橫移，三格漫畫：**自己練**（對著筆記，只練到內容；眼神 ✗、手勢 ✗） | Alone, you only rehearse the words. |
+| 0:09 | **找人練**：朋友嘴上說「Looked great!」，心裡想的是「一直在看稿…」 | Friends are too polite to tell you the truth. |
+| 0:12 | **時間**：時鐘狂轉，沒人有空陪練、0 回饋（朋友那格另有「An hour gone. Nothing to fix.」） | Short on time. Nobody to tell you how it went. |
+| 0:15 | 拉遠看到三格，紫色圓形從中間收合 | — |
+
+## 2. 臨場練習（0:18–0:53）
+
+| 時間 | 畫面 | 字卡 |
+|---|---|---|
+| 0:18 | 紫底，Prep! 標誌彈出，再縮到左上 | A practice room that tells you the truth. |
+| 0:21 | 3D 傾斜的瀏覽器從下方升起、轉正：一對一練習室（真實錄影），題目卡出現 | A real interview room, right in your browser. |
+| 0:26 | 畫面左移，右邊滑進「你的鏡頭」卡（插畫：臉上的偵測點、視線、手的框）。低頭看稿 → 放大鏡對準 HUD「Looking down」→ 面試官皺眉；抬頭看鏡頭、有手勢 →「Eyes on the interviewer」「Gesturing」→ 面試官微笑點頭 | Your camera reads your eye contact and gestures… …and the interviewer reacts. |
+| 0:35 | 推近面試官的臉，旁邊浮出題目卡上的情緒「Mood: looks interested」 | Read the room. Adjust what you say. |
+| 0:39 | 畫面縮小成三張 3D 卡片的輪播（cover flow）：一對一／多對一（三位面試官）／團體（其他面試者搶話、字幕） | One-on-one. Panel. Group. |
+| 0:49 | 團體那張翻面變成成果頁（真實畫面）：框出分數，再捲到「Work on: Eye contact」 | Every session: your eyes and hands, scored. …and the one thing to work on next. |
+
+## 3. 計畫建立與完成（0:53–1:18）
+
+| 時間 | 畫面 | 字卡 |
+|---|---|---|
+| 0:53 | 斜向三色色帶掀開 → 計畫表單（真實畫面），游標選日期、按「Save my plan」 | Set your interview date. |
+| 0:57 | 練習首頁往下捲，一路捲到 Interview day | Get a plan: week by week, all the way to the day. |
+| 1:01 | 倒數膠囊從 28 跳到 3 天 → 推近「Today's tasks」，游標按「I'm here」簽到，本週火焰點亮 | Every day: check in, one session, a one-minute drill. |
+| 1:08 | 計畫頁的準備清單，游標一項項打勾 | Days before: a prep list. Nothing left to chance. |
+| 1:13 | 白光轉場 → 插畫：舉手歡呼、手機跳出錄取通知（Marketing Associate）、彩帶，紫色圓形展開 | Walk in ready. Walk out with the offer. |
+
+## 4. 結尾（1:18–1:27）
+
+| 時間 | 畫面 | 字卡 |
+|---|---|---|
+| 1:18 | 紫底核心價值，紫色再收成 Prep! 標誌方塊 | No more guessing. Know exactly what to fix — before it matters. |
+| 1:23 | 標誌、slogan、網址 | **Practice before it matters.** From preparation to presentation. prepit-xi.vercel.app |
 
 ## 待 Felix 決定
 
-- 第 2 幕的痛點故事要不要換成訪談來的真實故事（pitch 大綱說不能虛構；目前只是情境示意，沒有說是誰）
-- 要不要加真人畫中畫（例如 Michaela 練習的錄影），讓「看鏡頭 → 面試官點頭」更有說服力；目前眼神是模擬訊號
-- 前後對比報告（`/aha`）要練兩次才解鎖，v0.1 沒入鏡
-- 配樂（免費素材庫，例如 YouTube Audio Library）、中文字幕版、直式短影音版（9:16）
-- 長度：66 秒，pitch 的 demo 段落只有 20–30 秒的話，可以只剪第 5–8 幕
+- 配樂（免費素材庫，例如 YouTube Audio Library）、中文字幕版、直式 9:16 版
+- 要不要換成真人畫中畫（目前「你的鏡頭」是插畫，眼神是模擬訊號）
+- 痛點的情境是示意，不是訪談來的真實故事
+- 錄取那一幕是插畫示意，不代表真實使用者成果
+- 計畫那段的示範資料：使用者 Alex 前四天都有簽到（擷取腳本寫進 localStorage），面試日設成三天後，讓倒數與準備清單出現

@@ -1,29 +1,21 @@
 import React from 'react';
 import { AbsoluteFill, Sequence } from 'remotion';
-import { SceneShell } from './components';
-import { Brand } from './scenes/Brand';
-import { Interview } from './scenes/Interview';
-import { Pains } from './scenes/Pains';
-import { Plan } from './scenes/Plan';
-import { Prepared } from './scenes/Prepared';
-import { Privacy } from './scenes/Privacy';
-import { Result } from './scenes/Result';
-import { Room } from './scenes/Room';
+import { Ending } from './scenes/Ending';
+import { Formats } from './scenes/Formats';
+import { Opening } from './scenes/Opening';
+import { PlanAct } from './scenes/PlanAct';
+import { RoomAct } from './scenes/RoomAct';
 import { C, loadFonts } from './theme';
 import { SCENES, SceneId, START } from './timeline';
 
 loadFonts();
 
 const VIEW: Record<SceneId, React.FC> = {
-  prepared: Prepared,
-  interview: Interview,
-  pains: Pains,
-  brand: () => <Brand />,
-  room: Room,
-  privacy: Privacy,
-  result: Result,
-  plan: Plan,
-  cta: () => <Brand cta tagline="Practice before it matters." />,
+  opening: Opening,
+  room: RoomAct,
+  formats: Formats,
+  plan: PlanAct,
+  ending: Ending,
 };
 
 export function Demo() {
@@ -33,9 +25,9 @@ export function Demo() {
         const View = VIEW[s.id];
         return (
           <Sequence key={s.id} from={START[s.id]} durationInFrames={s.frames} name={s.id}>
-            <SceneShell frames={s.frames}>
+            <AbsoluteFill style={{ overflow: 'hidden' }}>
               <View />
-            </SceneShell>
+            </AbsoluteFill>
           </Sequence>
         );
       })}

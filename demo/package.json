@@ -8,7 +8,8 @@
     "audio": "node scripts/audio.mjs",
     "studio": "node scripts/audio.mjs && remotion studio src/index.ts",
     "render": "node scripts/audio.mjs && remotion render src/index.ts PrepDemo out/prep-demo.mp4",
-    "still": "node scripts/stills.mjs"
+    "still": "node scripts/stills.mjs",
+    "clips": "node scripts/audio.mjs && node scripts/clips.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.550",

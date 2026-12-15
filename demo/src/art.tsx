@@ -135,8 +135,8 @@ export function WebcamView({ down = 0, gesture = 0, t = 0 }: { down?: number; ge
   );
 }
 
-/** The phone with the offer. */
-export function OfferPhone({ open = 1 }: { open?: number }) {
+/** The phone with the offer. The notification grows out past the phone's edges as it opens; `pulse` bumps it. */
+export function OfferPhone({ open = 1, pulse = 0 }: { open?: number; pulse?: number }) {
   return (
     <div
       style={{
@@ -152,27 +152,31 @@ export function OfferPhone({ open = 1 }: { open?: number }) {
     >
       <div style={{ width: '100%', height: '100%', borderRadius: 40, background: C.selection, overflow: 'hidden', position: 'relative' }}>
         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 64, color: C.ink, textAlign: 'center', marginTop: 70 }}>9:41</div>
-        <div
-          style={{
-            position: 'absolute',
-            left: 14,
-            right: 14,
-            top: 190,
-            background: C.panel,
-            border: `5px solid ${O}`,
-            borderRadius: 26,
-            padding: '18px 20px',
-            boxShadow: `6px 6px 0 0 ${O}`,
-            transform: `translateY(${(1 - open) * -60}px) scale(${0.85 + open * 0.15})`,
-            opacity: open,
-          }}
-        >
-          <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 18, color: C.muted, letterSpacing: '0.08em' }}>MAIL · NOW</div>
-          <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 30, color: C.ink, marginTop: 6, lineHeight: 1.1 }}>We’d love to have you!</div>
-          <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, color: C.muted, marginTop: 8, lineHeight: 1.3 }}>
-            Offer: Marketing Associate. Starting in March.
-          </div>
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          left: 32 - 66 * open,
+          right: 32 - 66 * open,
+          top: 196,
+          background: C.panel,
+          border: `6px solid ${O}`,
+          borderRadius: 28,
+          padding: '20px 24px 22px',
+          boxShadow: `10px 10px 0 0 ${O}`,
+          transform: `translateY(${(1 - open) * -60}px) scale(${(0.85 + open * 0.15) * (1 + 0.07 * pulse)})`,
+          opacity: open,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ background: C.mint, border: `4px solid ${O}`, borderRadius: 999, padding: '3px 14px', fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 20, letterSpacing: '0.08em', color: C.ink }}>
+            OFFER
+          </span>
+          <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 18, color: C.muted, letterSpacing: '0.08em' }}>MAIL · NOW</span>
         </div>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 36, color: C.ink, marginTop: 12, lineHeight: 1.08 }}>We’d love to have you!</div>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, color: C.accent, marginTop: 12, lineHeight: 1.1 }}>Marketing Associate</div>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 21, color: C.muted, marginTop: 4 }}>Starting in March.</div>
       </div>
     </div>
   );

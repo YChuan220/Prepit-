@@ -18,11 +18,11 @@ const VIEW: Record<SceneId, React.FC> = {
   ending: Ending,
 };
 
-export function Demo() {
+export function Demo({ audio = true }: { audio?: boolean }) {
   return (
     <AbsoluteFill style={{ background: C.ground }}>
       {/* music + sound effects, cut and mixed on the beat grid by scripts/audio.mjs */}
-      <Audio src={staticFile('audio/mix.wav')} />
+      {audio && <Audio src={staticFile('audio/mix.wav')} />}
       {SCENES.map((s) => {
         const View = VIEW[s.id];
         return (

@@ -99,9 +99,9 @@ function Alone({ f, at }: { f: number; at: number }) {
         <DeskPerson down={0.9 + Math.sin((f / FPB) * Math.PI) * 0.1} mood="neutral" />
       </div>
       <Card style={{ position: 'absolute', left: 1020, top: 400, padding: '44px 56px', display: 'flex', flexDirection: 'column', gap: 30 }}>
-        <Mark ok f={f} at={b(1)} label="Content" />
-        <Mark ok={false} f={f} at={b(2)} label="Eye contact" />
-        <Mark ok={false} f={f} at={b(3)} label="Body language" />
+        <Mark ok f={f} at={b(0.5)} label="Content" />
+        <Mark ok={false} f={f} at={b(1)} label="Eye contact" />
+        <Mark ok={false} f={f} at={b(1.5)} label="Body language" />
       </Card>
     </AbsoluteFill>
   );
@@ -109,10 +109,15 @@ function Alone({ f, at }: { f: number; at: number }) {
 
 function Friends({ f, at }: { f: number; at: number }) {
   const say = prog(f, b(0.5), b(0.5) + 10);
-  const think = prog(f, b(2), b(2) + 12);
+  const think = prog(f, b(1.5), b(1.5) + 12);
+  // the camera pushes in on the thought bubble (beat 3–4); on beat 4 its truth gets marked, then the camera whips
+  // out of it to the next panel
+  const mark = prog(f, b(4), b(4) + 9);
+  const pulse = kf(f, [[b(4), 1], [b(4) + 4, 1.08], [b(4) + 14, 1]]);
+  const hide = prog(f, b(3), b(3.75)); // the headline steps aside for the push-in
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', top: 90, left: 0, right: 0 }}>
+      <div style={{ position: 'absolute', top: 90, left: 0, right: 0, opacity: 1 - hide }}>
         <Headline text="Friends are too polite to tell you the truth." size={78} highlight={['truth.']} delay={at} />
       </div>
       <div style={{ position: 'absolute', left: 300, top: 360, width: 560, height: 560 }}>
@@ -142,7 +147,7 @@ function Friends({ f, at }: { f: number; at: number }) {
       >
         “Looked great!”
       </div>
-      <div style={{ position: 'absolute', left: 1440, top: 300, opacity: think, transform: `translateY(${(1 - think) * 20}px)` }}>
+      <div style={{ position: 'absolute', left: 1440, top: 300, opacity: think, transform: `translateY(${(1 - think) * 20}px) scale(${pulse})`, transformOrigin: '50% 60%' }}>
         {[
           [-40, 210, 22],
           [-10, 170, 30],
@@ -158,15 +163,26 @@ function Friends({ f, at }: { f: number; at: number }) {
             fontFamily: FONT_DISPLAY,
             fontWeight: 700,
             fontSize: 34,
-            color: C.muted,
+            color: mark > 0 ? C.ink : C.muted,
             width: 330,
             lineHeight: 1.2,
           }}
         >
-          (…but you never looked up from your notes.)
+          (…but you{' '}
+          <span
+            style={{
+              fontWeight: 800,
+              backgroundImage: `linear-gradient(transparent 52%, ${C.pink} 52%, ${C.pink} 92%, transparent 92%)`,
+              backgroundRepeat: 'no-repeat',
+              backgroundSize: `${mark * 100}% 100%`,
+            }}
+          >
+            never looked up
+          </span>{' '}
+          from your notes.)
         </div>
       </div>
-      <div style={{ position: 'absolute', left: 1080, top: 960, transform: `scale(${prog(f, b(3.5), b(3.5) + 10)}) rotate(-3deg)` }}>
+      <div style={{ position: 'absolute', left: 1080, top: 960, transform: `scale(${prog(f, b(2.5), b(2.5) + 10)}) rotate(-3deg)` }}>
         <Chip bg={C.amber} size={38}>
           An hour gone. Nothing to fix.
         </Chip>
@@ -175,13 +191,22 @@ function Friends({ f, at }: { f: number; at: number }) {
   );
 }
 
+const RED = '#ff5a5a';
+
 function Time({ f, at }: { f: number; at: number }) {
   const a = usePop(at);
+  // "0 feedback" lands on beat 2, then goes off like an alarm on each of the next beats
+  const since = (f - b(2)) / FPB; // beats since it landed
+  const on = since >= 0 && since < 4;
+  const alarm = on ? Math.exp(-((since % 1) * FPB) / 5) : 0;
+  const ring = on ? since % 1 : -1;
+  const shake = Math.sin(f * 2.3) * 7 * alarm;
   return (
     <AbsoluteFill>
       <div style={{ position: 'absolute', top: 90, left: 0, right: 0 }}>
         <Headline text="Short on time. Nobody to tell you how it went." size={78} highlight={['Nobody']} delay={at} />
       </div>
+      <AbsoluteFill style={{ boxShadow: `inset 0 0 260px 40px rgba(255, 70, 70, ${0.5 * alarm})`, pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', left: 380, top: 330, transform: `scale(${0.9 + a * 0.1})` }}>
         <Clock angle={f * 26} size={520} />
       </div>
@@ -191,8 +216,9 @@ function Time({ f, at }: { f: number; at: number }) {
             No one free to practise with
           </Chip>
         </div>
-        <div style={{ transform: `scale(${prog(f, b(2), b(2) + 10)})`, transformOrigin: 'left center' }}>
-          <Chip bg={C.pink} size={46}>
+        <div style={{ position: 'relative', alignSelf: 'flex-start', transform: `scale(${prog(f, b(2), b(2) + 8) * (1 + 0.14 * alarm)}) rotate(${shake * 0.4}deg) translateX(${shake}px)`, transformOrigin: 'left center' }}>
+          {ring >= 0 && <div style={{ position: 'absolute', inset: -10, borderRadius: 999, border: `6px solid ${RED}`, opacity: 1 - ring, transform: `scale(${1 + ring * 0.35}, ${1 + ring * 0.9})` }} />}
+          <Chip bg={RED} size={56} icon={<Icon name="alert" size={56} stroke={2.6} />}>
             0 feedback
           </Chip>
         </div>
@@ -210,16 +236,20 @@ export function Opening() {
   const qIn = prog(f, b(6), b(6) + 16);
   const zoom = kf(f, [[b(8.5), 1], [b(10), 34]], (x) => x * x * x);
   // Strip (from beat 10), revealed by an iris opening out of the purple; the camera pans panel to panel, landing on
-  // beats 11, 17 and 23, then pulls back.
+  // beats 11, 16 and 23, then pulls back.
   const iris = prog(f, b(10), b(11.5));
-  const panX = kf(f, [[b(10), 0], [b(15.5), 0], [b(17), -1920], [b(21.5), -1920], [b(23), -3840]]);
-  const pull = prog(f, b(26.5), b(28.5));
-  const s = 1 - pull * 0.7;
-  const cx = (-panX + 960) * (1 - pull) + 2880 * pull; // strip x at the centre of the screen
+  const panX = kf(f, [[b(10), 0], [b(14.5), 0], [b(16), -1920], [b(21.5), -1920], [b(23), -3840]]);
+  // push in on the friend's thought bubble (beats 19–20), then whip out of it into the "Time" panel (21.5–23)
+  const zin = kf(f, [[b(19), 0], [b(20), 1], [b(21.5), 1], [b(23), 0]]);
+  const pull = prog(f, b(28), b(29.5));
+  const s = (1 - pull * 0.7) * (1 + 1.0 * zin);
+  const base = (-panX + 960) * (1 - pull) + 2880 * pull; // strip x at the centre of the screen
+  const cx = base + (3564 - base) * zin; // the bubble's centre on the strip
+  const cy = 540 + (390 - 540) * zin;
   const tx = 960 - s * cx;
-  const ty = 540 - s * 540;
+  const ty = 540 - s * cy;
   const close = prog(f, b(30), b(32), (x) => x * x);
-  const STARTS = [b(11), b(17), b(23)];
+  const STARTS = [b(11), b(16), b(23)];
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>

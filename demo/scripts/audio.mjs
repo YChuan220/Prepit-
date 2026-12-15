@@ -38,8 +38,13 @@ const SFX = [
   // Act 1
   [S.opening + 7, 'pop', 0.35], // the purple "?" pops
   [S.opening + 10, 'whoosh', 0.5], // zoom through the "?"
-  [S.opening + 17, 'whoosh', 0.3], // pan to "Friends"
-  [S.opening + 23, 'whoosh', 0.3], // pan to "Time"
+  [S.opening + 16, 'whoosh', 0.3], // pan to "Friends"
+  [S.opening + 19.5, 'whoosh', 0.25], // push in on the thought bubble
+  [S.opening + 20, 'pop', 0.4], // "never looked up" gets marked
+  [S.opening + 23, 'whoosh', 0.4], // whip out of the bubble to "Time"
+  [S.opening + 25, 'alert', 0.3], // "0 feedback" alarm, three beats
+  [S.opening + 26, 'alert', 0.25],
+  [S.opening + 27, 'alert', 0.2],
   [S.opening + 32, 'whoosh', 0.45], // purple iris closes
   // Act 2a
   [S.room + 0, 'pop', 0.45], // the Prep! tile
@@ -64,6 +69,7 @@ const SFX = [
   [S.plan + 28, 'click', 0.5],
   [S.plan + 29, 'click', 0.5],
   [S.plan + 32, 'riser', 0.45], // flash on the drop
+  [S.plan + 33, 'pop', 0.4], // confetti bursts
   [S.plan + 33, 'chime', 0.4], // the offer
   [S.plan + 44, 'whoosh', 0.45], // iris to purple
   // Act 4
@@ -131,7 +137,18 @@ function chime() {
   return mono((t) => notes.reduce((s, f, i) => (t >= i * step ? s + bell(f, t - i * step) * 0.32 : s), 0), 2);
 }
 
+/** Two short descending beeps, like a warning. */
+function alert() {
+  const tone = (t, f) => {
+    const x = Math.sin(2 * Math.PI * f * t);
+    return (x + Math.sin(2 * Math.PI * f * 3 * t) / 3) * Math.min(1, t / 0.004) * Math.exp(-t * 14);
+  };
+  const gap = BEAT / 4;
+  return mono((t) => (t < gap ? tone(t, 988) : tone(t - gap, 784)) * 0.55, gap + 0.25);
+}
+
 const SOUNDS = {
+  alert,
   whoosh: () => whoosh(0.75, 0.5),
   riser: () => whoosh(1.6, 1.4, 250, 3400),
   click,
@@ -248,3 +265,47 @@ for (const [beat, name, gain] of SFX) {
 
 writeWav(OUT, L, R);
 console.log(`audio → ${OUT} (${(N / SR).toFixed(2)} s, ${SFX.length} sound effects)`);
+
+/* ---------- the three clips for slides (bars as in src/clips.ts) ---------- */
+const CLIPS = {
+  'clip1-problem': [[0, 8], [35, 40.5]],
+  'clip2-practice': [[8, 24]],
+  'clip3-plan': [[24, 40.5]],
+};
+const sampleOfBar = (bar) => Math.round((Math.round(bar * 4 * FPB) / FPS) * SR);
+for (const [id, segs] of Object.entries(CLIPS)) {
+  const parts = segs.map(([a, z]) => [sampleOfBar(a), sampleOfBar(z)]);
+  const n = parts.reduce((s, [a, z]) => s + z - a, 0);
+  const cl = new Float32Array(n);
+  const cr = new Float32Array(n);
+  const XJ = Math.round(0.06 * SR); // crossfade at a join, ending on the downbeat
+  let at = 0;
+  parts.forEach(([a, z], k) => {
+    for (let i = a; i < z; i++, at++) {
+      cl[at] = L[i];
+      cr[at] = R[i];
+    }
+    if (k > 0) {
+      // the end of the previous segment crossfades into this one's lead-in, so the join lands on the downbeat
+      const j0 = at - (z - a);
+      for (let i = 0; i < XJ; i++) {
+        const x = (i + 1) / XJ;
+        const g = Math.sin((x * Math.PI) / 2);
+        const h = Math.cos((x * Math.PI) / 2);
+        const j = j0 - XJ + i;
+        cl[j] = cl[j] * h + (L[a - XJ + i] ?? 0) * g;
+        cr[j] = cr[j] * h + (R[a - XJ + i] ?? 0) * g;
+      }
+    }
+  });
+  const fin = Math.round(0.02 * SR);
+  const fout = Math.round(0.8 * SR);
+  for (let i = 0; i < n; i++) {
+    const g = Math.min(1, i / fin, (n - i) / fout);
+    cl[i] *= g;
+    cr[i] *= g;
+  }
+  const file = join(ROOT, 'public', 'audio', `${id}.wav`);
+  writeWav(file, cl, cr);
+  console.log(`audio → ${file} (${(n / SR).toFixed(2)} s)`);
+}

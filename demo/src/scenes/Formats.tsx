@@ -14,7 +14,7 @@ import reviewSize from '../../public/shots/sizes.json';
 import boxes from '../../public/shots/boxes.json';
 
 const CARDS: { rec: RecName; label: string; color: string; url: string }[] = [
-  { rec: 'oneonone', label: 'One-on-one', color: C.mint, url: 'letsprepit.vercel.app/room' },
+  { rec: 'oneonone', label: '1-on-1', color: C.mint, url: 'letsprepit.vercel.app/room' },
   { rec: 'panel', label: 'Panel · three interviewers', color: C.amber, url: 'letsprepit.vercel.app/room?format=panel' },
   { rec: 'group', label: 'Group · other candidates jump in', color: C.pink, url: 'letsprepit.vercel.app/room?format=group' },
 ];
@@ -84,7 +84,7 @@ export function Formats() {
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
-      <Caption f={f} from={b(2)} to={b(6.75)} text="One-on-one: just you and the interviewer." highlight={['One-on-one:']} size={60} />
+      <Caption f={f} from={b(2)} to={b(6.75)} text="1-on-1: just you and the interviewer." highlight={['1-on-1:']} size={60} />
       <Caption f={f} from={b(8)} to={b(12.75)} text="Panel: three interviewers, three reactions." highlight={['Panel:']} size={60} />
       <Caption f={f} from={b(14)} to={b(19.25)} text="Group: other candidates jump in." highlight={['Group:']} size={60} />
       <Caption f={f} from={b(21)} to={b(24.5)} text="Every session: your eyes and hands, scored." highlight={['scored.']} size={60} />
@@ -108,6 +108,13 @@ export function Formats() {
           const showBack = isGroup && flip >= 0.5;
           const visibleAngle = showBack ? angle - 180 : angle;
           const fade = i === 2 ? 1 : 1 - ringOut;
+          // as the carousel lands on the panel and the group cards, that card zooms up toward you, then settles back
+          const focus =
+            i === 1
+              ? kf(f, [[b(7.5), 0], [b(9), 1], [b(11.5), 1], [b(12.5), 0]])
+              : i === 2
+                ? kf(f, [[b(13.5), 0], [b(15), 1], [b(17.75), 1], [b(18.75), 0]])
+                : 0;
           return (
             <div
               key={c.rec}
@@ -115,7 +122,7 @@ export function Formats() {
                 position: 'absolute',
                 left: 960 - w / 2,
                 top,
-                transform: `translateX(${x * (1 - g)}px) translateZ(${z * (1 - g)}px) rotateY(${visibleAngle}deg)`,
+                transform: `translateY(${-50 * focus}px) scale(${1 + 0.42 * focus}) translateX(${x * (1 - g)}px) translateZ(${z * (1 - g)}px) rotateY(${visibleAngle}deg)`,
                 opacity: fade,
                 zIndex: Math.round(1000 + z),
               }}
@@ -136,7 +143,7 @@ export function Formats() {
                 )}
               </BrowserFrame>
               {!showBack && (
-                <div style={{ position: 'absolute', left: 0, right: 0, bottom: -86, display: 'flex', justifyContent: 'center', opacity: i === front && into > 0.9 ? prog(f, b(2), b(2) + 10) * (1 - ringOut) : 0 }}>
+                <div style={{ position: 'absolute', left: 0, right: 0, bottom: -86, display: 'flex', justifyContent: 'center', opacity: i === front && into > 0.9 ? prog(f, b(2), b(2) + 10) * (1 - ringOut) * (1 - focus) : 0 }}>
                   <Chip bg={c.color} size={34} icon={<Icon name={i === 0 ? 'target' : i === 1 ? 'eye' : 'zap'} size={34} />}>
                     {c.label}
                   </Chip>

@@ -1,6 +1,6 @@
 # Prep! demo video
 
-An ~80 s product demo (v0.3: pains → the practice room → the plan → the ending, as one continuous shot, cut to music) made with [Remotion](https://www.remotion.dev/). Story and scene list: [`STORYBOARD.md`](STORYBOARD.md).
+An ~80 s product demo (v0.4: pains → the practice room → the plan → the ending, as one continuous shot, cut to music) made with [Remotion](https://www.remotion.dev/). Story and scene list: [`STORYBOARD.md`](STORYBOARD.md).
 
 ## Run
 
@@ -17,7 +17,8 @@ npm install
 npm run capture        # walks the product (first run, one-on-one, group, panel, result, daily tasks, prep list) → public/shots, public/rec
 npm run studio         # builds the soundtrack, then a live preview with a timeline (http://localhost:3000)
 npm run render         # builds the soundtrack, then out/prep-demo.mp4 (with sound)
-npm run audio          # only the soundtrack → public/audio/mix.wav
+npm run audio          # only the soundtracks → public/audio/
+npm run clips          # three ~30 s clips for slides, with and without sound → out/clips/
 npm run still -- 300 900 1500        # preview stills of chosen frames → out/stills/
 ```
 
@@ -52,6 +53,17 @@ npm run render         # → demo/out/prep-demo.mp4 (1920×1080, 30 fps, ~80 s w
 
 The file is small enough to send by LINE, email or Google Drive.
 
+## Clips for slides
+
+`npm run clips` renders three clips cut from the full video (`src/clips.ts`), each as `<name>.mp4` (music and sound
+effects, faded in and out) and `<name>-silent.mp4` (no audio track, for talking over):
+
+| Clip | Bars | What |
+| --- | --- | --- |
+| `clip1-problem` | 0–8 + 35–40.5 | the pains, then straight into the ending and slogan (~27 s) |
+| `clip2-practice` | 8–24 | the practice room, 1-on-1 / panel / group, the result (~32 s) |
+| `clip3-plan` | 24–40.5 | plan → daily tasks → prep list → the offer → slogan (~33 s) |
+
 ## Files
 
 | Path | What |
@@ -59,7 +71,8 @@ The file is small enough to send by LINE, email or Google Drive.
 | `capture/capture.mjs` | Playwright script that records the product screens |
 | `src/beat.ts` | The beat grid (121 BPM): `b(n)` = frame of beat n |
 | `src/timeline.ts` | Scene order, placed on the bars of the music |
-| `scripts/audio.mjs` | Downloads and cuts the music, synthesises the sound effects, mixes on the beat grid |
+| `scripts/audio.mjs` | Downloads and cuts the music, synthesises the sound effects, mixes on the beat grid (full video and clips) |
+| `src/clips.ts`, `src/Clip.tsx`, `scripts/clips.mjs` | The three clips for slides |
 | `src/scenes/*.tsx` | One file per act: `Opening`, `RoomAct`, `Formats`, `PlanAct`, `Ending`; `Wipe` is the shared wipe |
 | `src/recs.tsx` | Plays a screencast by time and redraws the cursor from the recorded clicks |
 | `src/motion.ts` | Keyframes and easing |

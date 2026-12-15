@@ -58,7 +58,7 @@ export function Ending() {
             color: C.ink,
           }}
         >
-          letsprepit.vercel.app
+          Let’s prep!
         </div>
       </div>
 

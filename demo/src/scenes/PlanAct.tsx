@@ -5,8 +5,8 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { Celebrate, OfferPhone } from '../art';
-import { BrowserFrame, Chip, Confetti, Icon, usePop } from '../components';
-import { b } from '../beat';
+import { BrowserFrame, Chip, Icon, usePop } from '../components';
+import { b, FPB } from '../beat';
 import { kf, prog } from '../motion';
 import { clickAt, RECS, Rec, RecName } from '../recs';
 import { C, FONT_DISPLAY } from '../theme';
@@ -84,18 +84,84 @@ function Countdown({ f }: { f: number }) {
   );
 }
 
-const CONFETTI = [
-  { x: 180, y: 180, c: C.pink, s: 54, shape: 'circle' as const },
-  { x: 420, y: 110, c: C.amber, s: 44, shape: 'square' as const, r: 20 },
-  { x: 760, y: 170, c: C.mint, s: 40, shape: 'pill' as const, r: -20 },
-  { x: 1180, y: 120, c: C.accent, s: 46, shape: 'circle' as const },
-  { x: 1520, y: 200, c: C.pink, s: 50, shape: 'square' as const, r: 35 },
-  { x: 1740, y: 420, c: C.amber, s: 42, shape: 'pill' as const, r: 60 },
-  { x: 120, y: 640, c: C.mint, s: 48, shape: 'square' as const, r: -15 },
-  { x: 1690, y: 820, c: C.accent, s: 40, shape: 'square' as const, r: 15 },
-  { x: 300, y: 900, c: C.amber, s: 44, shape: 'circle' as const },
-  { x: 980, y: 960, c: C.pink, s: 38, shape: 'pill' as const, r: 10 },
-];
+/* Confetti that bursts out of the centre between the person and the phone, never into the caption at the top. */
+const CX = 960;
+const CY = 560;
+const BURST = Array.from({ length: 30 }, (_, i) => {
+  const rnd = (k: number) => {
+    const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const a = (i / 30) * Math.PI * 2 + (rnd(1) - 0.5) * 0.35;
+  const dx = Math.cos(a);
+  const dy = Math.sin(a) * 0.72;
+  let d = 380 + rnd(2) * 560;
+  if (CY + dy * d < 230) d = (230 + rnd(3) * 50 - CY) / dy; // stays below the caption
+  if (CY + dy * d > 1040) d = (1040 - CY) / dy;
+  if (CX + dx * d > 1870) d = (1870 - CX) / dx;
+  if (CX + dx * d < 50) d = (50 - CX) / dx;
+  return {
+    dx,
+    dy,
+    d,
+    c: [C.pink, C.amber, C.mint, C.accent][i % 4],
+    s: 30 + rnd(4) * 26,
+    shape: (['circle', 'square', 'pill'] as const)[i % 3],
+    spin: (rnd(5) - 0.5) * 720,
+    delay: rnd(6) * 4,
+  };
+});
+
+function Burst({ f }: { f: number }) {
+  if (f < 0) return null;
+  const wave = Math.min(1, f / 18);
+  return (
+    <>
+      {wave < 1 && (
+        <div style={{ position: 'absolute', left: CX - 640 * wave, top: CY - 640 * wave * 0.72, width: 1280 * wave, height: 1280 * wave * 0.72, borderRadius: '50%', border: `10px solid ${C.amber}`, opacity: 1 - wave }} />
+      )}
+      {BURST.map((p, i) => {
+        const t = Math.max(0, f - p.delay);
+        const k = 1 - Math.pow(1 - Math.min(1, t / 24), 3);
+        const settle = Math.min(1, t / 24);
+        const x = CX + p.dx * p.d * k + Math.sin((t + i * 9) / 14) * 6 * settle;
+        const y = CY + p.dy * p.d * k + Math.max(0, t - 24) * 0.45;
+        const size: React.CSSProperties =
+          p.shape === 'circle' ? { width: p.s, height: p.s, borderRadius: p.s } : p.shape === 'square' ? { width: p.s, height: p.s, borderRadius: p.s * 0.22 } : { width: p.s * 1.8, height: p.s * 0.8, borderRadius: p.s };
+        return (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              left: x,
+              top: y,
+              ...size,
+              background: p.c,
+              border: `4px solid ${C.outline}`,
+              transform: `translate(-50%, -50%) scale(${Math.min(1, t / 5)}) rotate(${p.spin * k + t * 1.2}deg)`,
+            }}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/** Slowly turning rays behind the phone once the offer opens. */
+function Rays({ f, open }: { f: number; open: number }) {
+  if (open <= 0) return null;
+  const n = 14;
+  return (
+    <svg width={1000} height={1000} viewBox="-500 -500 1000 1000" style={{ position: 'absolute', left: 1225 - 500, top: 550 - 500, opacity: open * 0.85, transform: `scale(${0.6 + open * 0.4}) rotate(${f * 0.35}deg)` }}>
+      {Array.from({ length: n }, (_, i) => {
+        const a0 = (i / n) * Math.PI * 2;
+        const a1 = a0 + Math.PI / n;
+        return <path key={i} d={`M0 0 L${Math.cos(a0) * 480} ${Math.sin(a0) * 480} L${Math.cos(a1) * 480} ${Math.sin(a1) * 480} Z`} fill={C.amber} opacity={0.55} />;
+      })}
+      <circle r={210} fill={C.amber} opacity={0.35} />
+    </svg>
+  );
+}
 
 export function PlanAct() {
   const f = useCurrentFrame();
@@ -103,7 +169,7 @@ export function PlanAct() {
   /* 1. plan form (beats 0–9.5): the frame turns in from the right, cursor picks the date (beat 4) and saves (beat 6) */
   const formIn = prog(f, 0, b(2));
   const saveT = clickAt('planform', 'save');
-  const formT = kf(f, [[b(2), 0], [b(4), clickAt('planform', 'date')], [b(6), saveT], [b(8), saveT + 150]], (x) => x);
+  const formT = kf(f, [[b(2), 0], [b(4), clickAt('planform', 'date')], [b(6), saveT], [b(8), saveT + 60]], (x) => x); // hold before the redirect's blank page (~90 ms after the click)
   const formOut = prog(f, b(8), b(9.5));
   /* 2. the path (8–16.5): practice home scrolls to interview day */
   const pathIn = prog(f, b(8), b(9.5));
@@ -123,6 +189,9 @@ export function PlanAct() {
   const flash = prog(f, b(31.25), b(32)) - prog(f, b(32.25), b(33.25));
   const phone = usePop(b(33), { damping: 11 });
   const note = prog(f, b(34), b(34) + 16);
+  // the notification bumps on beats 35 and 36
+  const since = (f - b(35)) / FPB;
+  const bump = since >= 0 && since < 2 ? Math.exp(-((since % 1) * FPB) / 5) : 0;
   const person = usePop(b(32.5), { damping: 12 });
   const iris = prog(f, b(42), b(44), (x) => x * x);
 
@@ -177,12 +246,13 @@ export function PlanAct() {
 
       {f >= b(31.75) && (
         <AbsoluteFill style={{ background: C.selection }}>
-          <Confetti delay={b(33.5)} items={CONFETTI} />
+          <Rays f={f} open={note} />
+          <Burst f={f - b(33)} />
           <div style={{ position: 'absolute', left: 330, top: 300, width: 520, height: 640, transform: `translateY(${(1 - person) * 400}px)` }}>
             <Celebrate lift={prog(f, b(33.25), b(33.25) + 24)} />
           </div>
-          <div style={{ position: 'absolute', left: 1060, top: 250, transform: `translateY(${(1 - phone) * 700}px) rotate(${6 - phone * 2}deg)` }}>
-            <OfferPhone open={note} />
+          <div style={{ position: 'absolute', left: 1060, top: 250, transform: `translateY(${(1 - phone) * 700}px) rotate(${(6 - phone * 2) * (1 - note)}deg) scale(${1 + 0.1 * note})` }}>
+            <OfferPhone open={note} pulse={bump} />
           </div>
           <div style={{ position: 'absolute', left: 1430, top: 760, transform: `scale(${prog(f, b(36), b(36) + 12)}) rotate(-6deg)` }}>
             <Chip bg={C.mint} size={36} icon={<Icon name="check" size={36} stroke={3} />}>

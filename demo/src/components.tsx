@@ -189,14 +189,14 @@ export function Logo({ size = 200 }: { size?: number }) {
   );
 }
 
-/** Browser window around real product footage (screenshots are 1440×900 CSS px at 2×). */
+/** Browser window around real product footage (screenshots are 1440×900 CSS px at 2×). No address bar text. */
 export function BrowserFrame({
   width,
-  url = 'letsprepit.vercel.app',
   children,
   style,
 }: {
   width: number;
+  /** Kept for call sites; not shown (Felix 12/16: no URLs in the browser frames). */
   url?: string;
   children: React.ReactNode;
   style?: React.CSSProperties;
@@ -229,24 +229,6 @@ export function BrowserFrame({
         {[C.pink, C.amber, C.mint].map((c) => (
           <span key={c} style={{ width: 18, height: 18, borderRadius: 9, background: c, border: `3px solid ${C.outline}` }} />
         ))}
-        <div
-          style={{
-            marginLeft: 18,
-            flex: 1,
-            maxWidth: 560,
-            height: 32,
-            borderRadius: 16,
-            background: C.slate,
-            display: 'flex',
-            alignItems: 'center',
-            padding: '0 18px',
-            fontFamily: FONT_READING,
-            fontSize: 19,
-            color: C.muted,
-          }}
-        >
-          {url}
-        </div>
       </div>
       <div style={{ position: 'relative', width: '100%', height: h, overflow: 'hidden' }}>{children}</div>
     </div>
@@ -344,6 +326,13 @@ export const ICONS = {
   ),
   laptop: (
     <path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z M20.054 15.987H3.946" />
+  ),
+  alert: (
+    <>
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </>
   ),
   arrowRight: (
     <>

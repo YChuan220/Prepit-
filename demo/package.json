@@ -5,8 +5,9 @@
   "description": "Prep! product demo video (Remotion). Product footage is captured from the local site with demo/capture/capture.mjs.",
   "scripts": {
     "capture": "node capture/capture.mjs",
-    "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts PrepDemo out/prep-demo.mp4",
+    "audio": "node scripts/audio.mjs",
+    "studio": "node scripts/audio.mjs && remotion studio src/index.ts",
+    "render": "node scripts/audio.mjs && remotion render src/index.ts PrepDemo out/prep-demo.mp4",
     "still": "node scripts/stills.mjs"
   },
   "dependencies": {

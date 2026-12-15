@@ -1,16 +1,16 @@
 // Act 4: on purple, the core value; then the purple shrinks into the Prep! tile (a match cut) and the slogan lands.
+// Plays over the song's outro (from beat 4); the slogan lands on a downbeat (12). Timings in beats (b(n)).
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Headline, usePop } from '../components';
+import { b, FPB } from '../beat';
 import { kf, prog } from '../motion';
 import { C, FONT_DISPLAY, FONT_READING } from '../theme';
-
-export const ENDING = 270;
 
 export function Ending() {
   const f = useCurrentFrame();
   // purple full screen → the logo tile (left of the wordmark)
-  const s = prog(f, 112, 146);
+  const s = prog(f, b(7.5), b(7.5) + 33);
   const TILE = 220;
   const tileX = 735;
   const tileY = 360;
@@ -21,13 +21,13 @@ export function Ending() {
     right: (1920 - (tileX + TILE / 2)) * r,
     bottom: (1080 - (tileY + TILE)) * r,
   };
-  const textOut = prog(f, 100, 114);
-  const p = usePop(140, { damping: 10 });
-  const word = usePop(150);
-  const tag = prog(f, 166, 182);
-  const sub = prog(f, 182, 198);
-  const url = usePop(200);
-  const nudge = kf(f, [[140, 0], [150, 1]]);
+  const textOut = prog(f, b(7), b(8));
+  const p = usePop(b(9.5), { damping: 10 });
+  const word = usePop(b(10));
+  const tag = prog(f, b(12), b(12) + 16);
+  const sub = prog(f, b(13), b(13) + 16);
+  const url = usePop(b(14));
+  const nudge = kf(f, [[b(9.5), 0], [b(10.25), 1]]);
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
@@ -95,11 +95,11 @@ export function Ending() {
           <span style={{ transform: `scale(${p})` }}>P</span>
         </div>
       )}
-      {f < 116 && (
+      {f < b(8) + 2 && (
         <AbsoluteFill style={{ justifyContent: 'center', opacity: 1 - textOut, transform: `scale(${1 - textOut * 0.06})` }}>
-          <Headline text="No more guessing." size={120} color="#fff" delay={8} />
+          <Headline text="No more guessing." size={120} color="#fff" delay={b(0.5)} />
           <div style={{ height: 34 }} />
-          <Headline text="Know exactly what to fix — before it matters." size={66} color="#fff" delay={30} stagger={2} highlight={[]} />
+          <Headline text="Know exactly what to fix — before it matters." size={66} color="#fff" delay={b(2)} stagger={FPB / 8} highlight={[]} />
         </AbsoluteFill>
       )}
     </AbsoluteFill>

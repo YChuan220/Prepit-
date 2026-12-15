@@ -1,8 +1,10 @@
 // Act 2b: the room shrinks into a 3D carousel of the three formats, each playing its own recording; the group card
 // flips over into the result page, which scrolls from the scores down to the one thing to work on next.
+// Seven bars; each turn of the carousel arrives on a downbeat. Timings in beats (b(n)).
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { BrowserFrame, Chip, Icon } from '../components';
+import { b } from '../beat';
 import { kf, prog } from '../motion';
 import { mark, Rec, RecName } from '../recs';
 import { C } from '../theme';
@@ -10,8 +12,6 @@ import { Caption, contentH } from './RoomAct';
 import { Wipe } from './Wipe';
 import reviewSize from '../../public/shots/sizes.json';
 import boxes from '../../public/shots/boxes.json';
-
-export const FORMATS = 420;
 
 const CARDS: { rec: RecName; label: string; color: string; url: string }[] = [
   { rec: 'oneonone', label: 'One-on-one', color: C.mint, url: 'letsprepit.vercel.app/room' },
@@ -28,11 +28,11 @@ function recTime(i: number, f: number) {
   if (i === 1) {
     // from the question to the first answer
     const a = mark('panel', 'answer0') || 7000;
-    return kf(f, [[60, a - 4200], [190, a + 2000]], (x) => x);
+    return kf(f, [[b(4), a - 4200], [b(13), a + 2000]], (x) => x);
   }
   // group: the user hesitates, someone else cuts in
   const h = mark('group', 'hesitate') || 20000;
-  return kf(f, [[150, h + 1500], [290, h + 9500]], (x) => x);
+  return kf(f, [[b(10), h + 1500], [b(19.5), h + 9500]], (x) => x);
 }
 
 const REVIEW_W = 1440;
@@ -43,22 +43,22 @@ const BOX = boxes as Record<string, { x: number; y: number; w: number; h: number
 export function Formats() {
   const f = useCurrentFrame();
   /* the one-on-one frame shrinks into the carousel */
-  const into = prog(f, 0, 34);
-  const theta = kf(f, [[0, 0], [88, 0], [114, -120], [196, -120], [222, -240]]);
+  const into = prog(f, 0, b(2.25));
+  const theta = kf(f, [[0, 0], [b(6.25), 0], [b(8), -120], [b(12.25), -120], [b(14), -240]]);
   const R = 880;
   const W0 = 1340;
   const W1 = 940;
   const cardW = W0 + (W1 - W0) * into;
   /* flip + grow into the review */
-  const flip = prog(f, 286, 312);
-  const grow = prog(f, 300, 328);
-  const ringOut = prog(f, 280, 300);
+  const flip = prog(f, b(19), b(19) + 26);
+  const grow = prog(f, b(20), b(22));
+  const ringOut = prog(f, b(18.5), b(19.75));
   const front = theta > -60 ? 0 : theta > -180 ? 1 : 2;
 
   const reviewW = W1 + (1340 - W1) * grow;
   const ch = contentH(reviewW);
   const scale = (reviewW - 10) / REVIEW_W;
-  const scroll = kf(f, [[330, 0], [364, 0], [388, Math.min(REVIEW_H - 900, BOX.work ? BOX.work.y - 300 : 1700)]]);
+  const scroll = kf(f, [[b(22), 0], [b(24), 0], [b(25.5), Math.min(REVIEW_H - 900, BOX.work ? BOX.work.y - 300 : 1700)]]);
   const ring = (name: string, a: number, b: number) => {
     const bx = BOX[name];
     if (!bx) return null;
@@ -84,11 +84,11 @@ export function Formats() {
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
-      <Caption f={f} from={34} to={92} text="One-on-one: just you and the interviewer." highlight={['One-on-one:']} size={60} />
-      <Caption f={f} from={112} to={196} text="Panel: three interviewers, three reactions." highlight={['Panel:']} size={60} />
-      <Caption f={f} from={218} to={290} text="Group: other candidates jump in." highlight={['Group:']} size={60} />
-      <Caption f={f} from={312} to={366} text="Every session: your eyes and hands, scored." highlight={['scored.']} size={60} />
-      <Caption f={f} from={368} to={426} text="…and the one thing to work on next." highlight={['one', 'thing']} size={60} />
+      <Caption f={f} from={b(2)} to={b(6.75)} text="One-on-one: just you and the interviewer." highlight={['One-on-one:']} size={60} />
+      <Caption f={f} from={b(8)} to={b(12.75)} text="Panel: three interviewers, three reactions." highlight={['Panel:']} size={60} />
+      <Caption f={f} from={b(14)} to={b(19.25)} text="Group: other candidates jump in." highlight={['Group:']} size={60} />
+      <Caption f={f} from={b(21)} to={b(24.5)} text="Every session: your eyes and hands, scored." highlight={['scored.']} size={60} />
+      <Caption f={f} from={b(24.5)} to={b(28) + 6} text="…and the one thing to work on next." highlight={['one', 'thing']} size={60} />
 
       {/* carousel */}
       <div style={{ position: 'absolute', inset: 0, perspective: 2600, perspectiveOrigin: '50% 45%' }}>
@@ -130,13 +130,13 @@ export function Formats() {
                 )}
                 {showBack && (
                   <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-                    {ring('scores', 334, 364)}
-                    {ring('work', 390, 426)}
+                    {ring('scores', b(21.5), b(24))}
+                    {ring('work', b(25.5), b(28) + 6)}
                   </div>
                 )}
               </BrowserFrame>
               {!showBack && (
-                <div style={{ position: 'absolute', left: 0, right: 0, bottom: -86, display: 'flex', justifyContent: 'center', opacity: i === front && into > 0.9 ? prog(f, 34, 44) * (1 - ringOut) : 0 }}>
+                <div style={{ position: 'absolute', left: 0, right: 0, bottom: -86, display: 'flex', justifyContent: 'center', opacity: i === front && into > 0.9 ? prog(f, b(2), b(2) + 10) * (1 - ringOut) : 0 }}>
                   <Chip bg={c.color} size={34} icon={<Icon name={i === 0 ? 'target' : i === 1 ? 'eye' : 'zap'} size={34} />}>
                     {c.label}
                   </Chip>
@@ -146,7 +146,7 @@ export function Formats() {
           );
         })}
       </div>
-      <Wipe p={prog(f, 402, 420)} />
+      <Wipe p={prog(f, b(26.75), b(28))} />
       <span style={{ display: 'none' }}>{ch}</span>
     </AbsoluteFill>
   );

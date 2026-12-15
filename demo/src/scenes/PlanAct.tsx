@@ -1,17 +1,18 @@
 // Act 3: set the date (cursor on the real form) → the path scrolls to interview day → the countdown runs
 // 28 → 3 days while the daily tasks get checked → the prep list gets ticked → flash → the offer.
+// Runs over the quiet breakdown (beats 0–32); the prep list is ticked on beats 26–29 as the music builds, and the
+// flash hits on the drop (beat 32). Every cursor click lands on a beat. Timings in beats (b(n)).
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { Celebrate, OfferPhone } from '../art';
 import { BrowserFrame, Chip, Confetti, Icon, usePop } from '../components';
+import { b } from '../beat';
 import { kf, prog } from '../motion';
 import { clickAt, RECS, Rec, RecName } from '../recs';
 import { C, FONT_DISPLAY } from '../theme';
 import sizes from '../../public/shots/sizes.json';
 import { Caption, frameH } from './RoomAct';
 import { Wipe } from './Wipe';
-
-export const PLAN_ACT = 750;
 
 const HOME_H = Math.round(((sizes as Record<string, number[]>)['practice-home-full']?.[1] ?? 4658) / 2);
 
@@ -53,10 +54,11 @@ function Screen({
 }
 
 function Countdown({ f }: { f: number }) {
-  const p = prog(f, 0, 70, (x) => 1 - Math.pow(1 - x, 2));
+  // counts down over three beats, lands on 3 with a shake
+  const p = prog(f, 0, b(3), (x) => 1 - Math.pow(1 - x, 2));
   const n = Math.round(28 - 25 * p);
   const pop = prog(f, -10, 4);
-  const shake = f >= 70 && f < 80 ? Math.sin(f * 2.4) * 6 : 0;
+  const shake = f >= b(3) && f < b(3) + 10 ? Math.sin(f * 2.4) * 6 : 0;
   return (
     <div
       style={{
@@ -98,50 +100,52 @@ const CONFETTI = [
 export function PlanAct() {
   const f = useCurrentFrame();
 
-  /* 1. plan form (0–140): the frame turns in from the right, cursor picks the date and saves */
-  const formIn = prog(f, 0, 30);
-  const formT = kf(f, [[24, 0], [120, clickAt('planform', 'save') + 150]], (x) => x);
-  const formOut = prog(f, 122, 146);
-  /* 2. the path (130–260): practice home scrolls to interview day */
-  const pathIn = prog(f, 128, 152);
-  const scroll = kf(f, [[150, 0], [244, Math.max(0, HOME_H - 900)]]);
-  /* 3. countdown + daily (240–440) */
+  /* 1. plan form (beats 0–9.5): the frame turns in from the right, cursor picks the date (beat 4) and saves (beat 6) */
+  const formIn = prog(f, 0, b(2));
+  const saveT = clickAt('planform', 'save');
+  const formT = kf(f, [[b(2), 0], [b(4), clickAt('planform', 'date')], [b(6), saveT], [b(8), saveT + 150]], (x) => x);
+  const formOut = prog(f, b(8), b(9.5));
+  /* 2. the path (8–16.5): practice home scrolls to interview day */
+  const pathIn = prog(f, b(8), b(9.5));
+  const scroll = kf(f, [[b(10), 0], [b(15.5), Math.max(0, HOME_H - 900)]]);
+  /* 3. countdown (from 16) + daily (17–25), checked in on beat 21 */
   const daily = 'daily' as RecName;
   const dc = clickCentre(daily);
-  const dailyT = kf(f, [[310, 0], [410, RECS.daily.marks.end ?? 3000]], (x) => x);
-  const dailyZoom = kf(f, [[296, 1], [330, 2.1], [412, 2.1], [440, 1]]);
-  /* 4. prep list (440–580) */
+  const dailyT = kf(f, [[b(19), 0], [b(21), clickAt(daily, 'checkin')], [b(23.5), RECS.daily.marks.end ?? 3000]], (x) => x);
+  const dailyZoom = kf(f, [[b(18.5), 1], [b(20.5), 2.1], [b(23.5), 2.1], [b(25), 1]]);
+  /* 4. prep list (24–32), one tick a beat on 26–29 */
   const prep = 'prep' as RecName;
   const pc = clickCentre(prep);
-  const prepT = kf(f, [[452, 0], [566, RECS.prep.marks.end ?? 4000]], (x) => x);
-  const prepZoom = kf(f, [[440, 1], [470, 1.7], [580, 1.7]]);
-  /* 5. flash → the offer (580–750) */
-  const flash = prog(f, 572, 584) - prog(f, 588, 604);
-  const phone = usePop(612, { damping: 11 });
-  const note = prog(f, 640, 656);
-  const person = usePop(600, { damping: 12 });
-  const iris = prog(f, 716, 748, (x) => x * x);
+  const ticks = [0, 1, 2, 3].map((i) => [b(26 + i), clickAt(prep, `prep${i}`)] as [number, number]);
+  const prepT = kf(f, [[b(24.5), 0], ...ticks, [b(31), ticks[3][1] + 240]], (x) => x);
+  const prepZoom = kf(f, [[b(24), 1], [b(26), 1.7], [b(32), 1.7]]);
+  /* 5. flash on the drop (32) → the offer → iris out (42–44) */
+  const flash = prog(f, b(31.25), b(32)) - prog(f, b(32.25), b(33.25));
+  const phone = usePop(b(33), { damping: 11 });
+  const note = prog(f, b(34), b(34) + 16);
+  const person = usePop(b(32.5), { damping: 12 });
+  const iris = prog(f, b(42), b(44), (x) => x * x);
 
   const screenW = 1300;
   const screenY = 200;
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
-      <Caption f={f} from={14} to={128} text="Set your interview date." highlight={['date.']} />
-      <Caption f={f} from={134} to={250} text="Get a plan: week by week, all the way to the day." highlight={['plan:']} size={60} />
-      <Caption f={f} from={256} to={440} text="Every day: check in, one session, a one-minute drill." highlight={['Every', 'day:']} size={60} />
-      <Caption f={f} from={446} to={576} text="Days before: a prep list. Nothing left to chance." highlight={['prep', 'list.']} size={60} />
+      <Caption f={f} from={b(1)} to={b(8.5)} text="Set your interview date." highlight={['date.']} />
+      <Caption f={f} from={b(9)} to={b(16)} text="Get a plan: week by week, all the way to the day." highlight={['plan:']} size={60} />
+      <Caption f={f} from={b(16.5)} to={b(24)} text="Every day: check in, one session, a one-minute drill." highlight={['Every', 'day:']} size={60} />
+      <Caption f={f} from={b(24.5)} to={b(31.75)} text="Days before: a prep list. Nothing left to chance." highlight={['prep', 'list.']} size={60} />
 
-      {f < 150 && (
+      {f < b(9.5) + 2 && (
         <div style={{ opacity: 1 - formOut, position: 'absolute', inset: 0, transform: `translateX(${(1 - formIn) * 900 - formOut * 400}px)` }}>
-          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" spin={(1 - formIn) * -32 + formOut * 20} zoom={kf(f, [[30, 1], [60, 1.25], [118, 1.25]])} origin={{ x: 900, y: 420 }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" spin={(1 - formIn) * -32 + formOut * 20} zoom={kf(f, [[b(2), 1], [b(3.5), 1.25], [b(8), 1.25]])} origin={{ x: 900, y: 420 }}>
             <Rec name="planform" t={formT} cursor />
           </Screen>
         </div>
       )}
 
-      {f >= 128 && f < 262 && (
-        <div style={{ position: 'absolute', inset: 0, opacity: pathIn - prog(f, 246, 262), transform: `translateX(${(1 - pathIn) * 600}px)` }}>
+      {f >= b(8) && f < b(16.5) + 2 && (
+        <div style={{ position: 'absolute', inset: 0, opacity: pathIn - prog(f, b(15.5), b(16.5)), transform: `translateX(${(1 - pathIn) * 600}px)` }}>
           <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" spin={(1 - pathIn) * -26}>
             <div style={{ position: 'absolute', left: 0, top: 0, width: '100%', transform: `translateY(${-scroll * ((screenW - 10) / 1440)}px)` }}>
               <Img src={staticFile('shots/practice-home-full.jpg')} style={{ width: '100%', display: 'block' }} />
@@ -150,48 +154,48 @@ export function PlanAct() {
         </div>
       )}
 
-      {f >= 250 && f < 450 && (
-        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, 280, 296) - prog(f, 436, 450) }}>
-          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" zoom={dailyZoom} origin={{ x: dc.x, y: dc.y + 120 }} tilt={kf(f, [[280, 14], [306, 0]])}>
+      {f >= b(17) && f < b(25) + 2 && (
+        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, b(17.5), b(18.5)) - prog(f, b(24), b(25)) }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" zoom={dailyZoom} origin={{ x: dc.x, y: dc.y + 120 }} tilt={kf(f, [[b(17.5), 14], [b(19.25), 0]])}>
             <Rec name={daily} t={dailyT} cursor />
           </Screen>
         </div>
       )}
-      {f >= 250 && f < 330 && (
-        <div style={{ position: 'absolute', top: 400, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: 1 - prog(f, 312, 328), transform: `translateY(${prog(f, 312, 328) * -200}px)` }}>
-          <Countdown f={f - 256} />
+      {f >= b(16) - 10 && f < b(21) + 2 && (
+        <div style={{ position: 'absolute', top: 400, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: 1 - prog(f, b(20), b(21)), transform: `translateY(${prog(f, b(20), b(21)) * -200}px)` }}>
+          <Countdown f={f - b(16)} />
         </div>
       )}
 
-      {f >= 436 && f < 592 && (
-        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, 436, 452), transform: `translateY(${(1 - prog(f, 436, 456)) * 500}px)` }}>
-          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" zoom={prepZoom} origin={{ x: 1440, y: pc.y }} tilt={(1 - prog(f, 436, 460)) * 30}>
+      {f >= b(24) && f < b(32.75) && (
+        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, b(24), b(25)), transform: `translateY(${(1 - prog(f, b(24), b(25.5))) * 500}px)` }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" zoom={prepZoom} origin={{ x: 1440, y: pc.y }} tilt={(1 - prog(f, b(24), b(25.5))) * 30}>
             <Rec name={prep} t={prepT} cursor />
           </Screen>
         </div>
       )}
 
-      {f >= 580 && (
+      {f >= b(31.75) && (
         <AbsoluteFill style={{ background: C.selection }}>
-          <Confetti delay={604} items={CONFETTI} />
+          <Confetti delay={b(33.5)} items={CONFETTI} />
           <div style={{ position: 'absolute', left: 330, top: 300, width: 520, height: 640, transform: `translateY(${(1 - person) * 400}px)` }}>
-            <Celebrate lift={prog(f, 616, 640)} />
+            <Celebrate lift={prog(f, b(33.25), b(33.25) + 24)} />
           </div>
           <div style={{ position: 'absolute', left: 1060, top: 250, transform: `translateY(${(1 - phone) * 700}px) rotate(${6 - phone * 2}deg)` }}>
             <OfferPhone open={note} />
           </div>
-          <div style={{ position: 'absolute', left: 1430, top: 760, transform: `scale(${prog(f, 664, 676)}) rotate(-6deg)` }}>
+          <div style={{ position: 'absolute', left: 1430, top: 760, transform: `scale(${prog(f, b(36), b(36) + 12)}) rotate(-6deg)` }}>
             <Chip bg={C.mint} size={36} icon={<Icon name="check" size={36} stroke={3} />}>
               You got the job
             </Chip>
           </div>
         </AbsoluteFill>
       )}
-      <Caption f={f} from={622} to={720} text="Walk in ready. Walk out with the offer." highlight={['ready.', 'offer.']} size={72} />
+      <Caption f={f} from={b(34)} to={b(41.5)} text="Walk in ready. Walk out with the offer." highlight={['ready.', 'offer.']} size={72} />
       {flash > 0 && <AbsoluteFill style={{ background: '#fff', opacity: flash }} />}
-      {f >= 716 && <AbsoluteFill style={{ background: C.accent, clipPath: `circle(${iris * 130}% at 64% 52%)` }} />}
+      {f >= b(42) && <AbsoluteFill style={{ background: C.accent, clipPath: `circle(${iris * 130}% at 64% 52%)` }} />}
 
-      <Wipe p={1} reveal={prog(f, 0, 22)} />
+      <Wipe p={1} reveal={prog(f, 0, b(1.5))} />
       <span style={{ display: 'none' }}>{frameH(screenW)}</span>
     </AbsoluteFill>
   );

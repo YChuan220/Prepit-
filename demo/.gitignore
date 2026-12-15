@@ -4,3 +4,6 @@ out/
 public/room/
 public/rec/
 public/shots/
+# The music is downloaded from Mixkit by `npm run audio` (not redistributed here); the mix is generated from it
+public/music/
+public/audio/

@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { FPB } from './beat';
 import { BORDER, C, FONT_DISPLAY, FONT_READING, shadow } from './theme';
 
 /** Spring from 0 to 1 starting at `delay` frames. */
@@ -40,14 +41,14 @@ export function Card({ children, style, shadowSize = 10 }: { children?: React.Re
   );
 }
 
-/** A headline whose words pop in one after another. */
+/** A headline whose words pop in one after another (a sixteenth note apart by default). */
 export function Headline({
   text,
   delay = 0,
   size = 84,
   color = C.ink,
   align = 'center',
-  stagger = 3,
+  stagger = FPB / 4,
   style,
   highlight,
 }: {

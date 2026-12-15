@@ -1,21 +1,22 @@
-// Act 1 (0:00–0:18): the pains. One continuous shot: hook → "how do you practice?" → zoom through the question
-// mark into a wide strip of three panels the camera pans across → pull back → purple iris closes.
+// Act 1 (0:00–0:16, the 8-bar intro): the pains. One continuous shot: hook → "how do you practice?" → zoom through
+// the question mark into a wide strip of three panels the camera pans across → pull back → purple iris closes.
+// All timings are in beats (b(n)); animation lengths stay in frames.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Clock, DeskPerson, Friend } from '../art';
 import { Card, Chip, Headline, Icon, usePop } from '../components';
+import { b, FPB } from '../beat';
 import { kf, prog } from '../motion';
 import { C, FONT_DISPLAY } from '../theme';
 
-export const OPENING = 540;
 
 function Notes({ f }: { f: number }) {
   const items = ['Tell me about yourself', 'Why this company?', 'Your top 10 answers'];
   return (
     <div style={{ display: 'flex', gap: 40 }}>
       {items.map((t, i) => {
-        const p = prog(f, 40 + i * 8, 62 + i * 8);
-        const check = prog(f, 70 + i * 8, 80 + i * 8);
+        const p = prog(f, b(1.5 + i * 0.5), b(1.5 + i * 0.5) + 20);
+        const check = prog(f, b(4 + i * 0.5), b(4 + i * 0.5) + 10);
         return (
           <div key={t} style={{ transform: `translateY(${(1 - p) * 160}px) rotate(${(i - 1) * 4}deg)`, opacity: p }}>
             <Card style={{ width: 300, height: 200, padding: 28, position: 'relative', background: [C.selection, '#fff6d6', '#e3fbf0'][i] }}>
@@ -47,8 +48,9 @@ function Notes({ f }: { f: number }) {
 }
 
 function Calendar({ f }: { f: number }) {
-  const n = f < 16 ? 9 : f < 26 ? 8 : 7;
-  const flip = (f < 26 ? (f % 10) / 10 : prog(f, 26, 34)) as number;
+  // 9 → 8 → 7 on the first beats
+  const n = f < b(1) ? 9 : f < b(2) ? 8 : 7;
+  const flip = prog(f - (n === 9 ? 0 : n === 8 ? b(1) : b(2)), 0, 8);
   return (
     <Card style={{ width: 230, height: 250, overflow: 'hidden', padding: 0 }}>
       <div style={{ background: C.pink, height: 64, borderBottom: `5px solid ${C.outline}`, display: 'grid', placeItems: 'center', fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 24, letterSpacing: '0.12em', color: C.ink }}>
@@ -94,20 +96,20 @@ function Alone({ f, at }: { f: number; at: number }) {
         <Headline text="Alone, you only rehearse the words." size={78} highlight={['words.']} delay={at} />
       </div>
       <div style={{ position: 'absolute', left: 260, top: 330, width: 620, height: 620 }}>
-        <DeskPerson down={0.9 + Math.sin(f / 8) * 0.1} mood="neutral" />
+        <DeskPerson down={0.9 + Math.sin((f / FPB) * Math.PI) * 0.1} mood="neutral" />
       </div>
       <Card style={{ position: 'absolute', left: 1020, top: 400, padding: '44px 56px', display: 'flex', flexDirection: 'column', gap: 30 }}>
-        <Mark ok f={f} at={14} label="Content" />
-        <Mark ok={false} f={f} at={28} label="Eye contact" />
-        <Mark ok={false} f={f} at={40} label="Body language" />
+        <Mark ok f={f} at={b(1)} label="Content" />
+        <Mark ok={false} f={f} at={b(2)} label="Eye contact" />
+        <Mark ok={false} f={f} at={b(3)} label="Body language" />
       </Card>
     </AbsoluteFill>
   );
 }
 
 function Friends({ f, at }: { f: number; at: number }) {
-  const say = prog(f, 10, 20);
-  const think = prog(f, 32, 44);
+  const say = prog(f, b(0.5), b(0.5) + 10);
+  const think = prog(f, b(2), b(2) + 12);
   return (
     <AbsoluteFill>
       <div style={{ position: 'absolute', top: 90, left: 0, right: 0 }}>
@@ -164,7 +166,7 @@ function Friends({ f, at }: { f: number; at: number }) {
           (…but you never looked up from your notes.)
         </div>
       </div>
-      <div style={{ position: 'absolute', left: 1080, top: 960, transform: `scale(${prog(f, 56, 66)}) rotate(-3deg)` }}>
+      <div style={{ position: 'absolute', left: 1080, top: 960, transform: `scale(${prog(f, b(3.5), b(3.5) + 10)}) rotate(-3deg)` }}>
         <Chip bg={C.amber} size={38}>
           An hour gone. Nothing to fix.
         </Chip>
@@ -184,12 +186,12 @@ function Time({ f, at }: { f: number; at: number }) {
         <Clock angle={f * 26} size={520} />
       </div>
       <div style={{ position: 'absolute', left: 1080, top: 430, display: 'flex', flexDirection: 'column', gap: 36 }}>
-        <div style={{ transform: `scale(${prog(f, 16, 26)})`, transformOrigin: 'left center' }}>
+        <div style={{ transform: `scale(${prog(f, b(1), b(1) + 10)})`, transformOrigin: 'left center' }}>
           <Chip bg={C.amber} size={46}>
             No one free to practise with
           </Chip>
         </div>
-        <div style={{ transform: `scale(${prog(f, 34, 44)})`, transformOrigin: 'left center' }}>
+        <div style={{ transform: `scale(${prog(f, b(2), b(2) + 10)})`, transformOrigin: 'left center' }}>
           <Chip bg={C.pink} size={46}>
             0 feedback
           </Chip>
@@ -201,42 +203,43 @@ function Time({ f, at }: { f: number; at: number }) {
 
 export function Opening() {
   const f = useCurrentFrame();
-  const qPop = usePop(112, { damping: 9 });
+  const qPop = usePop(b(7), { damping: 9 });
 
-  // Hook (0–120) → question (110–185)
-  const hookOut = prog(f, 100, 118);
-  const qIn = prog(f, 108, 124);
-  const zoom = kf(f, [[150, 1], [184, 34]], (x) => x * x * x);
-  // Strip (from 184), revealed by an iris opening out of the purple; the camera pans panel to panel, then pulls back.
-  const iris = prog(f, 184, 208);
-  const panX = kf(f, [[184, 0], [272, 0], [296, -1920], [372, -1920], [396, -3840]]);
-  const pull = prog(f, 462, 494);
+  // Hook (beats 0–6.5) → question (6–10)
+  const hookOut = prog(f, b(5.5), b(6.5));
+  const qIn = prog(f, b(6), b(6) + 16);
+  const zoom = kf(f, [[b(8.5), 1], [b(10), 34]], (x) => x * x * x);
+  // Strip (from beat 10), revealed by an iris opening out of the purple; the camera pans panel to panel, landing on
+  // beats 11, 17 and 23, then pulls back.
+  const iris = prog(f, b(10), b(11.5));
+  const panX = kf(f, [[b(10), 0], [b(15.5), 0], [b(17), -1920], [b(21.5), -1920], [b(23), -3840]]);
+  const pull = prog(f, b(26.5), b(28.5));
   const s = 1 - pull * 0.7;
   const cx = (-panX + 960) * (1 - pull) + 2880 * pull; // strip x at the centre of the screen
   const tx = 960 - s * cx;
   const ty = 540 - s * 540;
-  const close = prog(f, 506, 538, (x) => x * x);
-  const STARTS = [196, 290, 390];
+  const close = prog(f, b(30), b(32), (x) => x * x);
+  const STARTS = [b(11), b(17), b(23)];
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
-      {f < 124 && (
+      {f < b(6.5) + 2 && (
         <AbsoluteFill style={{ opacity: 1 - hookOut, transform: `scale(${1 - hookOut * 0.15})` }}>
           <div style={{ position: 'absolute', top: 120, width: '100%' }}>
-            {f < 60 ? <Headline text="Your interview is in 7 days." size={92} highlight={['7', 'days.']} /> : <Headline text="You know what to say." size={92} highlight={['what', 'to', 'say.']} delay={60} />}
+            {f < b(3) ? <Headline text="Your interview is in 7 days." size={92} highlight={['7', 'days.']} /> : <Headline text="You know what to say." size={92} highlight={['what', 'to', 'say.']} delay={b(3)} />}
           </div>
           <div style={{ position: 'absolute', top: 420, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 80 }}>
-            <div style={{ transform: `scale(${prog(f, 0, 14)}) rotate(-4deg)` }}>
+            <div style={{ transform: `scale(${prog(f, 0, 12)}) rotate(-4deg)` }}>
               <Calendar f={f} />
             </div>
             <Notes f={f} />
           </div>
         </AbsoluteFill>
       )}
-      {f >= 104 && f < 210 && (
+      {f >= b(5.75) && f < b(11.5) + 2 && (
         <AbsoluteFill style={{ opacity: qIn }}>
-          <div style={{ position: 'absolute', top: 140, width: '100%', opacity: 1 - prog(f, 150, 162) }}>
-            <Headline text="But how do you actually practice?" size={88} highlight={['actually']} delay={108} />
+          <div style={{ position: 'absolute', top: 140, width: '100%', opacity: 1 - prog(f, b(9), b(9) + 12) }}>
+            <Headline text="But how do you actually practice?" size={88} highlight={['actually']} delay={b(6)} />
           </div>
           <div
             style={{
@@ -257,11 +260,11 @@ export function Opening() {
               color: '#fff',
             }}
           >
-            <span style={{ opacity: 1 - prog(f, 160, 176) }}>?</span>
+            <span style={{ opacity: 1 - prog(f, b(9.25), b(10)) }}>?</span>
           </div>
         </AbsoluteFill>
       )}
-      {f >= 184 && (
+      {f >= b(10) && (
         <AbsoluteFill style={{ clipPath: `circle(${iris * 120}% at 50% 52%)`, background: C.ground }}>
           <div style={{ position: 'absolute', left: 0, top: 0, width: 1920 * 3, height: 1080, transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${s})` }}>
             {[Alone, Friends, Time].map((P, i) => (
@@ -284,7 +287,7 @@ export function Opening() {
           </div>
         </AbsoluteFill>
       )}
-      {f >= 506 && <AbsoluteFill style={{ background: C.accent, clipPath: `circle(${close * 120}% at 50% 50%)` }} />}
+      {f >= b(30) && <AbsoluteFill style={{ background: C.accent, clipPath: `circle(${close * 120}% at 50% 50%)` }} />}
     </AbsoluteFill>
   );
 }

@@ -289,7 +289,10 @@ function renderFirstResult() {
       </div>
       <div class="mt-10 flex flex-col items-center gap-3 text-center">
         <p class="text-meta text-ink/70">${esc(t('rs_prepItLead'))}</p>
-        <button type="button" class="btn btn-primary btn-lg min-w-[220px]" data-first="prepit">${esc(t('rs_prepIt'))}${icon('arrow-right', 'h-5 w-5')}</button>
+      </div>
+      <!-- Phones: pinned to the bottom edge, so the next step is always one tap away. -->
+      <div class="ob-actions mt-3 flex justify-center">
+        <button type="button" class="btn btn-primary btn-lg min-w-[220px] max-sm:w-full" data-first="prepit">${esc(t('rs_prepIt'))}${icon('arrow-right', 'h-5 w-5')}</button>
       </div>
     </section>`;
 }

@@ -18,7 +18,7 @@
     <video id="self-video" class="hidden" autoplay muted playsinline></video>
 
     <!-- Top left: leave, voice, what the camera sees, and the interview clock -->
-    <div class="absolute left-3 top-3 z-10 flex max-w-[52vw] flex-col items-start gap-2 md:left-5 md:top-5" style="padding-left: env(safe-area-inset-left)">
+    <div id="hud-top" class="absolute left-3 top-3 z-10 flex max-w-[52vw] flex-col items-start gap-2 md:left-5 md:top-5" style="padding-left: env(safe-area-inset-left)">
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="btn-leave" class="iv-icon-btn" data-i18n-attr="aria-label:iv_leave;title:iv_leave">
           <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
@@ -40,7 +40,7 @@
     <section id="q-card" class="absolute right-3 top-3 z-10 w-[min(44vw,440px)] rounded-[18px] border-line border-outline bg-panel/95 p-3 shadow-hard md:right-5 md:top-5 md:p-4" style="padding-right: max(0.75rem, env(safe-area-inset-right))" aria-live="polite" hidden></section>
 
     <!-- Bottom centre: the mouth button -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex flex-col items-center gap-1.5 md:bottom-5" style="padding-bottom: env(safe-area-inset-bottom)">
+    <div id="hud-bottom" class="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex flex-col items-center gap-1.5 md:bottom-5" style="padding-bottom: env(safe-area-inset-bottom)">
       <button type="button" id="btn-answer" class="iv-answer pointer-events-auto" data-state="asking" disabled hidden>
         <span class="iv-answer-face" id="answer-face"></span>
       </button>
@@ -71,18 +71,6 @@
     <!-- Before the interview: camera, calibration, start; after: ended -->
     <div id="overlay" class="absolute inset-0 z-20 flex overflow-y-auto bg-slate/60 p-3 backdrop-blur-[2px] md:p-4"></div>
 
-    <!-- Portrait phones -->
-    <div class="iv-rotate fixed inset-0 z-[80] flex-col items-center justify-center gap-5 bg-slate p-8 text-center text-white" role="alert">
-      <svg class="iv-rotate-phone h-24 w-24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <rect x="18" y="6" width="28" height="52" rx="5" fill="#fff" stroke="#252b3a" stroke-width="3" />
-        <rect x="22" y="12" width="20" height="36" rx="2" fill="#9bf1cd" />
-        <circle cx="32" cy="53" r="2" fill="#252b3a" />
-      </svg>
-      <div>
-        <p class="font-display text-2xl font-extrabold" data-i18n="iv_rotateTitle"></p>
-        <p class="mt-2 text-ground/85" data-i18n="iv_rotateBody"></p>
-      </div>
-    </div>
   </main>
 
   <!-- Leave confirmation: pauses the interview first; Keep practicing returns to it -->

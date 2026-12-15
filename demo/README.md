@@ -24,6 +24,17 @@ npm run still -- 300 900 1500        # preview stills of chosen frames → out/s
 test hook (`window.__prep.tracker.setOverride`), so the interviewer's reactions are the real app's reactions to
 simulated signals. Captured images are not committed (about 100 MB); run the capture again after UI changes.
 
+## Export an MP4 to share
+
+The captured footage (`public/rec`, `public/shots`) is not in git, so on a fresh checkout run the capture once first
+(the site must be running on http://localhost:5173). Then, in `demo/`:
+
+```bash
+npm run render         # → demo/out/prep-demo.mp4 (1920×1080, 30 fps, ~87 s, ~17 MB, takes a few minutes)
+```
+
+The file is small enough to send by LINE, email or Google Drive.
+
 ## Files
 
 | Path | What |

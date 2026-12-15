@@ -79,7 +79,7 @@ export function RoomAct() {
             opacity: rise > 0 ? 1 : 0,
           }}
         >
-          <BrowserFrame width={width} url="prepit-xi.vercel.app/room">
+          <BrowserFrame width={width} url="letsprepit.vercel.app/room">
             <div style={{ position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 40%' }}>
               <Rec name="oneonone" t={t} cursor={f < 480} />
             </div>

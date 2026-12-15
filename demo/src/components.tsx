@@ -191,7 +191,7 @@ export function Logo({ size = 200 }: { size?: number }) {
 /** Browser window around real product footage (screenshots are 1440×900 CSS px at 2×). */
 export function BrowserFrame({
   width,
-  url = 'prepit-xi.vercel.app',
+  url = 'letsprepit.vercel.app',
   children,
   style,
 }: {

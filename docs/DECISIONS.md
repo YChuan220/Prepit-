@@ -6,6 +6,7 @@
 
 | 日期 | 決策 | 理由 |
 |---|---|---|
+| 2026-12-15 | **demo 影片改用新網址與新 slogan**：網址 `letsprepit.vercel.app`（影片裡的瀏覽器網址列與結尾）；結尾主標改成「From preparation to Execution.」（大小寫照 Felix 給的），原本的「Practice before it matters.」改放在下面當副標 | Felix 12/15 指定 |
 | 2026-12-15 | **demo 動畫 v0.2 改成四段、一鏡到底**：開場（痛點：只練到內容、朋友不說真話、沒時間也沒回饋）→ 臨場練習（鏡頭讀眼神與手勢、面試官即時反應、一對一／多對一／團體、成果頁）→ 計畫建立與完成（設日期、路線、每日任務、準備清單、拿到錄取）→ 結尾（核心價值與 slogan）。不再一頁一頁淡入淡出：場景之間用圓形展開、3D 輪播、翻牌、斜向色帶、白光、紫色收成標誌接起來；產品畫面是真實錄影，游標依錄影時的點擊位置重畫 | Felix 12/15 看完 v0.1 的要求：像新創的 product demo，有轉場、用不同方式呈現畫面、配合真實使用 |
 | 2026-12-15 | **產品 demo 動畫用 Remotion 做**（`demo/`，獨立的 package，不影響網站）：敘事場景（痛點、品牌、字卡）用 React 畫，產品畫面一律是真實網站的畫面，由 `demo/capture/capture.mjs` 用 Playwright（`playwright-core`＋本機 Chrome、假鏡頭）照 first-run 流程錄下來，眼神用 `tracker.setOverride` 模擬；練習室是 CDP screencast 的逐格圖。擷取的圖不進 git（約 40 MB，`npm run capture` 重新產生）。v0.1 分鏡由 Claude 先寫（`demo/STORYBOARD.md`），Felix 看完再精修 | Felix 選 B：免費、逐格精準、改腳本後重算即可；Remotion 對 3 人以下團隊免費 |
 | 2026-12-15 | **重來密碼在所有地方都有效**：`prepreset`（也接受 `prepreeset`）不再只在測試模式下監聽，部署的網站也能用；開著中文輸入法（注音輸入時按鍵回報為 `Process`）時改看實體按鍵位置；在捕獲階段監聽，頁面上的東西擋不掉。清空資料（保留語言）後回到 onboarding 第一頁。邏輯在 `reset-core.js`（3 個測試） | Felix：任何頁面打密碼都要直接回到 onboarding 第一頁；原本在正式網站與中文輸入法下都打不出來 |

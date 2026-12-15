@@ -43,7 +43,7 @@
 | 時間 | 畫面 | 字卡 |
 |---|---|---|
 | 1:18 | 紫底核心價值，紫色再收成 Prep! 標誌方塊 | No more guessing. Know exactly what to fix — before it matters. |
-| 1:23 | 標誌、slogan、網址 | **Practice before it matters.** From preparation to presentation. prepit-xi.vercel.app |
+| 1:23 | 標誌、slogan、網址 | **From preparation to Execution.** Practice before it matters. letsprepit.vercel.app |
 
 ## 待 Felix 決定
 

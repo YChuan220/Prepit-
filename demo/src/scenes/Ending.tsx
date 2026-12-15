@@ -37,10 +37,10 @@ export function Ending() {
       </div>
       <div style={{ position: 'absolute', top: 640, width: '100%', textAlign: 'center' }}>
         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 84, letterSpacing: '-0.025em', color: C.ink, opacity: tag, transform: `translateY(${(1 - tag) * 24}px)` }}>
-          Practice before it <span style={{ color: C.accent }}>matters.</span>
+          From preparation to <span style={{ color: C.accent }}>Execution.</span>
         </div>
         <div style={{ marginTop: 18, fontFamily: FONT_READING, fontSize: 40, color: C.muted, opacity: sub, transform: `translateY(${(1 - sub) * 16}px)` }}>
-          From preparation to presentation.
+          Practice before it matters.
         </div>
         <div
           style={{
@@ -58,7 +58,7 @@ export function Ending() {
             color: C.ink,
           }}
         >
-          prepit-xi.vercel.app
+          letsprepit.vercel.app
         </div>
       </div>
 

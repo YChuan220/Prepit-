@@ -134,7 +134,7 @@ export function PlanAct() {
 
       {f < 150 && (
         <div style={{ opacity: 1 - formOut, position: 'absolute', inset: 0, transform: `translateX(${(1 - formIn) * 900 - formOut * 400}px)` }}>
-          <Screen w={screenW} y={screenY} url="prepit-xi.vercel.app/plan" spin={(1 - formIn) * -32 + formOut * 20} zoom={kf(f, [[30, 1], [60, 1.25], [118, 1.25]])} origin={{ x: 900, y: 420 }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" spin={(1 - formIn) * -32 + formOut * 20} zoom={kf(f, [[30, 1], [60, 1.25], [118, 1.25]])} origin={{ x: 900, y: 420 }}>
             <Rec name="planform" t={formT} cursor />
           </Screen>
         </div>
@@ -142,7 +142,7 @@ export function PlanAct() {
 
       {f >= 128 && f < 262 && (
         <div style={{ position: 'absolute', inset: 0, opacity: pathIn - prog(f, 246, 262), transform: `translateX(${(1 - pathIn) * 600}px)` }}>
-          <Screen w={screenW} y={screenY} url="prepit-xi.vercel.app/practice" spin={(1 - pathIn) * -26}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" spin={(1 - pathIn) * -26}>
             <div style={{ position: 'absolute', left: 0, top: 0, width: '100%', transform: `translateY(${-scroll * ((screenW - 10) / 1440)}px)` }}>
               <Img src={staticFile('shots/practice-home-full.jpg')} style={{ width: '100%', display: 'block' }} />
             </div>
@@ -152,7 +152,7 @@ export function PlanAct() {
 
       {f >= 250 && f < 450 && (
         <div style={{ position: 'absolute', inset: 0, opacity: prog(f, 280, 296) - prog(f, 436, 450) }}>
-          <Screen w={screenW} y={screenY} url="prepit-xi.vercel.app/practice" zoom={dailyZoom} origin={{ x: dc.x, y: dc.y + 120 }} tilt={kf(f, [[280, 14], [306, 0]])}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" zoom={dailyZoom} origin={{ x: dc.x, y: dc.y + 120 }} tilt={kf(f, [[280, 14], [306, 0]])}>
             <Rec name={daily} t={dailyT} cursor />
           </Screen>
         </div>
@@ -165,7 +165,7 @@ export function PlanAct() {
 
       {f >= 436 && f < 592 && (
         <div style={{ position: 'absolute', inset: 0, opacity: prog(f, 436, 452), transform: `translateY(${(1 - prog(f, 436, 456)) * 500}px)` }}>
-          <Screen w={screenW} y={screenY} url="prepit-xi.vercel.app/plan" zoom={prepZoom} origin={{ x: 1440, y: pc.y }} tilt={(1 - prog(f, 436, 460)) * 30}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" zoom={prepZoom} origin={{ x: 1440, y: pc.y }} tilt={(1 - prog(f, 436, 460)) * 30}>
             <Rec name={prep} t={prepT} cursor />
           </Screen>
         </div>

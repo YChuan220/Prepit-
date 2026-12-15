@@ -14,9 +14,9 @@ import boxes from '../../public/shots/boxes.json';
 export const FORMATS = 420;
 
 const CARDS: { rec: RecName; label: string; color: string; url: string }[] = [
-  { rec: 'oneonone', label: 'One-on-one', color: C.mint, url: 'prepit-xi.vercel.app/room' },
-  { rec: 'panel', label: 'Panel · three interviewers', color: C.amber, url: 'prepit-xi.vercel.app/room?format=panel' },
-  { rec: 'group', label: 'Group · other candidates jump in', color: C.pink, url: 'prepit-xi.vercel.app/room?format=group' },
+  { rec: 'oneonone', label: 'One-on-one', color: C.mint, url: 'letsprepit.vercel.app/room' },
+  { rec: 'panel', label: 'Panel · three interviewers', color: C.amber, url: 'letsprepit.vercel.app/room?format=panel' },
+  { rec: 'group', label: 'Group · other candidates jump in', color: C.pink, url: 'letsprepit.vercel.app/room?format=group' },
 ];
 
 /** Recording time shown on card i at frame f. */
@@ -120,7 +120,7 @@ export function Formats() {
                 zIndex: Math.round(1000 + z),
               }}
             >
-              <BrowserFrame width={w} url={showBack ? 'prepit-xi.vercel.app/review' : c.url}>
+              <BrowserFrame width={w} url={showBack ? 'letsprepit.vercel.app/review' : c.url}>
                 {showBack ? (
                   <div style={{ position: 'absolute', left: 0, top: 0, width: '100%', transform: `translateY(${-scroll * ((w - 10) / REVIEW_W)}px)` }}>
                     <Img src={staticFile('shots/review-full.jpg')} style={{ width: '100%', display: 'block' }} />

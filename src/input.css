@@ -463,16 +463,16 @@
 .iv-time[data-warn='2'] { background: var(--dp-color-accent-secondary); color: #fff; animation: iv-blink 1s steps(2) infinite; }
 @keyframes iv-blink { 50% { filter: brightness(1.15); } }
 
-/* Portrait phones: ask to turn the phone sideways. iOS Safari cannot lock the orientation. */
-.iv-rotate { display: none; }
-@media (orientation: portrait) and (max-width: 900px) {
-  .iv-rotate { display: flex; }
-}
-.iv-rotate-phone { animation: iv-rotate 2.2s ease-in-out infinite; transform-origin: 50% 50%; }
-@keyframes iv-rotate {
-  0%, 20% { transform: rotate(0deg); }
-  55%, 85% { transform: rotate(-90deg); }
-  100% { transform: rotate(0deg); }
+/* Portrait phones: the room works upright. The question sits low, like a caption, so the
+   interviewer's face stays clear; the status pills share one row at the top. */
+@media (orientation: portrait) and (max-width: 767px) {
+  #hud-top { right: 0.75rem; max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  #q-card {
+    top: auto; left: 0.75rem; right: 0.75rem; width: auto;
+    bottom: calc(env(safe-area-inset-bottom) + 142px);
+    max-height: 36svh; overflow-y: auto; padding: 0.75rem 0.9rem !important;
+  }
+  #deck { top: 6.5rem; bottom: auto; left: 0.75rem; right: 0.75rem; width: auto; }
 }
 /* Short landscape phones: tighter HUD. */
 @media (max-height: 460px) {
@@ -508,6 +508,17 @@
 .spot-arrow { width: 44px; height: 44px; padding: 0 !important; }
 .spot-card[data-side='below']::before { top: -11px; border-right: 0; border-bottom: 0; }
 .spot-card[data-side='above']::before { bottom: -11px; border-left: 0; border-top: 0; }
+
+/* Phones: the main button of a flow screen stays on screen, pinned to the bottom edge. */
+@media (max-width: 639px) {
+  .ob-actions {
+    --ob-bg: var(--dp-color-ground);
+    position: sticky; bottom: 0; z-index: 5;
+    padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--ob-bg) 28%);
+  }
+  .book .ob-actions { --ob-bg: var(--dp-color-panel); }
+}
 
 /* ---------- Practice path (Duolingo-like) ---------- */
 .path-unit {
@@ -547,6 +558,8 @@
 /* Intro slides */
 .intro-art {
   display: grid; place-items: center; aspect-ratio: 4 / 3; width: min(100%, 360px); margin-inline: auto;
+  /* Short phones: the art gives way so the title, text and button fit without scrolling. */
+  max-width: max(180px, calc((100svh - 500px) * 4 / 3));
   border: 3px solid var(--dp-color-outline); border-radius: 28px; box-shadow: 6px 6px 0 0 var(--dp-color-outline);
 }
 .intro-dot { width: 10px; height: 10px; border-radius: 9999px; border: 2px solid var(--dp-color-outline); background: #fff; }

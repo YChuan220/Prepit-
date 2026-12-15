@@ -2,6 +2,8 @@
 
 依照精簡後的 sitemap 重做的前端原型：純 HTML + 原生 JavaScript + Tailwind CSS，用一個很小的 Node.js 伺服器在 localhost 提供網頁。頁面之間都用相對路徑連結，所以 `/practice` 與 `/practice.html` 兩種網址都能開。
 
+線上版：https://letsprepit.vercel.app/ · 標語：From preparation to Execution.
+
 ## 執行
 
 需要 Node.js 18 以上。

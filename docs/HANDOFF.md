@@ -19,7 +19,7 @@
 
 ## 1. 產品一句話與團隊
 
-- **Prep!**（"Practice Before It Matters"，首頁標語 "From preparation to presentation."）：讓已經準備好內容的人，在擬真的壓力下練習**表達方式**（眼神、肢體、語氣），並得到誠實、具體的回饋。
+- **Prep!**（"Practice Before It Matters"，首頁標語 "From preparation to Execution."；網址 https://letsprepit.vercel.app/）：讓已經準備好內容的人，在擬真的壓力下練習**表達方式**（眼神、肢體、語氣），並得到誠實、具體的回饋。
 - **核心價值**：給使用者「確定感」。使用者的焦慮來自不知道自己哪裡有問題，Prep! 要告訴他「最該先改的一件事，以及它發生的那一刻」。
 - **團隊**：三人。Felix 是 CPO，另有 CGO（成長）、COO（營運）。
 - **相關產品**：手機小遊戲《Offer 道館》，是行銷管道之一，不是主策略（見附錄 A）。

@@ -107,12 +107,12 @@ function renderIntro() {
   return `
     <div class="text-center">
       <div class="intro-art ${s.bg}">${ART[s.art]}</div>
-      <h2 id="screen-title" class="heading mt-8" tabindex="-1">${esc(t(s.title))}</h2>
+      <h2 id="screen-title" class="heading mt-6 sm:mt-8" tabindex="-1">${esc(t(s.title))}</h2>
       <p class="mx-auto mt-3 max-w-md text-lg leading-relaxed text-ink/80">${esc(t(s.body))}</p>
-      <div class="mt-7 flex items-center justify-center gap-2" role="tablist" aria-label="${esc(t('ob_progress'))}">
+      <div class="mt-5 flex items-center justify-center gap-2 sm:mt-7" role="tablist" aria-label="${esc(t('ob_progress'))}">
         ${INTRO.map((_, i) => `<span class="intro-dot transition-all" aria-current="${i === state.intro}"></span>`).join('')}
       </div>
-      <div class="mt-8 flex flex-col items-center gap-4">
+      <div class="ob-actions mt-5 flex flex-col items-center gap-3 sm:mt-8 sm:gap-4">
         <button type="button" id="btn-next" class="btn btn-primary btn-lg min-w-[220px]">${esc(t(last ? 'ob1_start' : 'ob1_next'))}${icon('arrow-right', 'h-5 w-5')}</button>
         ${last ? '' : `<button type="button" id="btn-skip-intro" class="link-back">${esc(t('ob1_skipIntro'))}</button>`}
         ${isOnboarded() && getPlan() ? `<a href="practice.html" class="link-back">${esc(t('ob1_haveAccount'))}</a>` : ''}
@@ -140,7 +140,7 @@ function renderQuestion() {
         <label for="name-input" class="sr-only">${esc(t(step.q))}</label>
         <input id="name-input" class="field !text-xl !py-4" maxlength="24" autocomplete="given-name" placeholder="${esc(t('ob1_namePh'))}" value="${esc(a || '')}" />
         <p class="mt-2 flex items-center gap-1.5 text-meta text-ink/70">${icon('lock', 'h-3.5 w-3.5')}${esc(t('ob1_nameHelp'))}</p>
-        <button type="submit" id="btn-name" class="btn btn-primary btn-lg mt-7 w-full sm:w-auto" ${a ? '' : 'disabled'}>${esc(t('common_next'))}${icon('arrow-right', 'h-5 w-5')}</button>
+        <div class="ob-actions mt-7"><button type="submit" id="btn-name" class="btn btn-primary btn-lg w-full sm:w-auto" ${a ? '' : 'disabled'}>${esc(t('common_next'))}${icon('arrow-right', 'h-5 w-5')}</button></div>
       </form>`;
   }
   const hi = step.id === 'language' && state.answers.name ? `<p class="mb-3 font-semibold text-accent">${esc(t('ob1_hi').replace('{name}', state.answers.name))}</p>` : '';
@@ -154,18 +154,18 @@ function renderQuestion() {
 function renderReady() {
   const name = state.answers.name;
   return `
-    <div class="book px-5 pb-7 pt-11 text-center md:px-8">
+    <div class="book px-5 pb-5 pt-10 text-center sm:pb-7 sm:pt-11 md:px-8">
       <span class="book-tab bg-amber">${icon('timer', 'h-4 w-4')}<span>${esc(t('ob1_readyEyebrow'))}</span></span>
-      <div class="intro-art bg-selection !w-[min(100%,190px)]">${ART.face}</div>
-      ${name ? `<p class="mt-6 font-semibold text-accent">${esc(t('ob1_hi').replace('{name}', name))}</p>` : ''}
-      <h2 id="screen-title" class="heading ${name ? 'mt-1' : 'mt-6'}" tabindex="-1">${esc(t('ob1_readyTitle'))}</h2>
+      <div class="intro-art bg-selection !w-[min(100%,190px)] max-sm:hidden">${ART.face}</div>
+      ${name ? `<p class="font-semibold text-accent sm:mt-6">${esc(t('ob1_hi').replace('{name}', name))}</p>` : ''}
+      <h2 id="screen-title" class="heading ${name ? 'mt-1' : 'sm:mt-6'}" tabindex="-1">${esc(t('ob1_readyTitle'))}</h2>
       <p class="mx-auto mt-2 max-w-md leading-relaxed text-ink/80">${esc(t('ob1_readyBody'))}</p>
-      <ol class="mx-auto mt-6 grid max-w-sm gap-2 text-left sm:max-w-none sm:grid-cols-3">
+      <ol class="mx-auto mt-5 grid max-w-sm gap-2 sm:mt-6 text-left sm:max-w-none sm:grid-cols-3">
         ${['ob1_readyB1', 'ob1_readyB2', 'ob1_readyB3']
           .map((k, i) => `<li class="flex items-center gap-3 rounded-corner bg-ink/[0.045] px-3 py-2.5 sm:flex-col sm:gap-1.5 sm:text-center"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber text-[13px] font-extrabold">${i + 1}</span><span class="text-label font-semibold">${esc(t(k))}</span></li>`)
           .join('')}
       </ol>
-      <button type="button" id="btn-enter" class="btn btn-primary btn-lg mt-7 min-w-[240px]">${icon('door-open', 'h-5 w-5')}${esc(t('ob1_enter'))}</button>
+      <div class="ob-actions mt-6 sm:mt-7"><button type="button" id="btn-enter" class="btn btn-primary btn-lg min-w-[240px] max-sm:w-full">${icon('door-open', 'h-5 w-5')}${esc(t('ob1_enter'))}</button></div>
     </div>`;
 }
 

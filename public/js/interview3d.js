@@ -3,6 +3,7 @@
 // cheeks and head pose are all driven by continuous parameters from face-model.js.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { faceTarget, easeFace, blinkAt, voiceEnvelope } from './face-model.js';
+import { fitFov } from './view-core.js';
 
 const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
 const matCache = new Map();
@@ -316,7 +317,7 @@ const ROOMS = {
     artwork(scene, 0.9, 1.75, -5.38);
     return {
       seats: [{ x: -1, z: -1.65, yaw: 0.18 }, { x: 0, z: -1.72 }, { x: 1, z: -1.65, yaw: -0.18 }],
-      cam: { pos: [0, 1.2, 0.35], look: [0, 1.0, -1.7], fov: 52 },
+      cam: { pos: [0, 1.2, 0.35], look: [0, 1.0, -1.7], fov: 52, hfov: 62 },
     };
   },
   // Group: the panel across the desk; three other candidates sit in a row with you, facing them.
@@ -357,7 +358,7 @@ const ROOMS = {
     }
     windowWall(scene, -3.18, -2.6);
     artwork(scene, 0.9, 1.75, -5.38);
-    return { seats, cands, cam: { pos: [0, 1.2, rowZ + 0.08], look: [0, 1.0, panelZ], fov: 56 } };
+    return { seats, cands, cam: { pos: [0, 1.2, rowZ + 0.08], look: [0, 1.0, panelZ], fov: 56, hfov: 64 } };
   },
 };
 
@@ -513,8 +514,8 @@ export function createInterviewStage(canvas, { format = 'oneOnOne', personality 
     const h = canvas.clientHeight || 360;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Portrait or narrow screens: widen the view so the interviewer still fits.
-    camera.fov = layout.cam.fov * (camera.aspect < 1.2 ? 1.35 : 1) * zoom;
+    // Portrait or narrow screens: widen the view so the interviewer (or the whole panel) still fits.
+    camera.fov = fitFov({ fov: layout.cam.fov, hfov: layout.cam.hfov, aspect: camera.aspect }) * zoom;
     camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize);

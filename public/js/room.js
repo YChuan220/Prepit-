@@ -7,7 +7,7 @@ import { getConfig, saveConfig, getProfile, saveSession, saveRecording, loadDeck
 import { bootPage, esc, icon, fmtTime, refreshIcons } from './ui.js';
 import { normalizeBank, planInterview, planRound, bankRules, randomIdsOf, questionText, FIELDS } from './questions.js';
 import { updateRegard, updateImpatience, PERSONALITY } from './face-model.js';
-import { runTour } from './spotlight.js';
+import { runTour, isPhoneTour } from './spotlight.js';
 import { CANDIDATES, turnOrder, candidateLine, shouldInterrupt, INTERRUPT, HAND_BACK, GROUP_TIME_FACTOR } from './group-core.js';
 
 const config = getConfig();
@@ -823,6 +823,7 @@ function handleEnd() {
 }
 
 /* ---------- the user's own material ---------- */
+const PHONE_UPRIGHT = matchMedia('(orientation: portrait) and (max-width: 767px)');
 let renderSlideTimer = null;
 async function setupSlides() {
   if (!config.deck) return;
@@ -834,7 +835,9 @@ async function setupSlides() {
     state.slides = state.deck.numPages;
     $('deck').hidden = false;
     $('slide-total').textContent = String(state.slides);
-    await showSlide(1);
+    // Upright phones have no room beside the interviewer: start with the slides folded away.
+    if (PHONE_UPRIGHT.matches) toggleDeck(false);
+    else await showSlide(1);
     new ResizeObserver(() => {
       clearTimeout(renderSlideTimer);
       renderSlideTimer = setTimeout(() => showSlide(state.slide), 120);
@@ -971,17 +974,21 @@ async function tour() {
   renderOverlay();
   renderHud();
   await new Promise((resolve) => {
-    runTour(
-      [
-        { target: null, title: t('rt_welcomeTitle'), body: t('rt_welcomeBody') },
-        { target: '#q-card', title: t('rt_qTitle'), body: t('rt_qBody') },
-        { target: '#btn-answer', title: t('rt_answerTitle'), body: t('rt_answerBody') },
+    const steps = [
+      { target: null, title: t('rt_welcomeTitle'), body: t('rt_welcomeBody') },
+      { target: '#q-card', title: t('rt_qTitle'), body: t('rt_qBody') },
+      { target: '#btn-answer', title: t('rt_answerTitle'), body: t('rt_answerBody') },
+    ];
+    // Phones get a shorter tour: the clock, the signals and leaving share the top row, so one step.
+    if (isPhoneTour()) steps.push({ target: '#hud-top', title: t('rt_hudTitle'), body: t('rt_hudBody') });
+    else {
+      steps.push(
         { target: '#time-box', title: t('rt_timeTitle'), body: t('rt_timeBody') },
         { target: '#eye-pill', title: t('rt_signalsTitle'), body: t('rt_signalsBody') },
         { target: '#btn-leave', title: t('rt_leaveTitle'), body: t('rt_leaveBody') },
-      ],
-      { onDone: resolve, doneLabel: t('rt_done') },
-    );
+      );
+    }
+    runTour(steps, { onDone: resolve, doneLabel: t('rt_done') });
   });
   state.touring = false;
   state.qi = -1;

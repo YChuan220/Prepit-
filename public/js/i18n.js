@@ -8,7 +8,7 @@ const dict = {
   skip: { en: 'Skip to content', zh: '跳到主要內容' },
 
   // Home
-  home_headline: { en: 'From preparation to presentation.', zh: 'From preparation to presentation.' },
+  home_headline: { en: 'From preparation to Execution.', zh: 'From preparation to Execution.' },
   home_subheadline: {
     en: 'Practice the interaction, not just the speech. Rehearse with a simulated audience that reacts in real time.',
     zh: '練習互動，而不只是演講。與模擬觀眾一起排練，即時反應。',
@@ -552,8 +552,6 @@ const dict = {
   iv_ansThinking: { en: 'The interviewer is thinking', zh: '面試官思考中' },
   iv_answerBtn: { en: 'Answer', zh: '回答' },
   iv_secLeft: { en: '{s} seconds left to answer', zh: '回答剩 {s} 秒' },
-  iv_rotateTitle: { en: 'Turn your phone sideways', zh: '請把手機轉成橫向' },
-  iv_rotateBody: { en: 'The interview room uses the full width of your screen.', zh: '面試練習室需要整個螢幕的寬度。' },
   iv_deck: { en: 'Your material', zh: '你的參考資料' },
   iv_deckHide: { en: 'Hide material', zh: '收起參考資料' },
   iv_deckShow: { en: 'Show material', zh: '打開參考資料' },
@@ -598,6 +596,8 @@ const dict = {
   rt_signalsBody: { en: 'These show what the camera sees right now. Everything is worked out on your device; nothing is uploaded.', zh: '這裡即時顯示鏡頭看到的狀態。全部在你的裝置上計算，不會上傳。' },
   rt_leaveTitle: { en: 'Leave any time', zh: '隨時可以離開' },
   rt_leaveBody: { en: 'Need a break? This pauses the interview first and asks before leaving.', zh: '需要暫停？按這裡會先暫停，確認後才離開。' },
+  rt_hudTitle: { en: 'Time, eyes, hands and leaving', zh: '時間、眼神、手勢與離開' },
+  rt_hudBody: { en: 'The top row shows the time left and what the camera sees, worked out on your phone and never uploaded. The ✕ pauses first and asks before you leave.', zh: '上方這排顯示剩下的時間，以及鏡頭看到的眼神與手勢，全部在你的手機上計算，不會上傳。按 ✕ 會先暫停，確認後才離開。' },
   rt_done: { en: 'Turn on camera', zh: '開啟鏡頭' },
 
   // Onboarding (v1): intro slides, one question per page, then the first interview

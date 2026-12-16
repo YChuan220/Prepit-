@@ -1,7 +1,7 @@
-# Prep! demo 動畫：分鏡 v0.8
+# Prep! demo 動畫：分鏡 v0.9
 
 - 規格：1920×1080、30 fps、**47.6 秒（24 小節、1428 格）**、正常速度、英文、無旁白（字卡）、有配樂與音效
-- 原則（Felix 12/16）：45–48 秒、只講三件事：**痛點 → 練習室（即時讀眼神手勢、三種形式、給分數）→ 計畫（排到面試日、每日任務、面試前的進步與準備清單、拿到 offer）**，最後 slogan 收尾。不用加速：音樂維持原速、畫面加速的話動畫會對不上拍子，所以用刪減
+- 原則（Felix 12/16）：45–48 秒、只講三件事：**痛點 → 練習室（即時讀眼神手勢、三種形式、給分數）→ 計畫（每日任務、面試前的進步與準備清單、沿著路徑走到面試日、拿到 offer）**，最後 slogan 收尾。不用加速：音樂維持原速、畫面加速的話動畫會對不上拍子，所以用刪減
 - 配樂：Mixkit 的「What About Action?」（Diego Nava，121 BPM，Mixkit 免費授權）。所有元件出現、轉場、游標點擊都對在拍點上（時間寫成 `b(拍數)`，見 `src/beat.ts`）。歌曲在和弦相同的小節第一拍剪接（`scripts/audio.mjs` 的 `SEGMENTS`）：前奏尾 → 主段（標誌落在主段第一拍）→ breakdown 的漸強 → **drop 打在白光上** → 歌曲本身的結尾
 - 音效（程式合成）：轉場 whoosh、游標點擊、標誌彈出 pop、警示音、分數與錄取的鈴聲
 - 不做「一頁一頁跳」：整支是一條連續的鏡頭，用圓形收合（iris）、3D 升起與翻面、放大鏡、色帶轉場、游標點擊串起來
@@ -43,10 +43,11 @@
 
 | 時間 | 畫面 | 字卡 |
 |---|---|---|
-| 0:30 | 三色色帶掀開 → 練習首頁一路捲到 Interview day | Get a plan, all the way to the interview day. |
-| 0:32 | 推近「Today's tasks」，游標按「I'm here」簽到 | Every day: check in and practice. |
-| 0:35 | 計畫頁從下方升起：「Before and after」卡（第一次 51 → 最新 70）＋準備清單，音樂漸強時游標一拍勾一項 | Days before: your progress and a prep list. |
-| 0:38 | 白光打在 drop 上；彩帶從中心四散，手機跳出錄取通知（Marketing Associate），後面有旋轉光芒 | Walk in ready. Walk out with the offer. |
+| 0:30 | 三色色帶掀開 → 推近「Today's tasks」，游標按「I'm here」簽到 | Every day: check in and practice. |
+| 0:32 | 計畫頁從下方升起：「Before and after」卡（第一次 51 → 最新 70）＋準備清單，一拍勾一項 | Days before: your progress and a prep list. |
+| 0:35 | 練習首頁的路徑（由下往上，現在這步在下面）整個往後倒成地面 | Your plan, step by step, to the interview day. |
+| 0:36 | 第一人稱沿著微彎的路徑往深處走：關卡變成 3D 踏墊（紫色麥克風＝今天、灰色鎖、旗子＝週末），每經過一個就被踩下、彈起、發光變成黃色打勾；一拍一個、愈走愈快，畫面慢慢變白 | （同上） |
+| 0:38 | 走到「Interview day」時白到底，打在 drop 上；彩帶、手機跳出錄取通知 | Walk in ready. Walk out with the offer. |
 | 0:41 | 紫色圓形展開 | — |
 
 ## 4. 結尾（0:42–0:48）

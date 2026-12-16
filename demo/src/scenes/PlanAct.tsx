@@ -1,5 +1,5 @@
-// Act 3 (6 bars): the path scrolls to interview day → the daily check-in → the prep list, ticked a beat at a time as
-// the music builds → flash → the offer ("Walk in ready"). Runs over the build of the breakdown (beats 0–16); the flash hits on the drop (beat 16).
+// Act 3 (6 bars): the daily check-in → the prep list (before and after, ticked a beat at a time) → the whole path,
+// which falls back into a floor you walk on, faster and faster, into the white → the offer ("Walk in ready"). Runs over the build of the breakdown (beats 0–16); the flash hits on the drop (beat 16).
 // Every cursor click lands on a beat. Timings in beats (b(n)).
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
@@ -11,6 +11,7 @@ import { clickAt, RECS, Rec, RecName } from '../recs';
 import { C } from '../theme';
 import sizes from '../../public/shots/sizes.json';
 import { Caption, frameH } from './RoomAct';
+import { PathWalk } from './PathWalk';
 import { Wipe } from './Wipe';
 
 const HOME_H = Math.round(((sizes as Record<string, number[]>)['practice-home-full']?.[1] ?? 4658) / 2);
@@ -30,6 +31,7 @@ function Screen({
   origin = { x: 720, y: 450 },
   tilt = 0,
   spin = 0,
+  pivot = '50% 50%',
   children,
 }: {
   w: number;
@@ -39,11 +41,12 @@ function Screen({
   origin?: { x: number; y: number };
   tilt?: number;
   spin?: number;
+  pivot?: string;
   children: React.ReactNode;
 }) {
   return (
     <div style={{ position: 'absolute', inset: 0, perspective: 2400 }}>
-      <div style={{ position: 'absolute', left: 960 - w / 2, top: y, transform: `rotateX(${tilt}deg) rotateY(${spin}deg)`, transformOrigin: '50% 50%' }}>
+      <div style={{ position: 'absolute', left: 960 - w / 2, top: y, transform: `rotateX(${tilt}deg) rotateY(${spin}deg)`, transformOrigin: pivot }}>
         <BrowserFrame width={w} url={url}>
           <div style={{ position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: `${(origin.x / 1440) * 100}% ${(origin.y / 900) * 100}%` }}>{children}</div>
         </BrowserFrame>
@@ -134,22 +137,25 @@ function Rays({ f, open }: { f: number; open: number }) {
 export function PlanAct() {
   const f = useCurrentFrame();
 
-  /* 1. the path (0–5): practice home scrolls to interview day */
-  const scroll = kf(f, [[b(1), 0], [b(4.25), Math.max(0, HOME_H - 900)]]);
-  /* 2. daily (4.25–10), checked in on beat 7 */
+  /* 1. daily (0–5): checked in on beat 3 */
   const daily = 'daily' as RecName;
   const dc = clickCentre(daily);
-  const dailyT = kf(f, [[b(5), 0], [b(7), clickAt(daily, 'checkin')], [b(9), RECS.daily.marks.end ?? 3000]], (x) => x);
-  const dailyZoom = kf(f, [[b(5), 1], [b(6.5), 2.1], [b(10), 2.1]]);
-  /* 3. the prep list (9.5–16), one tick a beat on 11–14 as the music builds */
+  const dailyT = kf(f, [[b(1), 0], [b(3), clickAt(daily, 'checkin')], [b(4.75), RECS.daily.marks.end ?? 3000]], (x) => x);
+  const dailyZoom = kf(f, [[b(0.75), 1], [b(2.25), 2.1], [b(6), 2.1]]);
+  /* 2. the prep list (4.5–10.75), one tick a beat on 6–9 */
   const prep = 'prep' as RecName;
-  const ticks = [0, 1, 2, 3].map((i) => [b(11 + i), clickAt(prep, `prep${i}`)] as [number, number]);
-  const prepT = kf(f, [[b(10), 0], ...ticks, [b(15.5), ticks[3][1] + 240]], (x) => x);
+  const ticks = [0, 1, 2, 3].map((i) => [b(6 + i), clickAt(prep, `prep${i}`)] as [number, number]);
+  const prepT = kf(f, [[b(5), 0], ...ticks, [b(10.5), ticks[3][1] + 240]], (x) => x);
   // framed so the "Before and after" card (first score → latest) and the whole prep list under it both show
-  const prepZoom = kf(f, [[b(9.5), 1], [b(11), 1.35], [b(17), 1.35]]);
-  const prepIn = prog(f, b(9.5), b(11));
+  const prepZoom = kf(f, [[b(4.5), 1], [b(6), 1.35], [b(11), 1.35]]);
+  const prepIn = prog(f, b(4.5), b(6));
+  /* 3. the whole path (9.75–11) → it falls back into a floor (10.75–12) → walk it, one pad a beat, faster and
+     faster as the music builds, into the white (Felix 12/16) */
+  const pathIn = prog(f, b(10), b(10.75));
+  const fall = prog(f, b(10.75), b(12), (x) => x * x * x);
+  const STOMPS = [12, 13, 14, 14.5, 15, 15.25, 15.5, 15.75, 16].map(b);
   /* 4. flash on the drop (16) → the offer → iris out (22–24) */
-  const flash = prog(f, b(15.25), b(16)) - prog(f, b(16.25), b(17.25));
+  const flash = prog(f, b(14), b(16), (x) => x * x) - prog(f, b(16.25), b(17.25)); // the walk fades to white
   const phone = usePop(b(17), { damping: 11 });
   const note = prog(f, b(18), b(18) + 16);
   // the notification bumps on beats 19 and 20
@@ -163,35 +169,35 @@ export function PlanAct() {
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
-      <Caption f={f} from={b(0.5)} to={b(4.5)} text="Get a plan, all the way to the interview day." highlight={['plan,']} size={64} />
-      <Caption f={f} from={b(4.75)} to={b(9.75)} text="Every day: check in and practice." highlight={['Every', 'day:']} size={64} />
-      <Caption f={f} from={b(10)} to={b(15.5)} text="Days before: your progress and a prep list." highlight={['progress', 'prep', 'list.']} size={64} />
+      <Caption f={f} from={b(0.5)} to={b(4.5)} text="Every day: check in and practice." highlight={['Every', 'day:']} size={64} />
+      <Caption f={f} from={b(4.75)} to={b(9.75)} text="Days before: your progress and a prep list." highlight={['progress', 'prep', 'list.']} size={64} />
 
-      {f < b(5) + 2 && (
-        <div style={{ position: 'absolute', inset: 0, opacity: 1 - prog(f, b(4.25), b(5)) }}>
-          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice">
-            <div style={{ position: 'absolute', left: 0, top: 0, width: '100%', transform: `translateY(${-scroll * ((screenW - 10) / 1440)}px)` }}>
-              <Img src={staticFile('shots/practice-home-full.jpg')} style={{ width: '100%', display: 'block' }} />
-            </div>
-          </Screen>
-        </div>
-      )}
-
-      {f >= b(4.25) && f < b(10.5) + 2 && (
-        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, b(4.25), b(5)) - prog(f, b(9.75), b(10.5)) }}>
-          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" zoom={dailyZoom} origin={{ x: dc.x, y: dc.y + 120 }} tilt={kf(f, [[b(4.25), 14], [b(5.75), 0]])}>
+      {f < b(5.25) + 2 && (
+        <div style={{ position: 'absolute', inset: 0, opacity: 1 - prog(f, b(4.5), b(5.25)) }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" zoom={dailyZoom} origin={{ x: dc.x, y: dc.y + 120 }}>
             <Rec name={daily} t={dailyT} cursor />
           </Screen>
         </div>
       )}
 
-      {f >= b(9.5) && f < b(16.75) && (
-        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, b(9.5), b(10.5)), transform: `translateY(${(1 - prepIn) * 500}px)` }}>
+      {f >= b(4.5) && f < b(10.75) + 2 && (
+        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, b(4.5), b(5.25)) - prog(f, b(9.75), b(10.25)), transform: `translateY(${(1 - prepIn) * 500}px)` }}>
           <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" zoom={prepZoom} origin={{ x: 1440, y: 610 }} tilt={(1 - prepIn) * 30}>
             <Rec name={prep} t={prepT} cursor />
           </Screen>
         </div>
       )}
+
+      {f >= b(11.25) && f < b(16.5) && <PathWalk f={f} start={b(11.25)} stomps={STOMPS} opacity={prog(f, b(11.25), b(12))} />}
+
+      {f >= b(9.75) && f < b(12) && (
+        <div style={{ position: 'absolute', inset: 0, opacity: pathIn * (1 - prog(f, b(11.5), b(12))), transform: `scale(${0.94 + 0.06 * pathIn})` }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" tilt={fall * 78} pivot="50% 100%">
+            <Img src={staticFile('shots/practice-home.jpg')} style={{ width: '100%', display: 'block' }} />
+          </Screen>
+        </div>
+      )}
+      <Caption f={f} from={b(10)} to={b(15.5)} text="Your plan, step by step, to the interview day." highlight={['plan,', 'interview', 'day.']} size={64} />
 
       {f >= b(15.75) && (
         <AbsoluteFill style={{ background: C.selection }}>

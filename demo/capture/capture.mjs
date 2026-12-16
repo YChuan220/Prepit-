@@ -258,10 +258,14 @@ await shot('plan-overview', { wait: 1200 });
 /* ---------- 5. free practice: group, then panel ---------- */
 async function freePractice(format) {
   await page.goto(`${BASE}/practice`);
-  await page.locator('#free-form').waitFor();
-  await page.locator(`label:has(input[name="format"][value="${format}"])`).click();
-  await page.locator('label:has(input[name="min"][value="1"])').click();
-  await page.locator('#free-form button[type="submit"]').click();
+  // The home's card row (12/16): free practice is the second card; on a wide screen its choices sit on the card.
+  await page.locator('#free-inline').waitFor({ state: 'attached' });
+  await page.locator('#free').scrollIntoViewIfNeeded();
+  await page.locator('[data-card="free"]').click().catch(() => {});
+  await sleep(600);
+  await page.locator(`#free-inline label:has(input[name="format"][value="${format}"])`).click();
+  await page.locator('#free-inline label:has(input[name="min"][value="1"])').click();
+  await page.locator('#free [data-free="start"]').click();
   await enterRoom(format);
 }
 

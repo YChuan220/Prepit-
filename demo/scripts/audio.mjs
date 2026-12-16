@@ -59,13 +59,14 @@ const SFX = [
   [S.formats + 16.5, 'ding', 0.3], // scores ringed
   [S.formats + 24, 'whoosh', 0.45], // wipe
   // Act 3
-  [S.plan + 5, 'whoosh', 0.25], // daily
-  [S.plan + 7, 'click', 0.5], // check in
-  [S.plan + 10.5, 'whoosh', 0.25], // prep list
-  [S.plan + 11, 'click', 0.5], // one tick a beat
-  [S.plan + 12, 'click', 0.5],
-  [S.plan + 13, 'click', 0.5],
-  [S.plan + 14, 'click', 0.5],
+  [S.plan + 3, 'click', 0.5], // check in
+  [S.plan + 5.5, 'whoosh', 0.25], // prep list
+  [S.plan + 6, 'click', 0.5], // one tick a beat
+  [S.plan + 7, 'click', 0.5],
+  [S.plan + 8, 'click', 0.5],
+  [S.plan + 9, 'click', 0.5],
+  [S.plan + 11.75, 'whoosh', 0.4], // the path falls back into a floor
+  ...[12, 13, 14, 14.5, 15, 15.25, 15.5, 15.75].map((x, i) => [S.plan + x, 'pop', 0.28 + i * 0.02]), // a stamp per pad
   [S.plan + 16, 'riser', 0.45], // flash on the drop
   [S.plan + 17, 'pop', 0.4], // confetti bursts
   [S.plan + 17, 'chime', 0.4], // the offer

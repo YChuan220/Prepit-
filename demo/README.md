@@ -1,6 +1,6 @@
 # Prep! demo video
 
-A ~72 s product demo (v0.5: one pain → the practice room → the plan → the ending, as one continuous shot, cut to music) made with [Remotion](https://www.remotion.dev/). Story and scene list: [`STORYBOARD.md`](STORYBOARD.md).
+A 40 s product demo (v0.6: one pain → the practice room → the plan → the slogan, as one continuous shot, cut to music) made with [Remotion](https://www.remotion.dev/). Story and scene list: [`STORYBOARD.md`](STORYBOARD.md).
 
 ## Run
 
@@ -32,8 +32,9 @@ frame of beat n in a scene), `src/timeline.ts` places each act on the bars of th
 transition and cursor click in `src/scenes/*.tsx` is written as `b(…)`. To move something, move it by whole or half
 beats and it stays on the music.
 
-`scripts/audio.mjs` builds `public/audio/mix.wav`: it downloads the music on first run, starts it at song bar 4 (so the brand lands
-on the main section and the offer on the drop), plays it to song bar 36, jumps to the song's outro (bar 52) so the music ends with the video, and adds synthesised sound effects (whoosh,
+`scripts/audio.mjs` builds `public/audio/mix.wav`: it downloads the music on first run and cuts the song together at downbeats
+where the chords match (`SEGMENTS`: the brand lands on the main section, the offer on the drop, the slogan on the
+song's own ending) so the music ends with the video, and adds synthesised sound effects (whoosh,
 click, pop, chime) on the beats listed in its `SFX` table.
 
 Music: "What About Action?" by Diego Nava from [Mixkit](https://mixkit.co/free-stock-music/), under the Mixkit Stock
@@ -47,7 +48,7 @@ The captured footage (`public/rec`, `public/shots`) is not in git, so on a fresh
 (the site must be running on http://localhost:5173). Then, in `demo/`:
 
 ```bash
-npm run render         # → demo/out/prep-demo.mp4 (1920×1080, 30 fps, ~72 s with sound, ~20 MB, takes a few minutes)
+npm run render         # → demo/out/prep-demo.mp4 (1920×1080, 30 fps, ~40 s with sound, ~10 MB, takes a few minutes)
 ```
 
 The file is small enough to send by LINE, email or Google Drive.

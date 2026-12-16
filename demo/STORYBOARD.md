@@ -1,50 +1,63 @@
-# Prep! demo 動畫：分鏡 v0.5
+# Prep! demo 動畫：分鏡 v0.6
 
-- 規格：1920×1080、30 fps、約 72 秒（2172 格）、英文、無旁白（字卡）、有配樂與音效
-- 配樂：Mixkit 的「What About Action?」（Diego Nava，121 BPM，Mixkit 免費授權）。所有元件出現、轉場、游標點擊都對在拍點上（時間寫成 `b(拍數)`，見 `src/beat.ts`）。歌曲段落：前奏 0–8 小節、主段 8–24、安靜的 breakdown 24–32、**第 32 小節爆發（drop）**，之後接到歌曲的尾奏。影片從歌曲第 4 小節開始（影片第 v 小節＝歌曲第 v+4 小節）（剪接見 `scripts/audio.mjs`）
-- 音效（程式合成）：轉場 whoosh、游標點擊、標誌彈出 pop、分數與錄取的鈴聲
-- 四段：**開場（一個痛點）→ 臨場練習 → 計畫建立與完成 → 結尾**（Felix 2026-12-15 定；12/16 開場濃縮成一個痛點，其他痛點改在簡報 Problem 頁講，重點放在練習與計畫）
-- 不做「一頁一頁跳」：整支是一條連續的鏡頭，用推近／拉遠、橫移、3D 傾斜的畫面、圓形展開（iris）、放大鏡、翻牌、游標點擊串起來
+- 規格：1920×1080、30 fps、**39.7 秒（20 小節、1190 格）**、正常速度、英文、無旁白（字卡）、有配樂與音效
+- 原則（Felix 12/16）：最多 40 秒、只講三件事：**痛點 → 練習室（即時讀眼神手勢、給分數）→ 計畫（設日期、每日任務、拿到 offer）**，最後 slogan 收尾。不用加速：音樂維持原速、畫面加速的話動畫會對不上拍子，所以用刪減
+- 配樂：Mixkit 的「What About Action?」（Diego Nava，121 BPM，Mixkit 免費授權）。所有元件出現、轉場、游標點擊都對在拍點上（時間寫成 `b(拍數)`，見 `src/beat.ts`）。歌曲在和弦相同的小節第一拍剪接（`scripts/audio.mjs` 的 `SEGMENTS`）：前奏尾 → 主段（標誌落在主段第一拍）→ breakdown 的漸強 → **drop 打在白光上** → 歌曲本身的結尾
+- 音效（程式合成）：轉場 whoosh、游標點擊、標誌彈出 pop、警示音、分數與錄取的鈴聲
+- 不做「一頁一頁跳」：整支是一條連續的鏡頭，用圓形收合（iris）、3D 升起與翻面、放大鏡、色帶轉場、游標點擊串起來
 - 瀏覽器框上方不顯示網址；所有瀏覽器框下緣離畫面底部約 100 px（Felix 12/16）
-- 產品畫面都是真實網站（`capture/capture.mjs` 照流程錄：first-run、一對一、多對一、團體、成果頁、每日任務、準備清單）；人物與痛點、錄取那一幕是插畫
+- 產品畫面都是真實網站（`capture/capture.mjs` 照流程錄）；人物、痛點與錄取那一幕是插畫
 - 每一幕一個檔：`src/scenes/*.tsx`；時間軸在 `src/timeline.ts`
 
-## 1. 開場（0:00–0:08，前奏後半 4 小節）：一個痛點
+| 影片小節 | 時間 | 段落 | 歌曲小節 |
+|---|---|---|---|
+| 0–3 | 0:00–0:06 | 1. 痛點 | 5–8（前奏尾） |
+| 3–11 | 0:06–0:22 | 2. 練習室＋分數 | 8–16（主段） |
+| 11–17 | 0:22–0:34 | 3. 計畫 → offer | 24、29–34（breakdown 漸強 → drop） |
+| 17–20 | 0:34–0:40 | 4. 結尾 | 53–56（歌曲結尾） |
+
+## 1. 痛點（0:00–0:06）
 
 | 時間 | 畫面 | 字卡 |
 |---|---|---|
-| 0:00 | 三張筆記卡飛進來、一拍一張打勾 | You know what to say. |
-| 0:02 | 推近到對著筆記練習的人；右邊清單一拍一項：Content ✓、Eye contact ✗、Gestures ✗ | Practising alone, you only rehearse the words. |
-| 0:04 | 小節第一拍：紅色警示膠囊「0 feedback beyond your words」，連三拍閃紅框、晃動、畫面四周泛紅，配警示音；人物冒汗 | Nobody tells you how you come across. |
-| 0:07 | 紫色圓形從中間收合，主段第一拍接 Prep! 標誌 | — |
+| 0:00 | 對著筆記練習的人；右邊清單一拍一項：Content ✓、Eye contact ✗、Gestures ✗ | Practising alone, you only rehearse the words. |
+| 0:02 | 小節第一拍：紅色警示膠囊「0 feedback beyond your words」連三拍閃紅框、晃動、畫面四周泛紅，配警示音；人物冒汗 | Nobody tells you how you come across. |
+| 0:05 | 紫色圓形從中間收合 | — |
 
-## 2. 臨場練習（0:08–0:40，主段 16 小節）
-
-| 時間 | 畫面 | 字卡 |
-|---|---|---|
-| 0:08 | 主段第一拍：紫底，Prep! 標誌彈出 | A practice room that tells you the truth. |
-| 0:10 | 3D 傾斜的瀏覽器從下方升起、轉正：一對一練習室（真實錄影），題目卡出現 | A real interview room, right in your browser. |
-| 0:14 | 畫面左移，右邊滑進「你的鏡頭」卡（插畫：臉上的偵測點、視線、手的框）。低頭看稿 → 放大鏡對準 HUD「Looking down」→ 面試官皺眉；抬頭看鏡頭、有手勢 →「Eyes on the interviewer」「Gesturing」→ 面試官微笑點頭 | Your camera reads your eye contact and gestures… …and the interviewer reacts. |
-| 0:21 | 推近面試官的臉，旁邊浮出題目卡上的情緒「Mood: looks interested」 | Read the room. Adjust what you say. |
-| 0:26 | 畫面縮小成三張 3D 卡片的輪播（cover flow）：1-on-1／多對一（三位面試官）／團體（其他面試者搶話、字幕）；轉到多對一、團體時那張卡片放大到眼前再退回；卡片下方不放標籤（字卡已說明） | 1-on-1. Panel. Group. |
-| 0:35 | 團體那張翻面變成成果頁（真實畫面）：框出分數，再捲到「Work on: Eye contact」 | Every session: your eyes and hands, scored. …and the one thing to work on next. |
-
-## 3. 計畫建立與完成（0:40–1:01，breakdown → drop）
+## 2. 練習室＋分數（0:06–0:22）
 
 | 時間 | 畫面 | 字卡 |
 |---|---|---|
-| 0:40 | 斜向三色色帶掀開 → 計畫表單（真實畫面），游標選日期、按「Save my plan」 | Set your interview date. |
-| 0:44 | 練習首頁往下捲，一路捲到 Interview day | Get a plan: week by week, all the way to the day. |
-| 0:48 | 倒數膠囊從 28 跳到 3 天 → 推近「Today's tasks」，游標按「I'm here」簽到，本週火焰點亮 | Every day: check in, one session, a one-minute drill. |
-| 0:52 | 計畫頁的準備清單，音樂漸強時游標一拍勾一項 | Days before: a prep list. Nothing left to chance. |
-| 0:55 | 白光正好打在 drop 上；彩帶從畫面中心四散（不擋上方字卡），手機的錄取通知撐出手機外、後面有旋轉光芒 → 插畫：舉手歡呼、手機跳出錄取通知（Marketing Associate）、彩帶，紫色圓形展開 | Walk in ready. Walk out with the offer. |
+| 0:06 | 主段第一拍：紫底，Prep! 標誌彈出 | A practice room that tells you the truth. |
+| 0:08 | 紫色往上滑走，3D 傾斜的瀏覽器升起、轉正：一對一練習室（真實錄影） | — |
+| 0:09 | 畫面左移，右邊滑進「你的鏡頭」卡；低頭看稿 → 放大鏡對準 HUD「Looking down」、Hands still | Your camera reads your eye contact and gestures… |
+| 0:13 | 抬頭、有手勢 →「Eyes on the interviewer」「Gesturing」，面試官反應 | …and the interviewer reacts, like a real one. |
+| 0:18 | 畫面回到中間翻面，變成成果頁（真實畫面），框出分數 | After every session: your eyes and hands, scored. |
 
-## 4. 結尾（1:01–1:12，歌曲尾奏）
+## 3. 計畫 → offer（0:22–0:34）
 
 | 時間 | 畫面 | 字卡 |
 |---|---|---|
-| 1:01 | 紫底核心價值，紫色再收成 Prep! 標誌方塊 | No more guessing. Know exactly what to fix — before it matters. |
-| 1:06 | 標誌、slogan（落在小節第一拍）；「Let’s prep!」按鈕彈出，游標滑上去在小節第一拍按下：按鈕壓進陰影再放大跳出，外圈波紋和一圈小彩條 | **From preparation to Execution.** 按鈕「Let’s prep!」 |
+| 0:22 | 三色色帶掀開 → 計畫表單（真實畫面），游標選日期、按「Save my plan」 | Set your interview date. |
+| 0:25 | 練習首頁一路捲到 Interview day | Get a plan, all the way to the day. |
+| 0:27 | 推近「Today's tasks」，游標按「I'm here」簽到 | Every day: check in and practise. |
+| 0:30 | 白光打在 drop 上；彩帶從中心四散，手機跳出錄取通知（Marketing Associate），後面有旋轉光芒 | Walk in ready. Walk out with the offer. |
+| 0:33 | 紫色圓形展開 | — |
+
+## 4. 結尾（0:34–0:40）
+
+| 時間 | 畫面 | 字卡 |
+|---|---|---|
+| 0:34 | 紫色收成 Prep! 標誌方塊，slogan 落下 | **From preparation to Execution.** |
+| 0:36 | 「Let’s prep!」按鈕彈出，游標滑上去在最後一個小節第一拍按下：按鈕壓進陰影再放大跳出，外圈波紋和一圈小彩條 | 按鈕「Let’s prep!」 |
+
+## 為了 40 秒拿掉的（git 歷史可找回）
+
+- 「You know what to say」筆記卡、朋友與時間兩個痛點
+- 「A real interview room」字卡、推近面試官的臉（Read the room）
+- 1-on-1／多對一／團體 三種形式的輪播、成果頁的「下一個要練的」
+- 倒數天數、準備清單
+- 結尾的「No more guessing」核心價值字卡
 
 ## 待 Felix 決定
 
@@ -52,4 +65,4 @@
 - 要不要換成真人畫中畫（目前「你的鏡頭」是插畫，眼神是模擬訊號）
 - 痛點的情境是示意，不是訪談來的真實故事
 - 錄取那一幕是插畫示意，不代表真實使用者成果
-- 計畫那段的示範資料：使用者 Alex 前四天都有簽到（擷取腳本寫進 localStorage），面試日設成三天後，讓倒數與準備清單出現
+- 計畫那段的示範資料：使用者 Alex 前四天都有簽到（擷取腳本寫進 localStorage），面試日設成三天後

@@ -4,16 +4,16 @@ import { b, FPS } from './beat';
 
 export { FPS };
 
-// [first bar, end bar) of the video. The music starts at song bar 4 (SONG_BAR), so video bar v plays song bar v + 4:
-// the second half of the intro under the opening, the main section (song 8–24) from the brand, the quiet breakdown
-// (24–32) under the plan, the drop (32) on the flash, then (cut in scripts/audio.mjs) the song's outro.
-export const SONG_BAR = 4;
+// [first bar, end bar) of the video: 20 bars = 39.7 s (Felix 12/16: 40 s at most, three things: the pain, the
+// practice room, the plan). The music is cut together in scripts/audio.mjs (SEGMENTS): the end of the intro under the
+// pain, the main section from the brand, the build of the breakdown under the plan, the drop on the flash, and the
+// song's own ending under the slogan.
 const BARS = [
-  { id: 'opening', from: 0, to: 4 }, // 0:00 Act 1: one pain: alone, no feedback beyond your words
-  { id: 'room', from: 4, to: 13 }, // 0:08 Act 2: brand on the first beat of the main section, the room, feedback
-  { id: 'formats', from: 13, to: 20 }, // 0:26 Act 2: 1-on-1, panel, group → the result
-  { id: 'plan', from: 20, to: 31 }, // 0:40 Act 3: plan, daily tasks, prep list over the breakdown; the offer on the drop
-  { id: 'ending', from: 31, to: 36.5 }, // 1:01 Act 4: core value and slogan over the outro
+  { id: 'opening', from: 0, to: 3 }, // 0:00 one pain: alone, no feedback beyond your words
+  { id: 'room', from: 3, to: 9 }, // 0:06 brand on the main section's first beat; the room reads eyes and gestures
+  { id: 'result', from: 9, to: 11 }, // 0:18 the room flips into the result: scored
+  { id: 'plan', from: 11, to: 17 }, // 0:22 date → plan to the day → daily check-in; the offer on the drop (bar 15)
+  { id: 'ending', from: 17, to: 20 }, // 0:34 slogan, "Let's prep!" clicked
 ] as const;
 
 export type SceneId = (typeof BARS)[number]['id'];

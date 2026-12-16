@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile } from 'remotion';
 import { Ending } from './scenes/Ending';
-import { Formats } from './scenes/Formats';
+import { Result } from './scenes/Result';
 import { Opening } from './scenes/Opening';
 import { PlanAct } from './scenes/PlanAct';
 import { RoomAct } from './scenes/RoomAct';
@@ -13,7 +13,7 @@ loadFonts();
 const VIEW: Record<SceneId, React.FC> = {
   opening: Opening,
   room: RoomAct,
-  formats: Formats,
+  result: Result,
   plan: PlanAct,
   ending: Ending,
 };

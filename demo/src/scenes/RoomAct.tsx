@@ -1,6 +1,7 @@
-// Act 2a: purple → Prep! → a 3D-tilted browser rises into the one-on-one room → the camera card slides in and a
-// magnifier follows the HUD while the interviewer reacts → push in on the interviewer's face → back out.
-// Starts on the first beat of the main section (bar 8); timings in beats (b(n)).
+// Act 2 (6 bars): purple → Prep! → a 3D-tilted browser rises into the one-on-one room → the camera card slides in
+// and a magnifier follows the HUD: looking down at notes, then eyes up and gesturing while the interviewer reacts →
+// the frame settles back to the centre for Result to flip it over. Starts on the first beat of the main section;
+// timings in beats (b(n)).
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { WebcamView } from '../art';
@@ -29,15 +30,15 @@ export function RoomAct() {
   const f = useCurrentFrame();
   const M = { start: mark('oneonone', 'start') || 300, waiting: mark('oneonone', 'waiting'), answer: mark('oneonone', 'answer'), eyesOn: mark('oneonone', 'eyesOn'), end: mark('oneonone', 'end') };
   // Recording time for this frame (sped up through the question, about real time while answering). The click on
-  // "answer" lands on beat 14.
+  // "answer" lands on beat 9, eyes come up on beat 14.
   const t = kf(
     f,
     [
-      [b(6), 0],
-      [b(11.5), M.waiting - 300],
-      [b(14), clickAt('oneonone', 'answer') || M.answer],
-      [b(20.5), M.eyesOn],
-      [b(34), Math.min(M.end - 200, M.eyesOn + 7600)],
+      [b(4.5), 0],
+      [b(7), M.waiting - 300],
+      [b(9), clickAt('oneonone', 'answer') || M.answer],
+      [b(14), M.eyesOn],
+      [b(24), Math.min(M.end - 200, M.eyesOn + 5000)],
     ],
     (x) => x,
   );
@@ -46,28 +47,26 @@ export function RoomAct() {
 
   /* brand */
   const logo = usePop(0, { damping: 9 });
-  const word = usePop(b(1));
-  const tag = prog(f, b(2), b(2) + 14);
-  const curtain = prog(f, b(4), b(6)); // purple slides up and away
+  const word = usePop(b(0.75));
+  const tag = prog(f, b(1.5), b(1.5) + 14);
+  const curtain = prog(f, b(3), b(4.5)); // purple slides up and away
   /* frame */
-  const rise = prog(f, b(4.5), b(7.5));
+  const rise = prog(f, b(3.25), b(5.5));
   // (Felix 12/16: the frames sat too low; they now end ~100 px above the bottom)
-  const left = kf(f, [[0, 340], [b(11.5), 340], [b(13.5), 70], [b(25.5), 70], [b(27.5), 340]]);
-  const width = kf(f, [[0, 1240], [b(11.5), 1240], [b(13.5), 1140], [b(25.5), 1140], [b(27.5), 1240]]);
-  const top = kf(f, [[0, 150], [b(11.5), 150], [b(13.5), 170], [b(25.5), 170], [b(27.5), 150]]);
+  const left = kf(f, [[0, 340], [b(6), 340], [b(7.5), 70], [b(20), 70], [b(21.5), 340]]);
+  const width = kf(f, [[0, 1240], [b(6), 1240], [b(7.5), 1140], [b(20), 1140], [b(21.5), 1240]]);
+  const top = kf(f, [[0, 150], [b(6), 150], [b(7.5), 170], [b(20), 170], [b(21.5), 150]]);
   const tiltX = (1 - rise) * 38;
-  const push = kf(f, [[b(26.5), 1], [b(28.5), 2.3], [b(33.75), 2.45], [b(35.75), 1]]);
+  const push = 1;
   /* camera card + magnifier */
-  const cam = prog(f, b(12), b(14)) - prog(f, b(25), b(26.5));
-  const lens = prog(f, b(14.5), b(14.5) + 16) - prog(f, b(24.5), b(25.5));
+  const cam = prog(f, b(6), b(7.5)) - prog(f, b(19.5), b(21));
+  const lens = prog(f, b(8), b(8) + 16) - prog(f, b(19), b(20));
   const ch = contentH(width);
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
-      <Caption f={f} from={b(6)} to={b(11.5)} text="A real interview room, right in your browser." highlight={['real']} />
-      <Caption f={f} from={b(12)} to={b(20)} text="Your camera reads your eye contact and gestures…" highlight={['eye', 'contact', 'gestures…']} size={58} />
-      <Caption f={f} from={b(20)} to={b(26.25)} text="…and the interviewer reacts, like a real one." highlight={['reacts,']} size={58} />
-      <Caption f={f} from={b(26.5)} to={b(36) + 6} text="Read the room. Adjust what you say." highlight={['Adjust']} />
+      <Caption f={f} from={b(5.5)} to={b(14)} text="Your camera reads your eye contact and gestures…" highlight={['eye', 'contact', 'gestures…']} size={58} />
+      <Caption f={f} from={b(14)} to={b(22)} text="…and the interviewer reacts, like a real one." highlight={['reacts,']} size={58} />
 
       {/* the room */}
       <div style={{ position: 'absolute', inset: 0, perspective: 2200 }}>
@@ -83,7 +82,7 @@ export function RoomAct() {
         >
           <BrowserFrame width={width} url="letsprepit.vercel.app/room">
             <div style={{ position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 40%' }}>
-              <Rec name="oneonone" t={t} cursor={f < b(26.5)} />
+              <Rec name="oneonone" t={t} cursor={f < b(20)} />
             </div>
           </BrowserFrame>
           {/* magnifier over the HUD pills */}
@@ -135,17 +134,8 @@ export function RoomAct() {
         </div>
       )}
 
-      {/* close-up callout */}
-      {f > b(28) - 1 && f < b(33) + 13 && (
-        <div style={{ position: 'absolute', left: 1240, top: 470, transform: `scale(${prog(f, b(28), b(28) + 14)}) rotate(3deg)`, opacity: 1 - prog(f, b(33), b(33) + 12) }}>
-          <Chip bg={C.mint} size={36} icon={<Icon name="eye" size={38} />}>
-            Mood: looks interested
-          </Chip>
-        </div>
-      )}
-
       {/* brand on purple, then the purple slides away */}
-      {f < b(6) + 4 && (
+      {f < b(4.5) + 4 && (
         <AbsoluteFill style={{ background: C.accent, transform: `translateY(${-curtain * 110}%)`, borderBottom: `8px solid ${C.outline}`, alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 44 }}>
             <div style={{ transform: `scale(${logo}) rotate(${(1 - logo) * -30}deg)` }}>

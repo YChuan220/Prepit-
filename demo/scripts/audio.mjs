@@ -23,58 +23,55 @@ const FPS = 30;
 const FPB = (FPS * 60) / BPM;
 const SONG_DOWNBEAT = 0.005; // s: the song's first downbeat
 
-// The video: 36.5 bars (see src/timeline.ts). The music starts at song bar 4 (SONG_BAR), plays straight to song bar
-// 36 (video bar 32), then jumps to its outro at bar 52 (bars 35 and 51 carry the same chords, so the cut is
-// seamless), which ends at song bar 56 = video bar 36.
-const SONG_BAR = 4;
-const VIDEO_BARS = 36.5;
-const CUT_AT = 32 * 4; // video beat
+// The video: 20 bars (see src/timeline.ts), cut from the song at downbeats where the chords match (chroma similarity
+// of the bars on either side of each cut, measured on the song):
+//   video  0–11  ← song  5–16  end of the intro under the pain, the main section from the brand (bar 8)
+//   video 11–12  ← song 24      the start of the quiet breakdown (song 15/23: 0.979, the song's own turn into it)
+//   video 12–17  ← song 29–34   the build, the drop (32) on the flash at video bar 15 (24/28: 0.984, 25/29: 0.928)
+//   video 17–20  ← song 53–56   the song's own ending under the slogan (33/52: 0.978, 34/53: 0.983)
+const SEGMENTS = [
+  [0, 5],
+  [11, 24],
+  [12, 29],
+  [17, 53],
+]; // [video bar, song bar] where each stretch starts
+const VIDEO_BARS = 20;
 
 // Scene starts in beats (bars × 4), as in src/timeline.ts.
-const S = { opening: 0, room: 16, formats: 52, plan: 80, ending: 124 };
+const S = { opening: 0, room: 12, result: 36, plan: 44, ending: 68 };
 
 // Sound effects: [beat, sound, gain]. Beats are the scene start + the beat used in that scene's code.
 // whoosh/riser: the loudest moment sits on the beat. click/pop/ding/chime: the attack sits on the beat.
 const SFX = [
   // Act 1
-  [S.opening + 4, 'whoosh', 0.3], // from the notes to the desk
-  [S.opening + 8, 'pop', 0.35], // "0 feedback beyond your words" lands
-  [S.opening + 9, 'alert', 0.3], // … and goes off, three beats
-  [S.opening + 10, 'alert', 0.25],
-  [S.opening + 11, 'alert', 0.2],
-  [S.opening + 16, 'whoosh', 0.45], // purple iris closes
-  // Act 2a
+  [S.opening + 4, 'pop', 0.35], // "0 feedback beyond your words" lands
+  [S.opening + 5, 'alert', 0.3], // … and goes off, three beats
+  [S.opening + 6, 'alert', 0.25],
+  [S.opening + 7, 'alert', 0.2],
+  [S.opening + 12, 'whoosh', 0.45], // purple iris closes
+  // Act 2
   [S.room + 0, 'pop', 0.45], // the Prep! tile
-  [S.room + 5.5, 'whoosh', 0.35], // purple slides away, the room rises
-  [S.room + 14, 'click', 0.55], // "answer"
-  [S.room + 28, 'whoosh', 0.3], // push in on the interviewer
-  // Act 2b
-  [S.formats + 8, 'whoosh', 0.35], // carousel → panel
-  [S.formats + 14, 'whoosh', 0.35], // carousel → group
-  [S.formats + 20, 'whoosh', 0.4], // flip into the result
-  [S.formats + 21.5, 'ding', 0.3], // scores ringed
-  [S.formats + 28, 'whoosh', 0.45], // wipe
+  [S.room + 4, 'whoosh', 0.35], // purple slides away, the room rises
+  [S.room + 9, 'click', 0.55], // "answer"
+  [S.result + 1, 'whoosh', 0.4], // flip into the result
+  [S.result + 2, 'ding', 0.3], // scores ringed
+  [S.result + 8, 'whoosh', 0.45], // wipe
   // Act 3
-  [S.plan + 4, 'click', 0.5], // date
-  [S.plan + 6, 'click', 0.5], // save
-  [S.plan + 9, 'whoosh', 0.25], // the path
-  [S.plan + 18, 'whoosh', 0.25], // daily
-  [S.plan + 21, 'click', 0.5], // check in
-  [S.plan + 25, 'whoosh', 0.25], // prep list
-  [S.plan + 26, 'click', 0.5],
-  [S.plan + 27, 'click', 0.5],
-  [S.plan + 28, 'click', 0.5],
-  [S.plan + 29, 'click', 0.5],
-  [S.plan + 32, 'riser', 0.45], // flash on the drop
-  [S.plan + 33, 'pop', 0.4], // confetti bursts
-  [S.plan + 33, 'chime', 0.4], // the offer
-  [S.plan + 44, 'whoosh', 0.45], // iris to purple
+  [S.plan + 3, 'click', 0.5], // date
+  [S.plan + 4.5, 'click', 0.5], // save
+  [S.plan + 6.5, 'whoosh', 0.25], // the path
+  [S.plan + 10.75, 'whoosh', 0.25], // daily
+  [S.plan + 13, 'click', 0.5], // check in
+  [S.plan + 16, 'riser', 0.45], // flash on the drop
+  [S.plan + 17, 'pop', 0.4], // confetti bursts
+  [S.plan + 17, 'chime', 0.4], // the offer
+  [S.plan + 24, 'whoosh', 0.45], // iris to purple
   // Act 4
-  [S.ending + 9.5, 'whoosh', 0.35], // purple shrinks into the tile
-  [S.ending + 9.5, 'pop', 0.4],
-  [S.ending + 13, 'pop', 0.3], // the "Let’s prep!" button
-  [S.ending + 16, 'click', 0.6], // … gets clicked
-  [S.ending + 16, 'pop', 0.4], // … and jumps out
+  [S.ending + 1.75, 'whoosh', 0.35], // purple shrinks into the tile
+  [S.ending + 1.75, 'pop', 0.4],
+  [S.ending + 4.5, 'pop', 0.3], // the "Let’s prep!" button
+  [S.ending + 8, 'click', 0.6], // … gets clicked
+  [S.ending + 8, 'pop', 0.4], // … and jumps out
 ];
 
 /* ---------- sound effects ---------- */
@@ -222,62 +219,51 @@ await ensureMusic();
 const [mL, mR] = decode(MUSIC);
 const MUSIC_GAIN = 0.72;
 
-/**
- * The soundtrack for video bars [fromBar, toBar) played at `speed`× (the music always at its own tempo, so at 2×
- * every old beat lands on an eighth note and every old bar on a half bar). The music starts at song bar `songBar`
- * and, where the video reaches bar 36, jumps to song bar `jumpTo`. Sound effects follow the video.
- */
-function buildMix({ fromBar = 0, toBar = VIDEO_BARS, speed = 1, songBar = SONG_BAR, jumpTo = 52, fadeIn = 0.02, fadeOutS = 1.2 }) {
-  const srcFrames = Math.round(toBar * 4 * FPB) - Math.round(fromBar * 4 * FPB);
-  const N = Math.round((Math.ceil(srcFrames / speed) / FPS) * SR);
+/** The soundtrack: the song cut together by SEGMENTS, plus the sound effects. */
+function buildMix() {
+  const N = Math.round((Math.round(VIDEO_BARS * 4 * FPB) / FPS) * SR);
   const L = new Float32Array(N);
   const R = new Float32Array(N);
-  const cutBar = (CUT_AT / 4 - fromBar) / speed; // the video's bar 36, in output bars
-  // the cut sits 12 ms before the downbeat, with a 10 ms equal-power crossfade, so the drum hit stays whole
-  const cut = Math.round((cutBar * 4 * BEAT + SONG_DOWNBEAT - 0.012) * SR);
-  const off1 = Math.round(songBar * 4 * BEAT * SR);
-  const off2 = Math.round((jumpTo - cutBar) * 4 * BEAT * SR);
+  // each segment: from output sample `at`, read the song at an offset; a cut sits 12 ms before the downbeat with a
+  // 10 ms equal-power crossfade, so the drum hit stays whole
+  const segs = SEGMENTS.map(([v, song], k) => ({
+    at: k === 0 ? 0 : Math.round((v * 4 * BEAT + SONG_DOWNBEAT - 0.012) * SR),
+    off: Math.round((song - v) * 4 * BEAT * SR),
+  }));
   const XF = Math.round(0.01 * SR);
-  const fin = Math.round(fadeIn * SR);
-  const fout = Math.round(fadeOutS * SR);
+  const fin = Math.round(0.02 * SR);
+  const fout = Math.round(1.2 * SR);
+  let k = 0;
   for (let i = 0; i < N; i++) {
-    let gl;
-    let gr;
-    if (i < cut - XF) {
-      gl = mL[i + off1] ?? 0;
-      gr = mR[i + off1] ?? 0;
-    } else if (i >= cut) {
-      gl = mL[i + off2] ?? 0;
-      gr = mR[i + off2] ?? 0;
-    } else {
-      const x = (i - (cut - XF)) / XF;
+    while (k + 1 < segs.length && i >= segs[k + 1].at) k++;
+    let gl = mL[i + segs[k].off] ?? 0;
+    let gr = mR[i + segs[k].off] ?? 0;
+    const next = segs[k + 1];
+    if (next && i >= next.at - XF) {
+      const x = (i - (next.at - XF)) / XF;
       const a = Math.cos((x * Math.PI) / 2);
       const c = Math.sin((x * Math.PI) / 2);
-      gl = (mL[i + off1] ?? 0) * a + (mL[i + off2] ?? 0) * c;
-      gr = (mR[i + off1] ?? 0) * a + (mR[i + off2] ?? 0) * c;
+      gl = gl * a + (mL[i + next.off] ?? 0) * c;
+      gr = gr * a + (mR[i + next.off] ?? 0) * c;
     }
-    const g = Math.min(1, fin ? i / fin : 1, i > N - fout ? (N - i) / fout : 1);
+    const g = Math.min(1, i / fin, i > N - fout ? (N - i) / fout : 1);
     L[i] = gl * MUSIC_GAIN * g;
     R[i] = gr * MUSIC_GAIN * g;
   }
-
-  let count = 0;
   for (const [beat, name, gain] of SFX) {
     const [sl, sr, peak] = SOUNDS[name]();
-    const nb = (beat - fromBar * 4) / speed; // output beat
-    const at = Math.round((nb * BEAT + SONG_DOWNBEAT - peak) * SR);
-    if (at < 0 || beat >= toBar * 4) continue; // belongs to a part of the video that isn't in this cut
-    count++;
+    const at = Math.round((beat * BEAT + SONG_DOWNBEAT - peak) * SR);
     for (let i = 0; i < sl.length; i++) {
       const j = at + i;
+      if (j < 0) continue;
       if (j >= N) break;
       L[j] += sl[i] * gain;
       R[j] += sr[i] * gain;
     }
   }
-  return [L, R, count];
+  return [L, R];
 }
 
-const [L, R, nSfx] = buildMix({});
+const [L, R] = buildMix();
 writeWav(OUT, L, R);
-console.log(`audio → ${OUT} (${(L.length / SR).toFixed(2)} s, ${nSfx} sound effects)`);
+console.log(`audio → ${OUT} (${(L.length / SR).toFixed(2)} s, ${SFX.length} sound effects)`);

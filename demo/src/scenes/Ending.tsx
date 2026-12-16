@@ -1,16 +1,16 @@
-// Act 4: on purple, the core value; then the purple shrinks into the Prep! tile (a match cut) and the slogan lands.
-// Plays over the song's outro (from beat 4); the slogan lands on a downbeat (12). Timings in beats (b(n)).
+// Act 4 (3 bars, the song's own ending): the purple from the offer shrinks into the Prep! tile (a match cut), the
+// slogan lands, and the "Let's prep!" button gets clicked on the last downbeat. Timings in beats (b(n)).
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { Headline, usePop } from '../components';
-import { b, FPB } from '../beat';
+import { usePop } from '../components';
+import { b } from '../beat';
 import { kf, prog } from '../motion';
 import { C, FONT_DISPLAY } from '../theme';
 
 export function Ending() {
   const f = useCurrentFrame();
   // purple full screen → the logo tile (left of the wordmark)
-  const s = prog(f, b(7.5), b(7.5) + 33);
+  const s = prog(f, b(0.25), b(0.25) + 30);
   const TILE = 220;
   const tileX = 735;
   const tileY = 360;
@@ -21,22 +21,21 @@ export function Ending() {
     right: (1920 - (tileX + TILE / 2)) * r,
     bottom: (1080 - (tileY + TILE)) * r,
   };
-  const textOut = prog(f, b(7), b(8));
-  const p = usePop(b(9.5), { damping: 10 });
-  const word = usePop(b(10));
-  const tag = prog(f, b(12), b(12) + 16);
+  const p = usePop(b(1.75), { damping: 10 });
+  const word = usePop(b(2.25));
+  const tag = prog(f, b(3), b(3) + 16);
   // the button pops in, the cursor glides onto it, and on the downbeat (16) it gets clicked: pressed into its
   // shadow, then it jumps out bigger with a ring and a burst
-  const url = usePop(b(13));
-  const CLICK = b(16);
-  const glide = prog(f, b(14.5), CLICK - 2, (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2));
+  const url = usePop(b(4.5));
+  const CLICK = b(8);
+  const glide = prog(f, b(6), CLICK - 2, (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2));
   const press = prog(f, CLICK - 3, CLICK) * (1 - prog(f, CLICK + 1, CLICK + 4));
   const jump = usePop(CLICK + 3, { damping: 7, stiffness: 180 });
   const after = f >= CLICK + 3 ? 1 + 0.12 * jump : 1;
   const wave = f >= CLICK ? prog(f, CLICK, CLICK + 22) : -1;
   const btnScale = url * (1 - 0.08 * press) * after;
   const sh = 7 * (1 - press);
-  const nudge = kf(f, [[b(9.5), 0], [b(10.25), 1]]);
+  const nudge = kf(f, [[b(1.75), 0], [b(2.5), 1]]);
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
@@ -94,7 +93,7 @@ export function Ending() {
             Let’s prep!
           </div>
           {/* the cursor */}
-          {f >= b(14.5) && (
+          {f >= b(6) && (
             <svg
               width={64}
               height={74}
@@ -105,7 +104,7 @@ export function Ending() {
                 top: '58%',
                 transform: `translate(${(1 - glide) * 420}px, ${(1 - glide) * 260}px) scale(${1 - press * 0.15})`,
                 transformOrigin: '2px 2px',
-                opacity: prog(f, b(14.5), b(14.5) + 6) - prog(f, CLICK + 24, CLICK + 36),
+                opacity: prog(f, b(6), b(6) + 6) - prog(f, CLICK + 24, CLICK + 36),
                 filter: 'drop-shadow(3px 4px 0 rgba(37,43,58,.35))',
               }}
             >
@@ -147,13 +146,6 @@ export function Ending() {
         >
           <span style={{ transform: `scale(${p})` }}>P</span>
         </div>
-      )}
-      {f < b(8) + 2 && (
-        <AbsoluteFill style={{ justifyContent: 'center', opacity: 1 - textOut, transform: `scale(${1 - textOut * 0.06})` }}>
-          <Headline text="No more guessing." size={120} color="#fff" delay={b(0.5)} />
-          <div style={{ height: 34 }} />
-          <Headline text="Know exactly what to fix — before it matters." size={66} color="#fff" delay={b(2)} stagger={FPB / 8} highlight={[]} />
-        </AbsoluteFill>
       )}
     </AbsoluteFill>
   );

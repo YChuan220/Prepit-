@@ -24,6 +24,8 @@
 | 0:02 | 小節第一拍：紅色警示膠囊「0 feedback beyond your words」連三拍閃紅框、晃動、畫面四周泛紅，配警示音；人物冒汗 | Nobody tells you how you come across. |
 | 0:05 | 紫色圓形從中間收合 | — |
 
+> 簡報的 Problem 頁最後一張卡片逐字引用這兩句字卡，影片接在它後面播。改字卡時要通知 pitch 簡報的 session 一起改。
+
 ## 2. 練習室＋分數（0:06–0:22）
 
 | 時間 | 畫面 | 字卡 |

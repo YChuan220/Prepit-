@@ -1,5 +1,5 @@
-// Act 3 (6 bars): set the date (cursor on the real form) → the path scrolls to interview day → the daily check-in →
-// flash → the offer. Runs over the build of the breakdown (beats 0–16); the flash hits on the drop (beat 16).
+// Act 3 (6 bars): the path scrolls to interview day → the daily check-in → the prep list, ticked a beat at a time as
+// the music builds → flash → the offer ("Walk in ready"). Runs over the build of the breakdown (beats 0–16); the flash hits on the drop (beat 16).
 // Every cursor click lands on a beat. Timings in beats (b(n)).
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
@@ -134,19 +134,20 @@ function Rays({ f, open }: { f: number; open: number }) {
 export function PlanAct() {
   const f = useCurrentFrame();
 
-  /* 1. plan form (0–6.5): the frame turns in from the right, cursor picks the date (beat 3) and saves (4.5) */
-  const formIn = prog(f, 0, b(1.5));
-  const saveT = clickAt('planform', 'save');
-  const formT = kf(f, [[b(1), 0], [b(3), clickAt('planform', 'date')], [b(4.5), saveT], [b(5.5), saveT + 60]], (x) => x); // hold before the redirect's blank page (~90 ms after the click)
-  const formOut = prog(f, b(5.5), b(6.5));
-  /* 2. the path (5.5–10.5): practice home scrolls to interview day */
-  const pathIn = prog(f, b(5.5), b(6.5));
-  const scroll = kf(f, [[b(6.5), 0], [b(9.75), Math.max(0, HOME_H - 900)]]);
-  /* 3. daily (10–16), checked in on beat 13 */
+  /* 1. the path (0–5): practice home scrolls to interview day */
+  const scroll = kf(f, [[b(1), 0], [b(4.25), Math.max(0, HOME_H - 900)]]);
+  /* 2. daily (4.25–10), checked in on beat 7 */
   const daily = 'daily' as RecName;
   const dc = clickCentre(daily);
-  const dailyT = kf(f, [[b(11), 0], [b(13), clickAt(daily, 'checkin')], [b(15), RECS.daily.marks.end ?? 3000]], (x) => x);
-  const dailyZoom = kf(f, [[b(11), 1], [b(12.5), 2.1], [b(16), 2.1]]);
+  const dailyT = kf(f, [[b(5), 0], [b(7), clickAt(daily, 'checkin')], [b(9), RECS.daily.marks.end ?? 3000]], (x) => x);
+  const dailyZoom = kf(f, [[b(5), 1], [b(6.5), 2.1], [b(10), 2.1]]);
+  /* 3. the prep list (9.5–16), one tick a beat on 11–14 as the music builds */
+  const prep = 'prep' as RecName;
+  const ticks = [0, 1, 2, 3].map((i) => [b(11 + i), clickAt(prep, `prep${i}`)] as [number, number]);
+  const prepT = kf(f, [[b(10), 0], ...ticks, [b(15.5), ticks[3][1] + 240]], (x) => x);
+  // framed so the "Before and after" card (first score → latest) and the whole prep list under it both show
+  const prepZoom = kf(f, [[b(9.5), 1], [b(11), 1.35], [b(17), 1.35]]);
+  const prepIn = prog(f, b(9.5), b(11));
   /* 4. flash on the drop (16) → the offer → iris out (22–24) */
   const flash = prog(f, b(15.25), b(16)) - prog(f, b(16.25), b(17.25));
   const phone = usePop(b(17), { damping: 11 });
@@ -162,21 +163,13 @@ export function PlanAct() {
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>
-      <Caption f={f} from={b(0.5)} to={b(6)} text="Set your interview date." highlight={['date.']} />
-      <Caption f={f} from={b(6)} to={b(10.25)} text="Get a plan, all the way to the day." highlight={['plan,']} size={64} />
-      <Caption f={f} from={b(10.25)} to={b(15.5)} text="Every day: check in and practice." highlight={['Every', 'day:']} size={64} />
+      <Caption f={f} from={b(0.5)} to={b(4.5)} text="Get a plan, all the way to the interview day." highlight={['plan,']} size={64} />
+      <Caption f={f} from={b(4.75)} to={b(9.75)} text="Every day: check in and practice." highlight={['Every', 'day:']} size={64} />
+      <Caption f={f} from={b(10)} to={b(15.5)} text="Days before: your progress and a prep list." highlight={['progress', 'prep', 'list.']} size={64} />
 
-      {f < b(6.5) + 2 && (
-        <div style={{ opacity: 1 - formOut, position: 'absolute', inset: 0, transform: `translateX(${(1 - formIn) * 900 - formOut * 400}px)` }}>
-          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" spin={(1 - formIn) * -32 + formOut * 20} zoom={kf(f, [[b(1), 1], [b(2.5), 1.25], [b(6), 1.25]])} origin={{ x: 900, y: 420 }}>
-            <Rec name="planform" t={formT} cursor />
-          </Screen>
-        </div>
-      )}
-
-      {f >= b(5.5) && f < b(10.75) + 2 && (
-        <div style={{ position: 'absolute', inset: 0, opacity: pathIn - prog(f, b(9.75), b(10.75)), transform: `translateX(${(1 - pathIn) * 600}px)` }}>
-          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" spin={(1 - pathIn) * -26}>
+      {f < b(5) + 2 && (
+        <div style={{ position: 'absolute', inset: 0, opacity: 1 - prog(f, b(4.25), b(5)) }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice">
             <div style={{ position: 'absolute', left: 0, top: 0, width: '100%', transform: `translateY(${-scroll * ((screenW - 10) / 1440)}px)` }}>
               <Img src={staticFile('shots/practice-home-full.jpg')} style={{ width: '100%', display: 'block' }} />
             </div>
@@ -184,13 +177,22 @@ export function PlanAct() {
         </div>
       )}
 
-      {f >= b(9.75) && f < b(16) + 2 && (
-        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, b(9.75), b(10.75)) }}>
-          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" zoom={dailyZoom} origin={{ x: dc.x, y: dc.y + 120 }} tilt={kf(f, [[b(9.75), 14], [b(11.25), 0]])}>
+      {f >= b(4.25) && f < b(10.5) + 2 && (
+        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, b(4.25), b(5)) - prog(f, b(9.75), b(10.5)) }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/practice" zoom={dailyZoom} origin={{ x: dc.x, y: dc.y + 120 }} tilt={kf(f, [[b(4.25), 14], [b(5.75), 0]])}>
             <Rec name={daily} t={dailyT} cursor />
           </Screen>
         </div>
       )}
+
+      {f >= b(9.5) && f < b(16.75) && (
+        <div style={{ position: 'absolute', inset: 0, opacity: prog(f, b(9.5), b(10.5)), transform: `translateY(${(1 - prepIn) * 500}px)` }}>
+          <Screen w={screenW} y={screenY} url="letsprepit.vercel.app/plan" zoom={prepZoom} origin={{ x: 1440, y: 610 }} tilt={(1 - prepIn) * 30}>
+            <Rec name={prep} t={prepT} cursor />
+          </Screen>
+        </div>
+      )}
+
       {f >= b(15.75) && (
         <AbsoluteFill style={{ background: C.selection }}>
           <Rays f={f} open={note} />

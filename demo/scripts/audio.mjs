@@ -59,11 +59,13 @@ const SFX = [
   [S.formats + 16.5, 'ding', 0.3], // scores ringed
   [S.formats + 24, 'whoosh', 0.45], // wipe
   // Act 3
-  [S.plan + 3, 'click', 0.5], // date
-  [S.plan + 4.5, 'click', 0.5], // save
-  [S.plan + 6.5, 'whoosh', 0.25], // the path
-  [S.plan + 10.75, 'whoosh', 0.25], // daily
-  [S.plan + 13, 'click', 0.5], // check in
+  [S.plan + 5, 'whoosh', 0.25], // daily
+  [S.plan + 7, 'click', 0.5], // check in
+  [S.plan + 10.5, 'whoosh', 0.25], // prep list
+  [S.plan + 11, 'click', 0.5], // one tick a beat
+  [S.plan + 12, 'click', 0.5],
+  [S.plan + 13, 'click', 0.5],
+  [S.plan + 14, 'click', 0.5],
   [S.plan + 16, 'riser', 0.45], // flash on the drop
   [S.plan + 17, 'pop', 0.4], // confetti bursts
   [S.plan + 17, 'chime', 0.4], // the offer

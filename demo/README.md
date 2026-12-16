@@ -1,6 +1,6 @@
 # Prep! demo video
 
-A 40 s product demo (v0.6: one pain → the practice room → the plan → the slogan, as one continuous shot, cut to music) made with [Remotion](https://www.remotion.dev/). Story and scene list: [`STORYBOARD.md`](STORYBOARD.md).
+A 48 s product demo (v0.7: one pain → the practice room and its three formats → the plan → the slogan, as one continuous shot, cut to music) made with [Remotion](https://www.remotion.dev/). Story and scene list: [`STORYBOARD.md`](STORYBOARD.md).
 
 ## Run
 
@@ -48,7 +48,7 @@ The captured footage (`public/rec`, `public/shots`) is not in git, so on a fresh
 (the site must be running on http://localhost:5173). Then, in `demo/`:
 
 ```bash
-npm run render         # → demo/out/prep-demo.mp4 (1920×1080, 30 fps, ~40 s with sound, ~10 MB, takes a few minutes)
+npm run render         # → demo/out/prep-demo.mp4 (1920×1080, 30 fps, ~48 s with sound, ~13 MB, takes a few minutes)
 ```
 
 The file is small enough to send by LINE, email or Google Drive.

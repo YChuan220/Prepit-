@@ -13,7 +13,8 @@ export function Ending() {
   const s = prog(f, b(0.25), b(0.25) + 30);
   const TILE = 220;
   const tileX = 735;
-  const tileY = 360;
+  // the lockup (tile, slogan, button: ~560 px tall) sits centred on the screen
+  const tileY = 260;
   const r = s;
   const inset = {
     top: tileY * r,
@@ -43,7 +44,7 @@ export function Ending() {
       <div style={{ position: 'absolute', left: tileX + TILE / 2 + 50, top: tileY + 6, opacity: word, transform: `translateX(${(1 - word) * 40}px)` }}>
         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 190, lineHeight: 1, letterSpacing: '-0.045em', color: C.ink }}>Prep!</div>
       </div>
-      <div style={{ position: 'absolute', top: 640, width: '100%', textAlign: 'center' }}>
+      <div style={{ position: 'absolute', top: tileY + 280, width: '100%', textAlign: 'center' }}>
         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 84, letterSpacing: '-0.025em', color: C.ink, opacity: tag, transform: `translateY(${(1 - tag) * 24}px)` }}>
           From preparation to <span style={{ color: C.accent }}>Execution.</span>
         </div>

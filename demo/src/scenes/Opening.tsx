@@ -1,4 +1,4 @@
-// Act 1 (0:00–0:06, the end of the intro, 3 bars): one pain only (Felix 12/16): practising alone, you get no
+// Act 1 (0:00–0:06, the end of the intro, 3 bars): one pain only (Felix 12/16): practicing alone, you get no
 // feedback beyond your words. Alone at the desk, only the content gets a tick → "0 feedback beyond your words" goes
 // off like an alarm → purple iris closes onto the brand.
 // All timings are in beats (b(n)); animation lengths stay in frames.
@@ -57,7 +57,7 @@ export function Opening() {
       {(
         <AbsoluteFill style={{ opacity: aloneIn, transform: `scale(${1.12 - aloneIn * 0.12})` }}>
           <div style={{ position: 'absolute', top: 90, left: 0, right: 0, opacity: 1 - swap }}>
-            <Headline text="Practising alone, you only rehearse the words." size={76} highlight={['words.']} delay={2} />
+            <Headline text="Practicing alone, you only rehearse the words." size={76} highlight={['words.']} delay={2} />
           </div>
           {f >= b(3.75) && (
             <div style={{ position: 'absolute', top: 90, left: 0, right: 0 }}>

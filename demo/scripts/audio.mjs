@@ -23,22 +23,22 @@ const FPS = 30;
 const FPB = (FPS * 60) / BPM;
 const SONG_DOWNBEAT = 0.005; // s: the song's first downbeat
 
-// The video: 20 bars (see src/timeline.ts), cut from the song at downbeats where the chords match (chroma similarity
+// The video: 24 bars (see src/timeline.ts), cut from the song at downbeats where the chords match (chroma similarity
 // of the bars on either side of each cut, measured on the song):
-//   video  0–11  ← song  5–16  end of the intro under the pain, the main section from the brand (bar 8)
-//   video 11–12  ← song 24      the start of the quiet breakdown (song 15/23: 0.979, the song's own turn into it)
-//   video 12–17  ← song 29–34   the build, the drop (32) on the flash at video bar 15 (24/28: 0.984, 25/29: 0.928)
-//   video 17–20  ← song 53–56   the song's own ending under the slogan (33/52: 0.978, 34/53: 0.983)
+//   video  0–15  ← song  5–20  end of the intro under the pain, the main section from the brand (bar 8)
+//   video 15–16  ← song 24      the start of the quiet breakdown (19/23: 0.991, 20/24: 0.933)
+//   video 16–21  ← song 29–34   the build, the drop (32) on the flash at video bar 19 (24/28: 0.984, 25/29: 0.928)
+//   video 21–24  ← song 53–56   the song's own ending under the slogan (33/52: 0.978, 34/53: 0.983)
 const SEGMENTS = [
   [0, 5],
-  [11, 24],
-  [12, 29],
-  [17, 53],
+  [15, 24],
+  [16, 29],
+  [21, 53],
 ]; // [video bar, song bar] where each stretch starts
-const VIDEO_BARS = 20;
+const VIDEO_BARS = 24;
 
 // Scene starts in beats (bars × 4), as in src/timeline.ts.
-const S = { opening: 0, room: 12, result: 36, plan: 44, ending: 68 };
+const S = { opening: 0, room: 12, formats: 36, plan: 60, ending: 84 };
 
 // Sound effects: [beat, sound, gain]. Beats are the scene start + the beat used in that scene's code.
 // whoosh/riser: the loudest moment sits on the beat. click/pop/ding/chime: the attack sits on the beat.
@@ -53,9 +53,11 @@ const SFX = [
   [S.room + 0, 'pop', 0.45], // the Prep! tile
   [S.room + 4, 'whoosh', 0.35], // purple slides away, the room rises
   [S.room + 9, 'click', 0.55], // "answer"
-  [S.result + 1, 'whoosh', 0.4], // flip into the result
-  [S.result + 2, 'ding', 0.3], // scores ringed
-  [S.result + 8, 'whoosh', 0.45], // wipe
+  [S.formats + 5.5, 'whoosh', 0.35], // carousel → panel
+  [S.formats + 10, 'whoosh', 0.35], // carousel → group
+  [S.formats + 15, 'whoosh', 0.4], // flip into the result
+  [S.formats + 16.5, 'ding', 0.3], // scores ringed
+  [S.formats + 24, 'whoosh', 0.45], // wipe
   // Act 3
   [S.plan + 3, 'click', 0.5], // date
   [S.plan + 4.5, 'click', 0.5], // save

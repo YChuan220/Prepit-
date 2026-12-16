@@ -164,7 +164,7 @@ export function PlanAct() {
     <AbsoluteFill style={{ background: C.ground }}>
       <Caption f={f} from={b(0.5)} to={b(6)} text="Set your interview date." highlight={['date.']} />
       <Caption f={f} from={b(6)} to={b(10.25)} text="Get a plan, all the way to the day." highlight={['plan,']} size={64} />
-      <Caption f={f} from={b(10.25)} to={b(15.5)} text="Every day: check in and practise." highlight={['Every', 'day:']} size={64} />
+      <Caption f={f} from={b(10.25)} to={b(15.5)} text="Every day: check in and practice." highlight={['Every', 'day:']} size={64} />
 
       {f < b(6.5) + 2 && (
         <div style={{ opacity: 1 - formOut, position: 'absolute', inset: 0, transform: `translateX(${(1 - formIn) * 900 - formOut * 400}px)` }}>

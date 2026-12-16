@@ -4,16 +4,16 @@ import { b, FPS } from './beat';
 
 export { FPS };
 
-// [first bar, end bar) of the video: 20 bars = 39.7 s (Felix 12/16: 40 s at most, three things: the pain, the
-// practice room, the plan). The music is cut together in scripts/audio.mjs (SEGMENTS): the end of the intro under the
+// [first bar, end bar) of the video: 24 bars = 47.6 s (Felix 12/16: 45–48 s, three things: the pain, the practice
+// room with its three formats, the plan). The music is cut together in scripts/audio.mjs (SEGMENTS): the end of the intro under the
 // pain, the main section from the brand, the build of the breakdown under the plan, the drop on the flash, and the
 // song's own ending under the slogan.
 const BARS = [
   { id: 'opening', from: 0, to: 3 }, // 0:00 one pain: alone, no feedback beyond your words
   { id: 'room', from: 3, to: 9 }, // 0:06 brand on the main section's first beat; the room reads eyes and gestures
-  { id: 'result', from: 9, to: 11 }, // 0:18 the room flips into the result: scored
-  { id: 'plan', from: 11, to: 17 }, // 0:22 date → plan to the day → daily check-in; the offer on the drop (bar 15)
-  { id: 'ending', from: 17, to: 20 }, // 0:34 slogan, "Let's prep!" clicked
+  { id: 'formats', from: 9, to: 15 }, // 0:18 1-on-1, panel, group → flips into the result: scored
+  { id: 'plan', from: 15, to: 21 }, // 0:30 date → plan to the day → daily check-in; the offer on the drop (bar 19)
+  { id: 'ending', from: 21, to: 24 }, // 0:42 slogan, "Let's prep!" clicked
 ] as const;
 
 export type SceneId = (typeof BARS)[number]['id'];

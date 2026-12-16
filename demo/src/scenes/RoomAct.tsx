@@ -51,9 +51,10 @@ export function RoomAct() {
   const curtain = prog(f, b(4), b(6)); // purple slides up and away
   /* frame */
   const rise = prog(f, b(4.5), b(7.5));
-  const left = kf(f, [[0, 290], [b(11.5), 290], [b(13.5), 70], [b(25.5), 70], [b(27.5), 290]]);
-  const width = kf(f, [[0, 1340], [b(11.5), 1340], [b(13.5), 1140], [b(25.5), 1140], [b(27.5), 1340]]);
-  const top = kf(f, [[0, 160], [b(11.5), 160], [b(13.5), 190], [b(25.5), 190], [b(27.5), 160]]);
+  // (Felix 12/16: the frames sat too low; they now end ~100 px above the bottom)
+  const left = kf(f, [[0, 340], [b(11.5), 340], [b(13.5), 70], [b(25.5), 70], [b(27.5), 340]]);
+  const width = kf(f, [[0, 1240], [b(11.5), 1240], [b(13.5), 1140], [b(25.5), 1140], [b(27.5), 1240]]);
+  const top = kf(f, [[0, 150], [b(11.5), 150], [b(13.5), 170], [b(25.5), 170], [b(27.5), 150]]);
   const tiltX = (1 - rise) * 38;
   const push = kf(f, [[b(26.5), 1], [b(28.5), 2.3], [b(33.75), 2.45], [b(35.75), 1]]);
   /* camera card + magnifier */

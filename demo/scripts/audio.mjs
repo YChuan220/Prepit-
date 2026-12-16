@@ -23,27 +23,26 @@ const FPS = 30;
 const FPB = (FPS * 60) / BPM;
 const SONG_DOWNBEAT = 0.005; // s: the song's first downbeat
 
-// The video: 40.5 bars (see src/timeline.ts). The song plays straight to bar 36, then jumps to its outro at bar 52
-// (bars 35 and 51 carry the same chords, so the cut is seamless), which ends at bar 56 = video bar 40.
-const CUT_AT = 36 * 4; // video beat
+// The video: 36.5 bars (see src/timeline.ts). The music starts at song bar 4 (SONG_BAR), plays straight to song bar
+// 36 (video bar 32), then jumps to its outro at bar 52 (bars 35 and 51 carry the same chords, so the cut is
+// seamless), which ends at song bar 56 = video bar 36.
+const SONG_BAR = 4;
+const VIDEO_BARS = 36.5;
+const CUT_AT = 32 * 4; // video beat
 
 // Scene starts in beats (bars × 4), as in src/timeline.ts.
-const S = { opening: 0, room: 32, formats: 68, plan: 96, ending: 140 };
+const S = { opening: 0, room: 16, formats: 52, plan: 80, ending: 124 };
 
 // Sound effects: [beat, sound, gain]. Beats are the scene start + the beat used in that scene's code.
 // whoosh/riser: the loudest moment sits on the beat. click/pop/ding/chime: the attack sits on the beat.
 const SFX = [
   // Act 1
-  [S.opening + 7, 'pop', 0.35], // the purple "?" pops
-  [S.opening + 10, 'whoosh', 0.5], // zoom through the "?"
-  [S.opening + 16, 'whoosh', 0.3], // pan to "Friends"
-  [S.opening + 19.5, 'whoosh', 0.25], // push in on the thought bubble
-  [S.opening + 20, 'pop', 0.4], // "never looked up" gets marked
-  [S.opening + 23, 'whoosh', 0.4], // whip out of the bubble to "Time"
-  [S.opening + 25, 'alert', 0.3], // "0 feedback" alarm, three beats
-  [S.opening + 26, 'alert', 0.25],
-  [S.opening + 27, 'alert', 0.2],
-  [S.opening + 32, 'whoosh', 0.45], // purple iris closes
+  [S.opening + 4, 'whoosh', 0.3], // from the notes to the desk
+  [S.opening + 8, 'pop', 0.35], // "0 feedback beyond your words" lands
+  [S.opening + 9, 'alert', 0.3], // … and goes off, three beats
+  [S.opening + 10, 'alert', 0.25],
+  [S.opening + 11, 'alert', 0.2],
+  [S.opening + 16, 'whoosh', 0.45], // purple iris closes
   // Act 2a
   [S.room + 0, 'pop', 0.45], // the Prep! tile
   [S.room + 5.5, 'whoosh', 0.35], // purple slides away, the room rises
@@ -73,7 +72,9 @@ const SFX = [
   // Act 4
   [S.ending + 9.5, 'whoosh', 0.35], // purple shrinks into the tile
   [S.ending + 9.5, 'pop', 0.4],
-  [S.ending + 14, 'pop', 0.3], // the URL
+  [S.ending + 13, 'pop', 0.3], // the "Let’s prep!" button
+  [S.ending + 16, 'click', 0.6], // … gets clicked
+  [S.ending + 16, 'pop', 0.4], // … and jumps out
 ];
 
 /* ---------- sound effects ---------- */
@@ -226,7 +227,7 @@ const MUSIC_GAIN = 0.72;
  * every old beat lands on an eighth note and every old bar on a half bar). The music starts at song bar `songBar`
  * and, where the video reaches bar 36, jumps to song bar `jumpTo`. Sound effects follow the video.
  */
-function buildMix({ fromBar = 0, toBar = 40.5, speed = 1, songBar = 0, jumpTo = 52, fadeIn = 0, fadeOutS = 1.2 }) {
+function buildMix({ fromBar = 0, toBar = VIDEO_BARS, speed = 1, songBar = SONG_BAR, jumpTo = 52, fadeIn = 0.02, fadeOutS = 1.2 }) {
   const srcFrames = Math.round(toBar * 4 * FPB) - Math.round(fromBar * 4 * FPB);
   const N = Math.round((Math.ceil(srcFrames / speed) / FPS) * SR);
   const L = new Float32Array(N);
@@ -280,63 +281,3 @@ function buildMix({ fromBar = 0, toBar = 40.5, speed = 1, songBar = 0, jumpTo = 
 const [L, R, nSfx] = buildMix({});
 writeWav(OUT, L, R);
 console.log(`audio → ${OUT} (${(L.length / SR).toFixed(2)} s, ${nSfx} sound effects)`);
-
-/* ---------- 2× versions (src/Fast.tsx, scripts/fast.mjs) ---------- */
-// The drop stays on the flash: video bar 32 plays at output bar 16 (or 12), so the music starts 16 (or 20) bars in.
-// The video's bar 36 then falls on song bar 34, which jumps to the outro at 52 (bars 33/51 and 34/52 carry the
-// same chords: chroma similarity 0.965 and 0.969).
-const FAST = {
-  'prep-demo-fast': { speed: 2, songBar: 16 },
-  'features-fast': { fromBar: 8, speed: 2, songBar: 20 },
-};
-for (const [id, opts] of Object.entries(FAST)) {
-  const [fl, fr, n] = buildMix({ ...opts, fadeIn: 0.02, fadeOutS: 1 });
-  const file = join(ROOT, 'public', 'audio', `${id}.wav`);
-  writeWav(file, fl, fr);
-  console.log(`audio → ${file} (${(fl.length / SR).toFixed(2)} s, ${n} sound effects)`);
-}
-
-/* ---------- the three clips for slides (bars as in src/clips.ts) ---------- */
-const CLIPS = {
-  'clip1-problem': [[0, 8], [35, 40.5]],
-  'clip2-practice': [[8, 24]],
-  'clip3-plan': [[24, 40.5]],
-  'clip4-features': [[8, 40.5]],
-};
-const sampleOfBar = (bar) => Math.round((Math.round(bar * 4 * FPB) / FPS) * SR);
-for (const [id, segs] of Object.entries(CLIPS)) {
-  const parts = segs.map(([a, z]) => [sampleOfBar(a), sampleOfBar(z)]);
-  const n = parts.reduce((s, [a, z]) => s + z - a, 0);
-  const cl = new Float32Array(n);
-  const cr = new Float32Array(n);
-  const XJ = Math.round(0.06 * SR); // crossfade at a join, ending on the downbeat
-  let at = 0;
-  parts.forEach(([a, z], k) => {
-    for (let i = a; i < z; i++, at++) {
-      cl[at] = L[i];
-      cr[at] = R[i];
-    }
-    if (k > 0) {
-      // the end of the previous segment crossfades into this one's lead-in, so the join lands on the downbeat
-      const j0 = at - (z - a);
-      for (let i = 0; i < XJ; i++) {
-        const x = (i + 1) / XJ;
-        const g = Math.sin((x * Math.PI) / 2);
-        const h = Math.cos((x * Math.PI) / 2);
-        const j = j0 - XJ + i;
-        cl[j] = cl[j] * h + (L[a - XJ + i] ?? 0) * g;
-        cr[j] = cr[j] * h + (R[a - XJ + i] ?? 0) * g;
-      }
-    }
-  });
-  const fin = Math.round(0.02 * SR);
-  const fout = Math.round(0.8 * SR);
-  for (let i = 0; i < n; i++) {
-    const g = Math.min(1, i / fin, (n - i) / fout);
-    cl[i] *= g;
-    cr[i] *= g;
-  }
-  const file = join(ROOT, 'public', 'audio', `${id}.wav`);
-  writeWav(file, cl, cr);
-  console.log(`audio → ${file} (${(n / SR).toFixed(2)} s)`);
-}

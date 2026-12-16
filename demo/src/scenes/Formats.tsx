@@ -3,7 +3,7 @@
 // Seven bars; each turn of the carousel arrives on a downbeat. Timings in beats (b(n)).
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
-import { BrowserFrame, Chip, Icon } from '../components';
+import { BrowserFrame } from '../components';
 import { b } from '../beat';
 import { kf, prog } from '../motion';
 import { mark, Rec, RecName } from '../recs';
@@ -46,16 +46,15 @@ export function Formats() {
   const into = prog(f, 0, b(2.25));
   const theta = kf(f, [[0, 0], [b(6.25), 0], [b(8), -120], [b(12.25), -120], [b(14), -240]]);
   const R = 880;
-  const W0 = 1340;
+  const W0 = 1240; // the room frame as RoomAct leaves it
   const W1 = 940;
   const cardW = W0 + (W1 - W0) * into;
   /* flip + grow into the review */
   const flip = prog(f, b(19), b(19) + 26);
   const grow = prog(f, b(20), b(22));
   const ringOut = prog(f, b(18.5), b(19.75));
-  const front = theta > -60 ? 0 : theta > -180 ? 1 : 2;
 
-  const reviewW = W1 + (1340 - W1) * grow;
+  const reviewW = W1 + (1240 - W1) * grow;
   const ch = contentH(reviewW);
   const scale = (reviewW - 10) / REVIEW_W;
   const scroll = kf(f, [[b(22), 0], [b(24), 0], [b(25.5), Math.min(REVIEW_H - 900, BOX.work ? BOX.work.y - 300 : 1700)]]);
@@ -103,7 +102,7 @@ export function Formats() {
           const isGroup = i === 2;
           const g = isGroup ? grow : 0;
           const w = isGroup ? cardW + (reviewW - cardW) * g : cardW;
-          const top = 160 + (300 - 160) * into + (160 - 300) * g;
+          const top = 150 + (240 - 150) * into + (150 - 240) * g;
           const angle = Math.max(-50, Math.min(50, -off * 42)) + (isGroup ? flip * 180 : 0);
           const showBack = isGroup && flip >= 0.5;
           const visibleAngle = showBack ? angle - 180 : angle;
@@ -122,7 +121,7 @@ export function Formats() {
                 position: 'absolute',
                 left: 960 - w / 2,
                 top,
-                transform: `translateY(${-50 * focus}px) scale(${1 + 0.42 * focus}) translateX(${x * (1 - g)}px) translateZ(${z * (1 - g)}px) rotateY(${visibleAngle}deg)`,
+                transform: `scale(${1 + 0.3 * focus}) translateX(${x * (1 - g)}px) translateZ(${z * (1 - g)}px) rotateY(${visibleAngle}deg)`,
                 opacity: fade,
                 zIndex: Math.round(1000 + z),
               }}
@@ -142,13 +141,6 @@ export function Formats() {
                   </div>
                 )}
               </BrowserFrame>
-              {!showBack && (
-                <div style={{ position: 'absolute', left: 0, right: 0, bottom: -86, display: 'flex', justifyContent: 'center', opacity: i === front && into > 0.9 ? prog(f, b(2), b(2) + 10) * (1 - ringOut) * (1 - focus) : 0 }}>
-                  <Chip bg={c.color} size={34} icon={<Icon name={i === 0 ? 'target' : i === 1 ? 'eye' : 'zap'} size={34} />}>
-                    {c.label}
-                  </Chip>
-                </div>
-              )}
             </div>
           );
         })}

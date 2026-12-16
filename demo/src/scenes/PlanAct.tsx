@@ -195,8 +195,8 @@ export function PlanAct() {
   const person = usePop(b(32.5), { damping: 12 });
   const iris = prog(f, b(42), b(44), (x) => x * x);
 
-  const screenW = 1300;
-  const screenY = 200;
+  const screenW = 1220;
+  const screenY = 160;
 
   return (
     <AbsoluteFill style={{ background: C.ground }}>

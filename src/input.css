@@ -555,6 +555,30 @@
 }
 @keyframes path-bob { 50% { transform: translate(-50%, -4px); } }
 
+/* Locked weeks further up: they fade and blur toward the top, so the path reads as "more ahead".
+   The track is bottom-aligned, so the nearest weeks show and the furthest are cut off at the top. */
+.path-ahead { position: relative; }
+.path-ahead-track {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  max-height: 300px; overflow: hidden; padding: 0 6px 6px 0; pointer-events: none; user-select: none;
+  filter: blur(2px) saturate(0.6);
+  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.3) 60%, transparent 100%);
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.3) 60%, transparent 100%);
+}
+.path-ahead::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to top, transparent 15%, #000 75%);
+  mask-image: linear-gradient(to top, transparent 15%, #000 75%);
+}
+.path-more {
+  position: absolute; left: 50%; top: 42%; z-index: 1; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;
+  border-radius: 9999px; background: rgb(255 255 255 / 0.92); padding: 0.35rem 0.85rem;
+  font-size: 13px; font-weight: 700; color: rgb(37 43 58 / 0.8);
+  box-shadow: 0 1px 4px rgb(20 24 36 / 0.18);
+}
+
 /* Intro slides */
 .intro-art {
   display: grid; place-items: center; aspect-ratio: 4 / 3; width: min(100%, 360px); margin-inline: auto;

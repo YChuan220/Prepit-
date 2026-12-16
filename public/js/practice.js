@@ -159,7 +159,6 @@ function renderPath(plan) {
   }
   const path = buildPath(plan, getHistory());
   const units = unitsOf(path, plan);
-  let k = 0;
   const hist = getHistory();
   // Goal stages: a stage's goal is met once one of its sessions reaches every target.
   const goalLine = (stage) => {
@@ -167,23 +166,27 @@ function renderPath(plan) {
     const met = hist.some((h) => h.stage === stage && h.metrics?.questions && goalStatus(stage, scoreSession(h.metrics)).met);
     return `<p class="tag mt-1.5 inline-flex flex-wrap items-center gap-1.5 px-2.5 py-0.5 text-[12px] font-bold">${icon(met ? 'circle-check' : 'target', 'h-3.5 w-3.5')}${esc(t('pr_goal'))}${getLang() === 'zh' ? '：' : ': '}${esc(items.join(getLang() === 'zh' ? '、' : ', '))}${met ? `<span class="ml-1 rounded-full bg-ink px-1.5 text-ground">${esc(t('pr_goalMet'))}</span>` : ''}</p>`;
   };
+  // A stage's goal is shown once, on its first week (in date order).
   const shown = new Set();
-  $('path').innerHTML = `
-    ${units
-      .map((u) => {
-        const stage = u.nodes[0].stage;
-        return `
-        <div class="path-unit ${UNIT_TINT[stage]} ${u.week > 1 ? 'mt-10' : ''}">
-          <p class="text-[12px] font-extrabold uppercase tracking-[0.1em] text-ink/70">${esc(t('pr_unit').replace('{n}', u.week))} · ${esc(fmtDate(u.nodes[0].date))}</p>
-          <p class="mt-0.5 font-display text-lg font-extrabold leading-snug">${esc(t(`pr_stage${stage}`))}</p>
-          ${shown.has(stage) ? '' : (shown.add(stage), goalLine(stage))}
-        </div>
-        <ol class="mt-8 flex flex-col items-center gap-7">
-          ${u.nodes
-            .map((n) => {
-              const x = OFFSETS[k++ % OFFSETS.length];
-              const label = `${t(`pr_kind_${n.kind}`)} ${n.index + 1} · ${fmtDate(n.date)}`;
-              return `
+  const withGoal = units.map((u) => {
+    const stage = u.nodes[0].stage;
+    if (shown.has(stage)) return false;
+    shown.add(stage);
+    return true;
+  });
+  // The path climbs: week 1 at the bottom, interview day at the top. Each week's band sits under
+  // its nodes, where you walk into it.
+  const week = (u, i) => {
+    const stage = u.nodes[0].stage;
+    const nodes = [...u.nodes].reverse();
+    return `
+        <div class="path-week">
+          <ol class="flex flex-col items-center gap-7">
+            ${nodes
+              .map((n) => {
+                const x = OFFSETS[n.index % OFFSETS.length];
+                const label = `${t(`pr_kind_${n.kind}`)} ${n.index + 1} · ${fmtDate(n.date)}`;
+                return `
               <li style="transform:translateX(${x}px)" class="relative">
                 ${n.status === 'current' ? `<span class="path-start" aria-hidden="true">${esc(t('pr_startHere'))}</span>` : ''}
                 <button type="button" class="path-node" ${n.status === 'current' ? 'id="path-current"' : ''} data-node="${n.index}" data-status="${n.status}" data-kind="${n.kind}"
@@ -191,16 +194,38 @@ function renderPath(plan) {
                   ${icon(nodeIcon(n), n.kind === 'final' ? 'h-8 w-8' : 'h-7 w-7')}
                 </button>
               </li>`;
-            })
-            .join('')}
-        </ol>`;
-      })
-      .join('')}
-    <div class="mt-10 flex flex-col items-center gap-2 text-center">
+              })
+              .join('')}
+          </ol>
+          <div class="path-unit ${UNIT_TINT[stage]} mt-8">
+            <p class="text-[12px] font-extrabold uppercase tracking-[0.1em] text-ink/70">${esc(t('pr_unit').replace('{n}', u.week))} · ${esc(fmtDate(u.nodes[0].date))}</p>
+            <p class="mt-0.5 font-display text-lg font-extrabold leading-snug">${esc(t(`pr_stage${stage}`))}</p>
+            ${withGoal[i] ? goalLine(stage) : ''}
+          </div>
+        </div>`;
+  };
+  // Weeks you have reached, plus the next locked one, are shown in full. Locked weeks beyond that
+  // fade out under a blur toward the top: there is more ahead, without the clutter.
+  const firstLocked = units.findIndex((u) => u.nodes.every((n) => n.status === 'locked'));
+  const openCount = firstLocked === -1 ? units.length : firstLocked + 1;
+  const ahead = units.slice(openCount);
+  const aheadSessions = ahead.reduce((sum, u) => sum + u.nodes.length, 0);
+  const html = (list, offset) => list.map((u, j) => week(u, offset + j)).reverse().join('<div class="h-10" aria-hidden="true"></div>');
+  $('path').innerHTML = `
+    <div class="flex flex-col items-center gap-2 text-center">
       <span class="flex h-[76px] w-[76px] items-center justify-center rounded-full border-line border-outline bg-amber">${icon('briefcase', 'h-8 w-8')}</span>
       <p class="font-display text-lg font-extrabold">${esc(t('pr_interviewDay'))}</p>
       <p class="text-meta font-semibold text-ink/70">${esc(plan.date ? fmtDate(plan.date, { month: 'long', day: 'numeric', weekday: 'short' }) : t('pr_noDate'))}</p>
-    </div>`;
+    </div>
+    ${
+      ahead.length
+        ? `<div class="path-ahead mt-6">
+        <div class="path-ahead-track" inert aria-hidden="true">${html(ahead, openCount)}</div>
+        <p class="path-more">${icon('sparkles', 'h-4 w-4')}${esc(t('pr_moreAhead').replace('{n}', aheadSessions))}</p>
+      </div>`
+        : ''
+    }
+    <div class="${ahead.length ? 'mt-10' : 'mt-12'}">${html(units.slice(0, openCount), 0)}</div>`;
 }
 
 function openNodeDialog(index) {
@@ -300,6 +325,14 @@ $('free').addEventListener('submit', (e) => {
 });
 
 bootPage(render);
+
+// The path climbs from the bottom, so on wide screens (today's tasks sit in the side column) open
+// with the current step in view. On phones the tasks come first and already start today's session.
+if (!params.has('welcome') && !params.has('intro') && matchMedia('(min-width: 1024px)').matches) {
+  // The page has just been drawn (bootPage renders right away), so the node is there to measure.
+  const cur = $('path-current');
+  if (cur && cur.getBoundingClientRect().bottom > innerHeight - 40) cur.scrollIntoView({ block: 'center' });
+}
 
 /* First visit after the plan is saved: show the page around. */
 if (params.get('welcome') === '1') {

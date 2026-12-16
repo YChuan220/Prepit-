@@ -658,6 +658,7 @@ const dict = {
   pr_stage1: { en: 'Warm-up: one-on-one, friendly interviewer', zh: '暖身：一對一、親切的面試官' },
   pr_stage2: { en: 'Build-up: the formats you expect', zh: '加強：你會遇到的面試形式' },
   pr_stage3: { en: 'Pressure: strict interviewers', zh: '施壓：嚴格的面試官' },
+  pr_moreAhead: { en: '{n} more sessions ahead', zh: '後面還有 {n} 次練習' },
   pr_startHere: { en: 'START', zh: '開始' },
   pr_interviewDay: { en: 'Interview day', zh: '面試日' },
   pr_kind_session: { en: 'Session', zh: '練習' },

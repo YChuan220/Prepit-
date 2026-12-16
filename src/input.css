@@ -538,10 +538,14 @@
 .path-node[data-status='locked'] { background: #e3e2e8; color: rgb(37 43 58 / 0.55); box-shadow: 0 6px 0 0 #b9b8c2; border-color: #b9b8c2; }
 .path-node[data-kind='checkpoint'] { border-radius: 22px; }
 .path-node[data-kind='final'] { width: 88px; height: 76px; border-radius: 26px; }
+/* The ring wraps the whole button, its 6px bottom edge included, 12px away on every side; on
+   rounded-square steps its corners follow the button's (radius + 12px), so the gap stays even. */
 .path-node[data-status='current']::after {
-  content: ''; position: absolute; inset: -12px; border-radius: inherit;
+  content: ''; position: absolute; inset: -12px -12px -18px; border-radius: 9999px;
   border: 4px solid rgb(100 52 223 / 0.35); animation: path-pulse 1.6s ease-in-out infinite;
 }
+.path-node[data-kind='checkpoint'][data-status='current']::after { border-radius: 34px; }
+.path-node[data-kind='final'][data-status='current']::after { border-radius: 38px; }
 @keyframes path-pulse { 50% { transform: scale(1.06); opacity: 0.4; } }
 .path-start {
   position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
@@ -555,28 +559,89 @@
 }
 @keyframes path-bob { 50% { transform: translate(-50%, -4px); } }
 
-/* Locked weeks further up: they fade and blur toward the top, so the path reads as "more ahead".
-   The track is bottom-aligned, so the nearest weeks show and the furthest are cut off at the top. */
-.path-ahead { position: relative; }
-.path-ahead-track {
-  display: flex; flex-direction: column; justify-content: flex-end;
-  max-height: 300px; overflow: hidden; padding: 0 6px 6px 0; pointer-events: none; user-select: none;
-  filter: blur(2px) saturate(0.6);
-  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.3) 60%, transparent 100%);
-  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.3) 60%, transparent 100%);
+/* ---------- Practice home layout ----------
+   Phone: greeting, the card row (swipe between today's tasks and free practice), then the path in
+   a box of its own that scrolls by itself. Wide screens: the path box on the left fills the
+   window, the cards sit on the right, and the page itself does not scroll. */
+.pr-layout { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.pr-cards {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  /* Full bleed on phones so the next card peeks in from the screen edge; room for the hard shadow. */
+  margin: -4px -1rem 0; padding: 4px 1rem 10px; scroll-padding-inline: 1rem;
 }
-.path-ahead::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(to top, transparent 15%, #000 75%);
-  mask-image: linear-gradient(to top, transparent 15%, #000 75%);
+.pr-cards::-webkit-scrollbar { display: none; }
+/* The next card peeks in by about 24px: enough to show there is more to swipe to. */
+.pr-card { flex: 0 0 calc(100% - 20px); max-width: 400px; scroll-snap-align: start; display: flex; flex-direction: column; }
+@media (max-width: 639px) { .pr-card.app-card { padding: 1.1rem 1rem; } }
+.pr-dots { display: flex; justify-content: center; gap: 8px; margin-top: 2px; }
+.pr-dot {
+  /* 24px hit area around an 8px dot. */
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9999px;
+}
+.pr-dot::before {
+  content: ''; width: 8px; height: 8px; border-radius: 9999px; background: rgb(37 43 58 / 0.25);
+  transition: width 160ms ease, background-color 160ms ease;
+}
+.pr-dot[aria-current]::before { width: 20px; background: var(--dp-color-outline); }
+.pr-dot:focus-visible { outline: 3px solid var(--dp-color-accent); outline-offset: 0; }
+
+/* The path is part of the page, not a card: no frame. It still scrolls by itself, and its top and
+   bottom edges fade out so nothing looks cut off. The 6px each side is room for the bands' hard
+   shadow; the negative margin keeps the bands lined up with the cards above. */
+.path-panel {
+  --pp-x: 6px;
+  position: relative; overflow-y: auto; overflow-x: hidden; margin-inline: calc(-1 * var(--pp-x));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  /* No scrollbar: the steps cut off at the edges already say it scrolls, and a bar (with arrows on
+     Windows) would sit inside the rounded box and push the path off centre. */
+  scrollbar-width: none;
+  padding: 1.75rem var(--pp-x) 2.5rem;
+  /* Between the top bar (64px) and the tab bar (65px), with a little air. */
+  height: calc(100svh - 64px - 65px - 1.75rem - env(safe-area-inset-bottom)); min-height: 380px;
+}
+.path-panel::-webkit-scrollbar { display: none; }
+.path-panel:focus-visible { outline: 3px solid var(--dp-color-accent); outline-offset: -3px; border-radius: 12px; }
+@media (min-width: 1024px) {
+  .pr-main { height: 100vh; height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
+  .pr-layout {
+    flex: 1; min-height: 0; margin-top: 1.5rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 2rem;
+  }
+  .pr-side { grid-column: 2; grid-row: 1; min-height: 0; overflow-y: auto; margin: -4px -8px 0 -4px; padding: 4px 8px 0 4px; }
+  .pr-cards { margin: -4px -8px 0 -4px; padding: 4px 8px 10px 4px; scroll-padding-inline: 4px; }
+  .pr-card { flex-basis: 100%; }
+  .path-panel { grid-column: 1; grid-row: 1; height: auto; min-height: 0; }
+}
+
+/* Locked weeks further up fade out under a blur that grows stronger toward the top: there is more
+   ahead. Three copies of those weeks, blurred 1.5px, 4px and 8px, each shown in its own band of a
+   vertical mask, blend into one smooth gradient. The blur is on the steps themselves (not a
+   backdrop-filter), so the box's background and border are never smeared: no edges, no haze. */
+.path-ahead { position: relative; margin-top: 0.5rem; padding-top: 1.5rem; }
+.path-ahead-layers { position: relative; pointer-events: none; user-select: none; }
+.path-ahead-track:nth-child(n + 2) { position: absolute; inset: 0; }
+.path-ahead-track:nth-child(1) {
+  filter: blur(1.5px) saturate(0.7);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 48%);
+  mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 48%);
+}
+.path-ahead-track:nth-child(2) {
+  filter: blur(4px) saturate(0.6);
+  -webkit-mask-image: linear-gradient(to top, transparent 22%, rgb(0 0 0 / 0.8) 48%, transparent 74%);
+  mask-image: linear-gradient(to top, transparent 22%, rgb(0 0 0 / 0.8) 48%, transparent 74%);
+}
+.path-ahead-track:nth-child(3) {
+  filter: blur(8px) saturate(0.5);
+  -webkit-mask-image: linear-gradient(to top, transparent 48%, rgb(0 0 0 / 0.5) 74%, transparent 96%);
+  mask-image: linear-gradient(to top, transparent 48%, rgb(0 0 0 / 0.5) 74%, transparent 96%);
 }
 .path-more {
-  position: absolute; left: 50%; top: 42%; z-index: 1; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 46%; z-index: 1; transform: translate(-50%, -50%);
   display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;
-  border-radius: 9999px; background: rgb(255 255 255 / 0.92); padding: 0.35rem 0.85rem;
-  font-size: 13px; font-weight: 700; color: rgb(37 43 58 / 0.8);
-  box-shadow: 0 1px 4px rgb(20 24 36 / 0.18);
+  border: 2px solid var(--dp-color-outline); border-radius: 9999px; background: #fff; padding: 0.3rem 0.85rem;
+  font-size: 13px; font-weight: 700; color: var(--dp-color-ink, #252b3a);
+  box-shadow: 2px 2px 0 0 var(--dp-color-outline);
 }
 
 /* Intro slides */

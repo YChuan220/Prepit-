@@ -1,4 +1,4 @@
-// Renders the three ~30 s clips for slides (src/clips.ts), each with sound and silent:
+// Renders the clips for slides (src/clips.ts), each with sound and silent:
 // out/clips/clip1-problem.mp4, out/clips/clip1-problem-silent.mp4, …  Run `npm run clips` (builds the audio first).
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
@@ -11,7 +11,9 @@ const OUT = join(ROOT, 'out', 'clips');
 mkdirSync(OUT, { recursive: true });
 
 const serveUrl = await bundle({ entryPoint: join(ROOT, 'src', 'index.ts') });
-for (const id of ['clip1-problem', 'clip2-practice', 'clip3-plan']) {
+// `node scripts/clips.mjs clip4-features` renders only the clips named
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['clip1-problem', 'clip2-practice', 'clip3-plan', 'clip4-features'];
+for (const id of ids) {
   const composition = await selectComposition({ serveUrl, id });
   for (const muted of [false, true]) {
     const outputLocation = join(OUT, `${id}${muted ? '-silent' : ''}.mp4`);

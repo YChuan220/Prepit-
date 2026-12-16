@@ -11,8 +11,12 @@ const OUT = join(ROOT, 'out', 'stills');
 mkdirSync(OUT, { recursive: true });
 
 const serveUrl = await bundle({ entryPoint: join(ROOT, 'src', 'index.ts') });
-const composition = await selectComposition({ serveUrl, id: 'PrepDemo' });
-let frames = process.argv.slice(2).map(Number);
+// `--comp <id>` picks another composition (default PrepDemo)
+const args = process.argv.slice(2);
+const ci = args.indexOf('--comp');
+const compId = ci >= 0 ? args.splice(ci, 2)[1] : 'PrepDemo';
+const composition = await selectComposition({ serveUrl, id: compId });
+let frames = args.map(Number);
 if (!frames.length) {
   const { SCENES } = await import('../src/timeline.ts').catch(() => ({ SCENES: null }));
   frames = [];
@@ -23,7 +27,7 @@ if (!frames.length) {
   }
 }
 for (const frame of frames) {
-  const output = join(OUT, `f${String(frame).padStart(4, '0')}.jpg`);
+  const output = join(OUT, `${compId === 'PrepDemo' ? '' : compId + '-'}f${String(frame).padStart(4, '0')}.jpg`);
   await renderStill({ serveUrl, composition, frame, output, imageFormat: 'jpeg', jpegQuality: 85 });
   console.log('still', frame, '→', output);
 }

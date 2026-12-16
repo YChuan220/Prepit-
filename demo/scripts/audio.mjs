@@ -25,9 +25,7 @@ const SONG_DOWNBEAT = 0.005; // s: the song's first downbeat
 
 // The video: 40.5 bars (see src/timeline.ts). The song plays straight to bar 36, then jumps to its outro at bar 52
 // (bars 35 and 51 carry the same chords, so the cut is seamless), which ends at bar 56 = video bar 40.
-const TOTAL_FRAMES = Math.round(40.5 * 4 * FPB);
 const CUT_AT = 36 * 4; // video beat
-const JUMP = (52 - 36) * 4; // beats skipped in the song
 
 // Scene starts in beats (bars × 4), as in src/timeline.ts.
 const S = { opening: 0, room: 32, formats: 68, plan: 96, ending: 140 };
@@ -221,56 +219,89 @@ function writeWav(file, L, R) {
 /* ---------- mix ---------- */
 await ensureMusic();
 const [mL, mR] = decode(MUSIC);
-const N = Math.round((TOTAL_FRAMES / FPS) * SR);
-const L = new Float32Array(N);
-const R = new Float32Array(N);
 const MUSIC_GAIN = 0.72;
 
-// the cut sits 12 ms before the downbeat, with a 10 ms equal-power crossfade, so the drum hit stays whole
-const cut = Math.round((CUT_AT * BEAT + SONG_DOWNBEAT - 0.012) * SR);
-const jump = Math.round(JUMP * BEAT * SR);
-const XF = Math.round(0.01 * SR);
-const fadeOut = Math.round(1.2 * SR);
-for (let i = 0; i < N; i++) {
-  let gl;
-  let gr;
-  if (i < cut - XF) {
-    gl = mL[i];
-    gr = mR[i];
-  } else if (i >= cut) {
-    gl = mL[i + jump] ?? 0;
-    gr = mR[i + jump] ?? 0;
-  } else {
-    const x = (i - (cut - XF)) / XF;
-    const a = Math.cos((x * Math.PI) / 2);
-    const c = Math.sin((x * Math.PI) / 2);
-    gl = mL[i] * a + (mL[i + jump] ?? 0) * c;
-    gr = mR[i] * a + (mR[i + jump] ?? 0) * c;
+/**
+ * The soundtrack for video bars [fromBar, toBar) played at `speed`× (the music always at its own tempo, so at 2×
+ * every old beat lands on an eighth note and every old bar on a half bar). The music starts at song bar `songBar`
+ * and, where the video reaches bar 36, jumps to song bar `jumpTo`. Sound effects follow the video.
+ */
+function buildMix({ fromBar = 0, toBar = 40.5, speed = 1, songBar = 0, jumpTo = 52, fadeIn = 0, fadeOutS = 1.2 }) {
+  const srcFrames = Math.round(toBar * 4 * FPB) - Math.round(fromBar * 4 * FPB);
+  const N = Math.round((Math.ceil(srcFrames / speed) / FPS) * SR);
+  const L = new Float32Array(N);
+  const R = new Float32Array(N);
+  const cutBar = (CUT_AT / 4 - fromBar) / speed; // the video's bar 36, in output bars
+  // the cut sits 12 ms before the downbeat, with a 10 ms equal-power crossfade, so the drum hit stays whole
+  const cut = Math.round((cutBar * 4 * BEAT + SONG_DOWNBEAT - 0.012) * SR);
+  const off1 = Math.round(songBar * 4 * BEAT * SR);
+  const off2 = Math.round((jumpTo - cutBar) * 4 * BEAT * SR);
+  const XF = Math.round(0.01 * SR);
+  const fin = Math.round(fadeIn * SR);
+  const fout = Math.round(fadeOutS * SR);
+  for (let i = 0; i < N; i++) {
+    let gl;
+    let gr;
+    if (i < cut - XF) {
+      gl = mL[i + off1] ?? 0;
+      gr = mR[i + off1] ?? 0;
+    } else if (i >= cut) {
+      gl = mL[i + off2] ?? 0;
+      gr = mR[i + off2] ?? 0;
+    } else {
+      const x = (i - (cut - XF)) / XF;
+      const a = Math.cos((x * Math.PI) / 2);
+      const c = Math.sin((x * Math.PI) / 2);
+      gl = (mL[i + off1] ?? 0) * a + (mL[i + off2] ?? 0) * c;
+      gr = (mR[i + off1] ?? 0) * a + (mR[i + off2] ?? 0) * c;
+    }
+    const g = Math.min(1, fin ? i / fin : 1, i > N - fout ? (N - i) / fout : 1);
+    L[i] = gl * MUSIC_GAIN * g;
+    R[i] = gr * MUSIC_GAIN * g;
   }
-  const tail = i > N - fadeOut ? (N - i) / fadeOut : 1;
-  L[i] = gl * MUSIC_GAIN * tail;
-  R[i] = gr * MUSIC_GAIN * tail;
+
+  let count = 0;
+  for (const [beat, name, gain] of SFX) {
+    const [sl, sr, peak] = SOUNDS[name]();
+    const nb = (beat - fromBar * 4) / speed; // output beat
+    const at = Math.round((nb * BEAT + SONG_DOWNBEAT - peak) * SR);
+    if (at < 0 || beat >= toBar * 4) continue; // belongs to a part of the video that isn't in this cut
+    count++;
+    for (let i = 0; i < sl.length; i++) {
+      const j = at + i;
+      if (j >= N) break;
+      L[j] += sl[i] * gain;
+      R[j] += sr[i] * gain;
+    }
+  }
+  return [L, R, count];
 }
 
-for (const [beat, name, gain] of SFX) {
-  const [sl, sr, peak] = SOUNDS[name]();
-  const at = Math.round((beat * BEAT + SONG_DOWNBEAT - peak) * SR);
-  for (let i = 0; i < sl.length; i++) {
-    const j = at + i;
-    if (j < 0 || j >= N) continue;
-    L[j] += sl[i] * gain;
-    R[j] += sr[i] * gain;
-  }
-}
-
+const [L, R, nSfx] = buildMix({});
 writeWav(OUT, L, R);
-console.log(`audio → ${OUT} (${(N / SR).toFixed(2)} s, ${SFX.length} sound effects)`);
+console.log(`audio → ${OUT} (${(L.length / SR).toFixed(2)} s, ${nSfx} sound effects)`);
+
+/* ---------- 2× versions (src/Fast.tsx, scripts/fast.mjs) ---------- */
+// The drop stays on the flash: video bar 32 plays at output bar 16 (or 12), so the music starts 16 (or 20) bars in.
+// The video's bar 36 then falls on song bar 34, which jumps to the outro at 52 (bars 33/51 and 34/52 carry the
+// same chords: chroma similarity 0.965 and 0.969).
+const FAST = {
+  'prep-demo-fast': { speed: 2, songBar: 16 },
+  'features-fast': { fromBar: 8, speed: 2, songBar: 20 },
+};
+for (const [id, opts] of Object.entries(FAST)) {
+  const [fl, fr, n] = buildMix({ ...opts, fadeIn: 0.02, fadeOutS: 1 });
+  const file = join(ROOT, 'public', 'audio', `${id}.wav`);
+  writeWav(file, fl, fr);
+  console.log(`audio → ${file} (${(fl.length / SR).toFixed(2)} s, ${n} sound effects)`);
+}
 
 /* ---------- the three clips for slides (bars as in src/clips.ts) ---------- */
 const CLIPS = {
   'clip1-problem': [[0, 8], [35, 40.5]],
   'clip2-practice': [[8, 24]],
   'clip3-plan': [[24, 40.5]],
+  'clip4-features': [[8, 40.5]],
 };
 const sampleOfBar = (bar) => Math.round((Math.round(bar * 4 * FPB) / FPS) * SR);
 for (const [id, segs] of Object.entries(CLIPS)) {

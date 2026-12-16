@@ -18,7 +18,8 @@ npm run capture        # walks the product (first run, one-on-one, group, panel,
 npm run studio         # builds the soundtrack, then a live preview with a timeline (http://localhost:3000)
 npm run render         # builds the soundtrack, then out/prep-demo.mp4 (with sound)
 npm run audio          # only the soundtracks → public/audio/
-npm run clips          # three ~30 s clips for slides, with and without sound → out/clips/
+npm run clips          # clips for slides, with and without sound → out/clips/
+npm run fast           # 2× versions, with and without sound → out/fast/
 npm run still -- 300 900 1500        # preview stills of chosen frames → out/stills/
 ```
 
@@ -55,7 +56,7 @@ The file is small enough to send by LINE, email or Google Drive.
 
 ## Clips for slides
 
-`npm run clips` renders three clips cut from the full video (`src/clips.ts`), each as `<name>.mp4` (music and sound
+`npm run clips` renders four clips cut from the full video (`src/clips.ts`), each as `<name>.mp4` (music and sound
 effects, faded in and out) and `<name>-silent.mp4` (no audio track, for talking over):
 
 | Clip | Bars | What |
@@ -63,6 +64,16 @@ effects, faded in and out) and `<name>-silent.mp4` (no audio track, for talking 
 | `clip1-problem` | 0–8 + 35–40.5 | the pains, then straight into the ending and slogan (~27 s) |
 | `clip2-practice` | 8–24 | the practice room, 1-on-1 / panel / group, the result (~32 s) |
 | `clip3-plan` | 24–40.5 | plan → daily tasks → prep list → the offer → slogan (~33 s) |
+| `clip4-features` | 8–40.5 | the two key features back to back: practice, then plan → offer → slogan (~64 s) |
+
+`node scripts/clips.mjs clip4-features` renders only the clips named.
+
+## 2× versions
+
+`npm run fast` renders (`src/Fast.tsx`) `out/fast/prep-demo-fast.mp4` (the whole video, ~40 s) and `out/fast/features-fast.mp4`
+(practice + plan + slogan, ~32 s), each also as `-silent`. The picture runs at double speed (a `Sequence` with `playbackRate={2}`);
+the music stays at its own tempo, so each old beat lands on an eighth note and the flash still hits the drop: the music
+starts 16 (or 20) bars into the song and jumps from song bar 34 to the outro at 52 where the video reaches bar 36.
 
 ## Files
 
@@ -72,7 +83,8 @@ effects, faded in and out) and `<name>-silent.mp4` (no audio track, for talking 
 | `src/beat.ts` | The beat grid (121 BPM): `b(n)` = frame of beat n |
 | `src/timeline.ts` | Scene order, placed on the bars of the music |
 | `scripts/audio.mjs` | Downloads and cuts the music, synthesises the sound effects, mixes on the beat grid (full video and clips) |
-| `src/clips.ts`, `src/Clip.tsx`, `scripts/clips.mjs` | The three clips for slides |
+| `src/clips.ts`, `src/Clip.tsx`, `scripts/clips.mjs` | The clips for slides |
+| `src/Fast.tsx`, `scripts/fast.mjs` | The 2× versions |
 | `src/scenes/*.tsx` | One file per act: `Opening`, `RoomAct`, `Formats`, `PlanAct`, `Ending`; `Wipe` is the shared wipe |
 | `src/recs.tsx` | Plays a screencast by time and redraws the cursor from the recorded clicks |
 | `src/motion.ts` | Keyframes and easing |

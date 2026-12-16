@@ -1,4 +1,4 @@
-// Three ~30 s clips for slides, cut from the full video by bars (see timeline.ts). Keep in step with CLIPS in
+// Clips for slides, cut from the full video by bars (see timeline.ts). Keep in step with CLIPS in
 // scripts/audio.mjs, which builds each clip's soundtrack from the same bars.
 import { b } from './beat';
 
@@ -9,6 +9,8 @@ export const CLIPS = {
   'clip2-practice': [[8, 24]],
   // plan → daily tasks → prep list → offer → slogan
   'clip3-plan': [[24, 40.5]],
+  // the two key features back to back: practice room + formats, then plan → offer → slogan (~64 s)
+  'clip4-features': [[8, 40.5]],
 } as const;
 
 export type ClipId = keyof typeof CLIPS;

@@ -463,16 +463,16 @@
 .iv-time[data-warn='2'] { background: var(--dp-color-accent-secondary); color: #fff; animation: iv-blink 1s steps(2) infinite; }
 @keyframes iv-blink { 50% { filter: brightness(1.15); } }
 
-/* Portrait phones: ask to turn the phone sideways. iOS Safari cannot lock the orientation. */
-.iv-rotate { display: none; }
-@media (orientation: portrait) and (max-width: 900px) {
-  .iv-rotate { display: flex; }
-}
-.iv-rotate-phone { animation: iv-rotate 2.2s ease-in-out infinite; transform-origin: 50% 50%; }
-@keyframes iv-rotate {
-  0%, 20% { transform: rotate(0deg); }
-  55%, 85% { transform: rotate(-90deg); }
-  100% { transform: rotate(0deg); }
+/* Portrait phones: the room works upright. The question sits low, like a caption, so the
+   interviewer's face stays clear; the status pills share one row at the top. */
+@media (orientation: portrait) and (max-width: 767px) {
+  #hud-top { right: 0.75rem; max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  #q-card {
+    top: auto; left: 0.75rem; right: 0.75rem; width: auto;
+    bottom: calc(env(safe-area-inset-bottom) + 142px);
+    max-height: 36svh; overflow-y: auto; padding: 0.75rem 0.9rem !important;
+  }
+  #deck { top: 6.5rem; bottom: auto; left: 0.75rem; right: 0.75rem; width: auto; }
 }
 /* Short landscape phones: tighter HUD. */
 @media (max-height: 460px) {
@@ -509,6 +509,17 @@
 .spot-card[data-side='below']::before { top: -11px; border-right: 0; border-bottom: 0; }
 .spot-card[data-side='above']::before { bottom: -11px; border-left: 0; border-top: 0; }
 
+/* Phones: the main button of a flow screen stays on screen, pinned to the bottom edge. */
+@media (max-width: 639px) {
+  .ob-actions {
+    --ob-bg: var(--dp-color-ground);
+    position: sticky; bottom: 0; z-index: 5;
+    padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--ob-bg) 28%);
+  }
+  .book .ob-actions { --ob-bg: var(--dp-color-panel); }
+}
+
 /* ---------- Practice path (Duolingo-like) ---------- */
 .path-unit {
   border: 3px solid var(--dp-color-outline); border-radius: 18px; padding: 0.9rem 1.1rem;
@@ -527,10 +538,14 @@
 .path-node[data-status='locked'] { background: #e3e2e8; color: rgb(37 43 58 / 0.55); box-shadow: 0 6px 0 0 #b9b8c2; border-color: #b9b8c2; }
 .path-node[data-kind='checkpoint'] { border-radius: 22px; }
 .path-node[data-kind='final'] { width: 88px; height: 76px; border-radius: 26px; }
+/* The ring wraps the whole button, its 6px bottom edge included, 12px away on every side; on
+   rounded-square steps its corners follow the button's (radius + 12px), so the gap stays even. */
 .path-node[data-status='current']::after {
-  content: ''; position: absolute; inset: -12px; border-radius: inherit;
+  content: ''; position: absolute; inset: -12px -12px -18px; border-radius: 9999px;
   border: 4px solid rgb(100 52 223 / 0.35); animation: path-pulse 1.6s ease-in-out infinite;
 }
+.path-node[data-kind='checkpoint'][data-status='current']::after { border-radius: 34px; }
+.path-node[data-kind='final'][data-status='current']::after { border-radius: 38px; }
 @keyframes path-pulse { 50% { transform: scale(1.06); opacity: 0.4; } }
 .path-start {
   position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
@@ -544,9 +559,96 @@
 }
 @keyframes path-bob { 50% { transform: translate(-50%, -4px); } }
 
+/* ---------- Practice home layout ----------
+   Phone: greeting, the card row (swipe between today's tasks and free practice), then the path in
+   a box of its own that scrolls by itself. Wide screens: the path box on the left fills the
+   window, the cards sit on the right, and the page itself does not scroll. */
+.pr-layout { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.pr-cards {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  /* Full bleed on phones so the next card peeks in from the screen edge; room for the hard shadow. */
+  margin: -4px -1rem 0; padding: 4px 1rem 10px; scroll-padding-inline: 1rem;
+}
+.pr-cards::-webkit-scrollbar { display: none; }
+/* The next card peeks in by about 24px: enough to show there is more to swipe to. */
+.pr-card { flex: 0 0 calc(100% - 20px); max-width: 400px; scroll-snap-align: start; display: flex; flex-direction: column; }
+@media (max-width: 639px) { .pr-card.app-card { padding: 1.1rem 1rem; } }
+.pr-dots { display: flex; justify-content: center; gap: 8px; margin-top: 2px; }
+.pr-dot {
+  /* 24px hit area around an 8px dot. */
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9999px;
+}
+.pr-dot::before {
+  content: ''; width: 8px; height: 8px; border-radius: 9999px; background: rgb(37 43 58 / 0.25);
+  transition: width 160ms ease, background-color 160ms ease;
+}
+.pr-dot[aria-current]::before { width: 20px; background: var(--dp-color-outline); }
+.pr-dot:focus-visible { outline: 3px solid var(--dp-color-accent); outline-offset: 0; }
+
+/* The path is part of the page, not a card: no frame. It still scrolls by itself, and its top and
+   bottom edges fade out so nothing looks cut off. The 6px each side is room for the bands' hard
+   shadow; the negative margin keeps the bands lined up with the cards above. */
+.path-panel {
+  --pp-x: 6px;
+  position: relative; overflow-y: auto; overflow-x: hidden; margin-inline: calc(-1 * var(--pp-x));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  /* No scrollbar: the steps cut off at the edges already say it scrolls, and a bar (with arrows on
+     Windows) would sit inside the rounded box and push the path off centre. */
+  scrollbar-width: none;
+  padding: 1.75rem var(--pp-x) 2.5rem;
+  /* Between the top bar (64px) and the tab bar (65px), with a little air. */
+  height: calc(100svh - 64px - 65px - 1.75rem - env(safe-area-inset-bottom)); min-height: 380px;
+}
+.path-panel::-webkit-scrollbar { display: none; }
+.path-panel:focus-visible { outline: 3px solid var(--dp-color-accent); outline-offset: -3px; border-radius: 12px; }
+@media (min-width: 1024px) {
+  .pr-main { height: 100vh; height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
+  .pr-layout {
+    flex: 1; min-height: 0; margin-top: 1.5rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 2rem;
+  }
+  .pr-side { grid-column: 2; grid-row: 1; min-height: 0; overflow-y: auto; margin: -4px -8px 0 -4px; padding: 4px 8px 0 4px; }
+  .pr-cards { margin: -4px -8px 0 -4px; padding: 4px 8px 10px 4px; scroll-padding-inline: 4px; }
+  .pr-card { flex-basis: 100%; }
+  .path-panel { grid-column: 1; grid-row: 1; height: auto; min-height: 0; }
+}
+
+/* Locked weeks further up fade out under a blur that grows stronger toward the top: there is more
+   ahead. Three copies of those weeks, blurred 1.5px, 4px and 8px, each shown in its own band of a
+   vertical mask, blend into one smooth gradient. The blur is on the steps themselves (not a
+   backdrop-filter), so the box's background and border are never smeared: no edges, no haze. */
+.path-ahead { position: relative; margin-top: 0.5rem; padding-top: 1.5rem; }
+.path-ahead-layers { position: relative; pointer-events: none; user-select: none; }
+.path-ahead-track:nth-child(n + 2) { position: absolute; inset: 0; }
+.path-ahead-track:nth-child(1) {
+  filter: blur(1.5px) saturate(0.7);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 48%);
+  mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 48%);
+}
+.path-ahead-track:nth-child(2) {
+  filter: blur(4px) saturate(0.6);
+  -webkit-mask-image: linear-gradient(to top, transparent 22%, rgb(0 0 0 / 0.8) 48%, transparent 74%);
+  mask-image: linear-gradient(to top, transparent 22%, rgb(0 0 0 / 0.8) 48%, transparent 74%);
+}
+.path-ahead-track:nth-child(3) {
+  filter: blur(8px) saturate(0.5);
+  -webkit-mask-image: linear-gradient(to top, transparent 48%, rgb(0 0 0 / 0.5) 74%, transparent 96%);
+  mask-image: linear-gradient(to top, transparent 48%, rgb(0 0 0 / 0.5) 74%, transparent 96%);
+}
+.path-more {
+  position: absolute; left: 50%; top: 46%; z-index: 1; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;
+  border: 2px solid var(--dp-color-outline); border-radius: 9999px; background: #fff; padding: 0.3rem 0.85rem;
+  font-size: 13px; font-weight: 700; color: var(--dp-color-ink, #252b3a);
+  box-shadow: 2px 2px 0 0 var(--dp-color-outline);
+}
+
 /* Intro slides */
 .intro-art {
   display: grid; place-items: center; aspect-ratio: 4 / 3; width: min(100%, 360px); margin-inline: auto;
+  /* Short phones: the art gives way so the title, text and button fit without scrolling. */
+  max-width: max(180px, calc((100svh - 500px) * 4 / 3));
   border: 3px solid var(--dp-color-outline); border-radius: 28px; box-shadow: 6px 6px 0 0 var(--dp-color-outline);
 }
 .intro-dot { width: 10px; height: 10px; border-radius: 9999px; border: 2px solid var(--dp-color-outline); background: #fff; }

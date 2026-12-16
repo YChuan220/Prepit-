@@ -1,10 +1,15 @@
 // Spotlight tour: dims the page, cuts a hole around one element at a time and floats a card next to it.
 // steps: [{ target: '#css-selector' | null (card in the middle), title, body }]
 // Keyboard: Enter / → next, ← back, Esc skips. Focus stays in the card.
+// Phones (narrower than SHEET_MAX): the card is a full-width sheet docked at the bottom, or at the top
+// when the target sits in the lower half, so it never covers what it points at and stays in thumb reach.
 import { t } from './i18n.js';
 import { esc, icon, refreshIcons } from './ui.js';
+import { sheetDock, sheetClearance } from './view-core.js';
 
 const PAD = 8;
+const SHEET_MAX = 640;
+export const isPhoneTour = () => innerWidth < SHEET_MAX;
 
 export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
   let i = 0;
@@ -36,14 +41,28 @@ export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
     const el = targetOf(s);
     const vw = innerWidth;
     const vh = innerHeight;
-    const cw = Math.min(340, vw - 24);
+    const sheet = vw < SHEET_MAX;
+    const cw = sheet ? vw - 24 : Math.min(340, vw - 24);
     card.style.width = `${cw}px`;
+    card.style.bottom = '';
+    // Dock the sheet; at the top only when the target is in the lower half of the screen.
+    const dock = (r) => {
+      card.style.left = '12px';
+      card.dataset.side = 'sheet';
+      if (sheetDock(r, vh) === 'top') {
+        card.style.top = 'calc(12px + env(safe-area-inset-top))';
+      } else {
+        card.style.top = 'auto';
+        card.style.bottom = 'calc(12px + env(safe-area-inset-bottom))';
+      }
+    };
     if (!el || el.hidden || !el.getClientRects().length) {
       // Nothing to point at: a dim screen with the card in the middle.
       // A zero-size box paints no shadow, so the hole stays 2px and hides its outline.
       root.dataset.center = '1';
       Object.assign(hole.style, { left: `${vw / 2}px`, top: `${vh / 2}px`, width: '2px', height: '2px' });
       cut(0, 0, 0, 0);
+      if (sheet) return dock(null);
       card.style.left = `${(vw - cw) / 2}px`;
       card.style.top = `${Math.max(12, (vh - card.offsetHeight) / 2)}px`;
       card.dataset.side = 'center';
@@ -58,6 +77,7 @@ export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
       height: `${r.height + PAD * 2}px`,
     });
     cut(r.left - PAD, r.top - PAD, r.width + PAD * 2, r.height + PAD * 2);
+    if (sheet) return dock(r);
     const ch = card.offsetHeight;
     // Below the target if it fits, else above, else beside it.
     let top;
@@ -103,6 +123,17 @@ export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
     refreshIcons();
     const el = targetOf(s);
     el?.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+    place();
+    // Phones: if the sheet still covers part of the target (a tall card), move the page clear of it.
+    if (el && innerWidth < SHEET_MAX && el.getClientRects().length) {
+      const r = el.getBoundingClientRect();
+      const bar = document.querySelector('.app-topbar');
+      const dy = sheetClearance(
+        { top: r.top - PAD, bottom: r.bottom + PAD },
+        { viewportHeight: innerHeight, sheetHeight: card.offsetHeight, dock: sheetDock(r, innerHeight), topInset: bar?.offsetHeight || 0 },
+      );
+      if (dy) scrollBy({ top: dy, behavior: 'instant' });
+    }
     requestAnimationFrame(place);
     place();
     card.focus({ preventScroll: true });

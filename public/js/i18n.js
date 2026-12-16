@@ -8,7 +8,7 @@ const dict = {
   skip: { en: 'Skip to content', zh: '跳到主要內容' },
 
   // Home
-  home_headline: { en: 'From preparation to presentation.', zh: 'From preparation to presentation.' },
+  home_headline: { en: 'From preparation to Execution.', zh: 'From preparation to Execution.' },
   home_subheadline: {
     en: 'Practice the interaction, not just the speech. Rehearse with a simulated audience that reacts in real time.',
     zh: '練習互動，而不只是演講。與模擬觀眾一起排練，即時反應。',
@@ -552,8 +552,6 @@ const dict = {
   iv_ansThinking: { en: 'The interviewer is thinking', zh: '面試官思考中' },
   iv_answerBtn: { en: 'Answer', zh: '回答' },
   iv_secLeft: { en: '{s} seconds left to answer', zh: '回答剩 {s} 秒' },
-  iv_rotateTitle: { en: 'Turn your phone sideways', zh: '請把手機轉成橫向' },
-  iv_rotateBody: { en: 'The interview room uses the full width of your screen.', zh: '面試練習室需要整個螢幕的寬度。' },
   iv_deck: { en: 'Your material', zh: '你的參考資料' },
   iv_deckHide: { en: 'Hide material', zh: '收起參考資料' },
   iv_deckShow: { en: 'Show material', zh: '打開參考資料' },
@@ -598,6 +596,8 @@ const dict = {
   rt_signalsBody: { en: 'These show what the camera sees right now. Everything is worked out on your device; nothing is uploaded.', zh: '這裡即時顯示鏡頭看到的狀態。全部在你的裝置上計算，不會上傳。' },
   rt_leaveTitle: { en: 'Leave any time', zh: '隨時可以離開' },
   rt_leaveBody: { en: 'Need a break? This pauses the interview first and asks before leaving.', zh: '需要暫停？按這裡會先暫停，確認後才離開。' },
+  rt_hudTitle: { en: 'Time, eyes, hands and leaving', zh: '時間、眼神、手勢與離開' },
+  rt_hudBody: { en: 'The top row shows the time left and what the camera sees, worked out on your phone and never uploaded. The ✕ pauses first and asks before you leave.', zh: '上方這排顯示剩下的時間，以及鏡頭看到的眼神與手勢，全部在你的手機上計算，不會上傳。按 ✕ 會先暫停，確認後才離開。' },
   rt_done: { en: 'Turn on camera', zh: '開啟鏡頭' },
 
   // Onboarding (v1): intro slides, one question per page, then the first interview
@@ -658,6 +658,7 @@ const dict = {
   pr_stage1: { en: 'Warm-up: one-on-one, friendly interviewer', zh: '暖身：一對一、親切的面試官' },
   pr_stage2: { en: 'Build-up: the formats you expect', zh: '加強：你會遇到的面試形式' },
   pr_stage3: { en: 'Pressure: strict interviewers', zh: '施壓：嚴格的面試官' },
+  pr_moreAhead: { en: '{n} more sessions ahead', zh: '後面還有 {n} 次練習' },
   pr_startHere: { en: 'START', zh: '開始' },
   pr_interviewDay: { en: 'Interview day', zh: '面試日' },
   pr_kind_session: { en: 'Session', zh: '練習' },
@@ -670,10 +671,11 @@ const dict = {
   pr_nodeAgain: { en: 'Practise again', zh: '再練一次' },
   pr_close: { en: 'Close', zh: '關閉' },
   pr_free: { en: 'Free practice', zh: '自由練習' },
-  pr_freeLead: { en: 'Any time, outside your plan. It does not move your path.', zh: '計畫之外隨時練，不會影響你的進度。' },
+  pr_freeLead: { en: 'Any time, outside your plan. It does not move your path.', zh: '計畫之外隨時練，不影響你的進度。' },
   pr_freeFormat: { en: 'Format', zh: '形式' },
   pr_freePersona: { en: 'Interviewer', zh: '面試官' },
   pr_freeLength: { en: 'Length', zh: '長度' },
+  pr_freeEdit: { en: 'Options', zh: '設定' },
   pr_freeStart: { en: 'Start free practice', zh: '開始自由練習' },
   pr_noPlanTitle: { en: 'Make your plan', zh: '建立你的計畫' },
   pr_noPlanBody: { en: 'Tell us when the interview is and we will lay out the path to it.', zh: '告訴我們面試日期，我們幫你排好一路練到那天的路線。' },
@@ -686,7 +688,7 @@ const dict = {
   pr_tour3Title: { en: 'Countdown', zh: '倒數' },
   pr_tour3Body: { en: 'Days left until your interview, and how many days in a row you have practised.', zh: '離面試還有幾天，以及你連續練習了幾天。' },
   pr_tour4Title: { en: 'Free practice', zh: '自由練習' },
-  pr_tour4Body: { en: 'Want an extra round? Pick any format and length down here.', zh: '想多練一場？在這裡選任何形式和長度。' },
+  pr_tour4Body: { en: 'Want an extra round? Swipe to this card, pick a format and length, and go.', zh: '想多練一場？滑到這張卡，選好形式和長度就能開始。' },
 
   // Formats and personalities (short labels)
   fmt_oneOnOne: { en: 'One-on-one', zh: '一對一' },

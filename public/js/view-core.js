@@ -23,3 +23,21 @@ export function sheetDock(rect, viewportHeight) {
   if (!rect) return 'bottom';
   return rect.top + rect.height / 2 > viewportHeight / 2 ? 'top' : 'bottom';
 }
+
+/**
+ * How far to scroll the page (px, + is down) so a docked tour sheet does not cover its target.
+ * A tall target (a whole card) can reach under the sheet even with its middle on the other half.
+ * gap: space kept between target and sheet; topInset: what covers the top of the page (a sticky
+ * bar), which the target is never scrolled under. 0 when the target is already clear.
+ */
+export function sheetClearance(rect, { viewportHeight, sheetHeight, dock, gap = 16, margin = 12, topInset = 0 }) {
+  if (!rect) return 0;
+  if (dock === 'bottom') {
+    const over = rect.bottom + gap - (viewportHeight - margin - sheetHeight);
+    if (over <= 0) return 0;
+    return Math.max(0, Math.min(over, rect.top - gap - topInset));
+  }
+  const over = margin + sheetHeight + gap - rect.top;
+  if (over <= 0) return 0;
+  return -Math.max(0, Math.min(over, viewportHeight - gap - rect.bottom));
+}

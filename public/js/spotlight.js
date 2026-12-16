@@ -5,7 +5,7 @@
 // when the target sits in the lower half, so it never covers what it points at and stays in thumb reach.
 import { t } from './i18n.js';
 import { esc, icon, refreshIcons } from './ui.js';
-import { sheetDock } from './view-core.js';
+import { sheetDock, sheetClearance } from './view-core.js';
 
 const PAD = 8;
 const SHEET_MAX = 640;
@@ -123,6 +123,17 @@ export function runTour(steps, { onDone = () => {}, doneLabel = null } = {}) {
     refreshIcons();
     const el = targetOf(s);
     el?.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+    place();
+    // Phones: if the sheet still covers part of the target (a tall card), move the page clear of it.
+    if (el && innerWidth < SHEET_MAX && el.getClientRects().length) {
+      const r = el.getBoundingClientRect();
+      const bar = document.querySelector('.app-topbar');
+      const dy = sheetClearance(
+        { top: r.top - PAD, bottom: r.bottom + PAD },
+        { viewportHeight: innerHeight, sheetHeight: card.offsetHeight, dock: sheetDock(r, innerHeight), topInset: bar?.offsetHeight || 0 },
+      );
+      if (dy) scrollBy({ top: dy, behavior: 'instant' });
+    }
     requestAnimationFrame(place);
     place();
     card.focus({ preventScroll: true });
